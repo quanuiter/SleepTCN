@@ -47,11 +47,16 @@ VI = {
     '6 dilated blocks':'6 khối giãn', 'Raw':'Thô',
     'Band-pass\nFixed scale (÷100)':'Lọc thông dải\nChia cố định (÷100)',
     'Band-pass only':'Chỉ lọc thông dải',
+    'Band-pass, ÷100':'Thông dải, ÷100', 'Band-pass 0.5–30 Hz':'Thông dải 0,5–30 Hz',
+    'High-pass 0.5 Hz':'Thông cao 0,5 Hz', 'Low-pass 30 Hz':'Thông thấp 30 Hz',
+    'Record-wise z-score':'z-score theo bản ghi', '90-min z-score':'z-score 90 phút',
+    'One model per configuration':'Một mô hình cho mỗi cấu hình',
+    '22 subjects · 44 recordings':'22 đối tượng · 44 bản ghi',
     'Band-pass\nRecord-wise z-score':'Lọc thông dải\nz-score theo bản ghi',
     'ResNet-1D encoder':'Bộ mã hóa ResNet-1D', 'Current epoch':'Epoch hiện tại',
     'Stem\n32':'Stem\n32',
     'Residual blocks → global average pooling':'Khối residual → lấy trung bình toàn cục',
-    'Single-channel EEG  ·  100 Hz  ·  30-s epochs':'EEG đơn kênh  ·  100 Hz  ·  epoch 30 giây',
+    'Single-channel EEG  ·  100 Hz  ·  30 s epochs':'EEG đơn kênh  ·  100 Hz  ·  epoch 30 giây',
     'Sleep stages':'Giai đoạn ngủ', 'Evaluation protocol':'Quy trình đánh giá',
     '78 subjects · 153 recordings':'78 đối tượng · 153 bản ghi',
     '8 train':'8 train', '1 validation':'1 validation', '1 test':'1 test',
@@ -88,9 +93,9 @@ def arrow(start, end, color=INK, lw=.9):
                 arrowprops={'arrowstyle': '-|>', 'color': color, 'lw': lw,
                             'shrinkA': 0, 'shrinkB': 0, 'mutation_scale': 8}, zorder=2)
 
-def chip(x, y, text, w=4.8, color=TEAL):
-    frame(x, y-1.6, w, 3.2, fill=color, border=color, radius=.5, lw=0)
-    label(x+w/2, y, text, size=7.6, color='white', weight='bold', ha='center')
+def chip(x, y, text, w=4.8, color=TEAL, h=3.2, size=7.6):
+    frame(x, y-h/2, w, h, fill=color, border=color, radius=.5, lw=0)
+    label(x+w/2, y, text, size=size, color='white', weight='bold', ha='center')
 
 label(1, 97, 'a', size=11, weight='bold')
 label(4, 97, 'Model configurations', size=10.5, weight='bold')
@@ -152,13 +157,16 @@ tcn(80,63,19,12,'TCN','E1')
 # Signal variants precede separately fitted ResNet feature encoders.
 frame(1,34,24.5,22.5,'white','#C6D4E0')
 for y, code, description in [
-    (53.3,'E2','Raw'),
-    (47.7,'E3','Band-pass\nFixed scale (÷100)'),
-    (42.1,'E4','Band-pass only'),
-    (36.5,'E6','Band-pass\nRecord-wise z-score'),
+    (54.3,'E2','Raw'),
+    (51.3,'E3','Band-pass, ÷100'),
+    (48.3,'E4','Band-pass 0.5–30 Hz'),
+    (45.3,'E4HP','High-pass 0.5 Hz'),
+    (42.3,'E4LP','Low-pass 30 Hz'),
+    (39.3,'E6','Record-wise z-score'),
+    (36.3,'E6R','90-min z-score'),
 ]:
-    chip(2.2,y,code,w=4.3,color=INK)
-    label(7.7,y,description,size=7.15)
+    chip(2.2,y,code,w=5.2,color=INK,h=2.6,size=6.6)
+    label(8.4,y,description,size=6.7)
 arrow((25.5,45.2),(32,45.2),TEAL)
 
 frame(32,34,35,22.5,'white','#9BB8C2')
@@ -179,10 +187,10 @@ label(49.5,36.5,'Residual blocks → global average pooling',size=7.15,ha='cente
 arrow((67,45.2),(80,45.2),TEAL)
 label(73.5,47.7,'128-d',size=7.2,color=TEAL,ha='center')
 tcn(80,39.2,19,12,'TCN')
-label(89.5,36.5,'E2 / E3 / E4 / E6',size=7.5,ha='center',color=MUTED)
+label(89.5,36.5,'One model per configuration',size=7.0,ha='center',color=MUTED)
 
 # Common output is specified once instead of repeating five-class boilerplate.
-label(1,29.9,'Single-channel EEG  ·  100 Hz  ·  30-s epochs',size=7.8,color=MUTED)
+label(1,29.9,'Single-channel EEG  ·  100 Hz  ·  30 s epochs',size=7.8,color=MUTED)
 label(68,29.9,'Sleep stages',size=7.6,color=MUTED)
 for i,stage in enumerate(['W','N1','N2','N3','REM']):
     frame(80+i*3.8,28.1,3.4,3.6,'#F3F5F7','#CBD4DD',radius=.2,lw=.45)
@@ -209,10 +217,13 @@ for dx,dy in [(1.5,1.5),(.75,.75),(0,0)]:
 label(53,17.8,'Source models',size=9,weight='bold',ha='center')
 label(53,4.6,'10 fold checkpoints',size=7.3,color=MUTED,ha='center')
 arrow((61,11.2),(73,11.2),BLUE,.8)
-label(74.5,17.8,'SHHS1 samples',size=9.3,weight='bold')
-label(74.5,14.2,'First 180 · holdout 500 participants',size=7.6,color=MUTED)
-label(74.5,9.6,'Probability averaging',size=7.5)
-label(74.5,5.8,'E0 / E2 / E3 / E4 / E6',size=7.7,weight='bold',color=BLUE)
+label(74.5,20.0,'SHHS1 samples',size=9.0,weight='bold')
+label(74.5,17.2,'First 180 · holdout 500 participants',size=7.3,color=MUTED)
+label(74.5,13.6,'Sleep-EDF telemetry',size=9.0,weight='bold')
+label(74.5,10.8,'22 subjects · 44 recordings',size=7.3,color=MUTED)
+label(74.5,7.4,'Probability averaging',size=7.3)
+label(74.5,4.5,'E0 / E2 / E3 / E4 / E6',size=7.4,weight='bold',color=BLUE)
+label(74.5,1.7,'E6R / E4HP / E4LP',size=7.4,weight='bold',color=BLUE)
 
 # Account for actual manuscript insertion width (16.4 cm).
 font_factor = 7.1*2.54/16.4

@@ -1,8 +1,9 @@
 """Write PGFPlots/TikZ sources for the results figures (English and Vietnamese).
 
 Values are transcribed without recomputation from locked tables:
-  confusion   -> Supplementary Tables tab:sup_edf_confusion and tab:sup_shhs_confusion
-                 (E3, seed 42; rows normalised to percentages here)
+  confusion   -> Supplementary Tables tab:sup_edf_confusion and tab:sup_holdout_confusion
+                 (E3, seed 42; holdout matrix from runs/a3/analysis/a3_summary.json;
+                 rows normalised to percentages here)
   holdout     -> main Table tab:holdout-confirmatory, the first-sample Table tab:shhs-paired,
                  Supplementary Table tab:sup_shhs_secondary_paired (first-sample E3-E2) and
                  Supplementary Table tab:sup_holdout_s2 (between-seed differences, E4-E3)
@@ -22,7 +23,10 @@ STAGES = ['W', 'N1', 'N2', 'N3', 'REM']
 EDF = [[61133, 3888, 416, 56, 448], [3283, 11643, 4867, 105, 1624], [539, 5496, 58394, 2271, 2432],
        [30, 45, 2377, 10558, 29], [483, 1542, 1984, 90, 21736]]
 SHHS = [[29638, 4481, 1171, 21, 1672], [874, 3807, 601, 3, 1717], [2348, 5947, 56063, 324, 11605],
-        [78, 39, 16674, 5888, 127], [655, 784, 1311, 1, 23183]]
+        [78, 39, 16674, 5888, 127], [655, 784, 1311, 1, 23183]]  # first sample, n=180; no longer plotted
+HOLD = [[78614, 10587, 4731, 195, 5547], [2514, 9976, 1669, 35, 4736],
+        [8136, 16751, 151760, 1793, 29408], [599, 66, 44717, 15683, 458],
+        [2131, 2256, 3075, 88, 62884]]  # holdout sample, n=500, ten-model ensemble
 
 # (estimate, low, high); H1 E3-E0, H2 E3-E6, H3 E3-E2
 FIRST = [(0.0412, 0.0314, 0.0512), (0.0274, 0.0182, 0.0370), (0.0475, 0.0372, 0.0579)]
@@ -53,14 +57,14 @@ TEXT = {
     'en': dict(
         preamble='\\usepackage[T1]{fontenc}\n\\usepackage{newtxtext,newtxmath}',
         reference='Reference stage', predicted='Predicted stage',
-        edf='Sleep-EDF (out-of-fold, $n=78$)', shhs='First SHHS1 sample ($n=180$)',
+        edf='Sleep-EDF (out-of-fold, $n=78$)', shhs='Holdout SHHS1 sample ($n=500$)',
         h=['H1: E3$-$E0', 'H2: E3$-$E6', 'H3: E3$-$E2'],
         first='First sample, seed 42', hold42='Holdout, seed 42', hold123='Holdout, seed 123',
         delta='$\\Delta$ subject-mean macro-F1', panel_a='(a) Confirmatory contrasts',
         panel_b='(b) Between-seed differences and E4$-$E3',
         seeds_a='(a) Sleep-EDF, out-of-fold', seeds_b='(b) SHHS1 holdout, ten-model ensemble',
         seeds_xa='Pooled macro-F1', seeds_xb='Subject-mean macro-F1', seed_other='Seeds 2025, 2027, 2029',
-        seed_name='Seed {}',
+        seed_name='Seed {}', not_holdout='not evaluated on holdout',
         rows=['E0 (unfiltered)', 'E1 (unfiltered)', 'E2 (unfiltered)', 'E3 (band-pass, $\\div$100)',
               'E4 (band-pass)', 'E6 (record $z$-score)', 'E6R (rolling $z$-score)'],
         seedrow='{} seed 42$-$123', e4e3='E4$-$E3, seed {}',
@@ -71,7 +75,7 @@ TEXT = {
     'vi': dict(
         preamble='\\usepackage[no-math]{fontspec}\\setmainfont{Times New Roman}',
         reference='Giai đoạn tham chiếu', predicted='Giai đoạn dự đoán',
-        edf='Sleep-EDF (ngoài fold, $n=78$)', shhs='Mẫu SHHS1 thứ nhất ($n=180$)',
+        edf='Sleep-EDF (ngoài fold, $n=78$)', shhs='Mẫu SHHS1 giữ lại ($n=500$)',
         h=['H1: E3$-$E0', 'H2: E3$-$E6', 'H3: E3$-$E2'],
         first='Mẫu thứ nhất, seed 42', hold42='Mẫu giữ lại, seed 42', hold123='Mẫu giữ lại, seed 123',
         delta='$\\Delta$ macro-F1 trung bình theo đối tượng', panel_a='(a) Các đối chiếu xác nhận',
@@ -79,6 +83,7 @@ TEXT = {
         seeds_a='(a) Sleep-EDF, ngoài fold', seeds_b='(b) Mẫu SHHS1 giữ lại, ensemble mười mô hình',
         seeds_xa='Macro-F1 gộp', seeds_xb='Macro-F1 trung bình theo đối tượng',
         seed_other='Seed 2025, 2027, 2029', seed_name='Seed {}',
+        not_holdout='không đánh giá trên mẫu giữ lại',
         rows=['E0 (không lọc)', 'E1 (không lọc)', 'E2 (không lọc)', 'E3 (thông dải, $\\div$100)',
               'E4 (thông dải)', 'E6 ($z$-score bản ghi)', 'E6R ($z$-score trượt)'],
         seedrow='{} seed 42$-$123', e4e3='E4$-$E3, seed {}',
@@ -118,9 +123,9 @@ def ramp(percent):
 def confusion(lang):
     s = TEXT[lang]
     cell = 0.92
-    out = [header(lang, 'Row-normalised E3 confusion matrices, Sleep-EDF and first SHHS1 sample.'),
+    out = [header(lang, 'Row-normalised E3 confusion matrices, Sleep-EDF and holdout SHHS1 sample.'),
            '\\begin{tikzpicture}[font=\\small]']
-    for panel, (title, matrix) in enumerate(((s['edf'], EDF), (s['shhs'], SHHS))):
+    for panel, (title, matrix) in enumerate(((s['edf'], EDF), (s['shhs'], HOLD))):
         x0 = panel * 6.9
         out.append(f'\\node[anchor=south,font=\\small\\bfseries] at ({x0 + 2.5 * cell:.3f},{5 * cell + 0.55:.3f}) {{{title}}};')
         for i, row in enumerate(matrix):
@@ -256,7 +261,13 @@ def seeds(lang):
            '\\begin{tikzpicture}', '\\begin{groupplot}[group style={group size=2 by 1,horizontal sep=0.5cm,'
            'yticklabels at=edge left},' + common + ']']
 
-    def panel(rows):
+    def offsets(row):
+        # vertical offsets within a row (seed 42, seed 123; further seeds) keep close values visible
+        if row[2]:
+            return [0.32, 0.16], [0.0, -0.16, -0.32]
+        return [0.15, -0.15], []
+
+    def panel(rows, missing_x=None):
         lines = []
         for index, (color, mark, size, extra) in enumerate((('sone', '*', '2.6pt', ''),
                                                            ('stwo', 'square*', '2.4pt', ''),
@@ -265,10 +276,18 @@ def seeds(lang):
             for k, row in enumerate(rows):
                 if row is None:
                     continue
-                values = row[2] if index == 2 else [row[index]]
-                coords += [f'({v},{n - k})' for v in values]
+                main, further = offsets(row)
+                if index == 2:
+                    coords += [f'({v},{n - k + o:.2f})' for v, o in zip(row[2], further)]
+                else:
+                    coords.append(f'({row[index]},{n - k + main[index]:.2f})')
             lines.append(f'\\addplot[{color},only marks,mark={mark},mark size={size}{extra}] coordinates '
                          f'{{{" ".join(coords)}}};')
+        if missing_x is not None:
+            for k, row in enumerate(rows):
+                if row is None:
+                    lines.append(f'\\node[font=\\footnotesize,text=muted] at (axis cs:{missing_x},{n - k}) '
+                                 f'{{{s["not_holdout"]}}};')
         return lines
 
     out.append(f'\\nextgroupplot[title={{{s["seeds_a"]}}},xlabel={{{s["seeds_xa"]}}},xmin=0.715,xmax=0.805,'
@@ -279,7 +298,7 @@ def seeds(lang):
             f'\\addlegendentry{{{s["seed_other"]}}}']
     out.append(f'\\nextgroupplot[title={{{s["seeds_b"]}}},xlabel={{{s["seeds_xb"]}}},xmin=0.505,xmax=0.595,'
                'xtick={0.52,0.54,0.56,0.58}]')
-    out += panel(SEED_HOLD)
+    out += panel(SEED_HOLD, missing_x=0.550)
     out += ['\\end{groupplot}',
             '\\node[anchor=north] at ($(group c1r1.south west)!0.5!(group c2r1.south east)+(0,-1.05cm)$) '
             '{\\pgfplotslegendfromname{seedlegend}};',
