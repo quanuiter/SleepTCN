@@ -29,7 +29,7 @@ from sleeptcn.io.hashing import sha256_file  # noqa: E402
 from sleeptcn.shhs_zero_shot import ExternalRecord, infer_probabilities  # noqa: E402
 from sleeptcn.test_gate import _load_extractor, _load_sequence_model  # noqa: E402
 
-ARMS = ("E0", "E3")
+DEFAULT_ARMS = ("E0", "E3")
 FOLD, SEED, BATCH_SIZE = 0, 42, 256
 WARMUP, ROUNDS = 1, 5
 
@@ -78,9 +78,12 @@ def main() -> None:
                         default=ROOT / "runs/holdout_ckpt_restore_20261010")
     parser.add_argument("--processed-root", type=Path, default=ROOT / "data/processed/shhs_holdout_v1")
     parser.add_argument("--threads", type=int, nargs="+", default=[1, 4])
+    parser.add_argument("--arms", nargs="+", default=list(DEFAULT_ARMS),
+                        help="archived configurations to time; E0 first gives speedups over E0")
     parser.add_argument("--output", type=Path,
                         default=ROOT / "runs/cpu_benchmark/whole_night_cpu_benchmark.json")
     args = parser.parse_args()
+    ARMS = tuple(args.arms)
     if args.output.exists():
         raise FileExistsError("Preserve the existing benchmark; do not overwrite")
     record_name = median_length_record(args.processed_root / "bandpass_v2").name
@@ -104,10 +107,13 @@ def main() -> None:
                           "seconds_min": min(samples[arm]), "seconds_max": max(samples[arm]),
                           "epochs_per_second": epochs / median,
                           "milliseconds_per_epoch": 1000.0 * median / epochs}
-        entry["speedup_e3_over_e0"] = entry["E0"]["seconds_median"] / entry["E3"]["seconds_median"]
+        if "E0" in entry:
+            for arm in ARMS:
+                if arm != "E0":
+                    entry[f"speedup_{arm.lower()}_over_e0"] = entry["E0"]["seconds_median"] / entry[arm]["seconds_median"]
         results[str(threads)] = entry
         print(threads, {arm: round(entry[arm]["seconds_median"], 3) for arm in ARMS},
-              round(entry["speedup_e3_over_e0"], 2), flush=True)
+              {k: round(v, 2) for k, v in entry.items() if k.startswith("speedup")}, flush=True)
     report = {
         "schema_version": 1,
         "role": "post-hoc descriptive CPU timing; one fold model per arm; machine dependent",

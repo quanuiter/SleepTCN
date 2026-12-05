@@ -1,0 +1,88 @@
+{
+  "schema_version": 1,
+  "amendment": "A6",
+  "status": "draft_not_locked",
+  "status_rule": "Scripts refuse to build inputs, restore checkpoints, infer or analyse A6 until status is 'locked_before_a6_inference' and this file is committed and pushed with the subject 'Lock Amendment A6'. When locking, change only the status field.",
+  "protocol_document": "docs/AMENDMENT_A6.md",
+  "parents": {
+    "confirmatory_protocol": "docs/SHHS_HOLDOUT_CONFIRMATORY_PROTOCOL_V1.md",
+    "amendment_a3": "configs/amendment_a3.json",
+    "amendment_a4": "configs/amendment_a4.json",
+    "amendment_a5": "configs/amendment_a5.json",
+    "unchanged": "H1-H3 and the reports of the parent analysis and of A1 to A5 are not changed, re-tested or re-interpreted"
+  },
+  "purpose": "Answer three reviewer questions with existing checkpoints and no new training: (T1) does the SHHS1 resampling filter, applied to Sleep-EDF, change the source performance of the unfiltered model; (T2) is the telemetry REM deficit of the ResNet-1D configurations shared by E1, which keeps the E0 encoder and changes only the sequence model; (T3) how do the one-edge arms E4HP and E4LP behave stage by stage on telemetry. A fourth step (T4) times E4 on CPU beside E0 and E3.",
+  "status_of_data": "Sleep-EDF out-of-fold labels, the telemetry cohort and the SHHS1 holdout were all used by earlier analyses. E1 was never applied to telemetry or to the holdout. The roundtrip inputs are new. No arm, seed, filter, metric or decision rule below depends on A6 results.",
+  "checkpoints": {
+    "archived_workspace": "runs/holdout_ckpt_restore_20261010",
+    "archived_arms": "E0, E2 and E4 at seeds 42 and 123, restored by scripts/restore_holdout_checkpoints.py",
+    "e1_restore": {
+      "script": "scripts/a6_restore_e1.py",
+      "sources": {"42": "a005df3", "123": "8af1d12"},
+      "files": "runs/v2/full/E1/fold_XX/seed_S/checkpoints/sequence/tcn/best.pt and complete.json, read with git cat-file without checkout",
+      "verification": "SHA-256 of best.pt equals best_checkpoint_sha256 of its complete.json; config_sha256 and split_sha256 of the marker equal those of the E0 cnn15 markers of the same fold and seed in the workspace; files that exist are re-hashed, never overwritten",
+      "encoder": "E1 reuses the restored E0 cnn15 checkpoints of the same fold and seed"
+    },
+    "a4_arms": "E4LP at seeds 42 and 123 from runs/a4/full, through sleeptcn.amendment_a4.build_a4_context"
+  },
+  "inputs": {
+    "builder": "src/sleeptcn/amendment_a6.py",
+    "source": "the stored contiguous paper_raw_v1 evaluation window of every Sleep-EDF SC record (153 records)",
+    "roundtrip": "scipy.signal.resample_poly(x, 5, 4) then resample_poly(., 4, 5), both with window ('kaiser', 5.0) and padtype 'constant', on the window as one float64 signal; each step uses the anti-aliasing filter of the SHHS1 125 to 100 Hz resampling, so the chain applies that filter twice and bounds its effect from above (measured: within 0.04 dB up to 42 Hz, -2.2 dB at 46 Hz, -4.6 dB at 48 Hz)",
+    "variants": {
+      "raw_roundtrip_v6": "roundtrip only; input of E2",
+      "bandpass_roundtrip_v6": "roundtrip, then zero-phase Butterworth band-pass order 4, 0.5-30 Hz, second-order sections, on the window; input of E4",
+      "lowpass_roundtrip_v6": "roundtrip, then zero-phase Butterworth low-pass order 4, 30 Hz, on the window; input of E4LP"
+    },
+    "output_root": "data/processed/a6",
+    "write_once": true,
+    "checks": "every output has the shape, epoch index and labels of its source; stored lowpass_v4 is reproduced by the window route within relative 1e-4; per record the RMS fraction removed by the roundtrip and the largest interior difference between the roundtrip and the original filtered input are reported",
+    "manifest": "runs/a6/manifests/a6_preprocess_manifest.json"
+  },
+  "inference": {
+    "script": "scripts/a6_infer.py",
+    "roundtrip_task": {
+      "arms": {"E2": "paper_raw_v1", "E4": "bandpass_v2", "E4LP": "lowpass_v4"},
+      "seeds": [42, 123],
+      "scheme": "Sleep-EDF out-of-fold: each fold model scores the records of its own locked test fold, once on the original input and once on the roundtrip input of the same variant",
+      "output": "runs/a6/sleep_edf_oof/<input>/<arm>_s<seed>, input in {original, roundtrip}"
+    },
+    "e1_task": {
+      "arm": "E1",
+      "seeds": [42, 123],
+      "cohorts": {"telemetry": "data/processed/telemetry_a3/paper_raw_v1 (44 records)",
+                  "shhs1_holdout": "data/processed/shhs_holdout_v1/paper_raw_v1 (500 records), optional"},
+      "ensemble": "mean of the ten fold softmax outputs in float64, then argmax; no weight updates",
+      "output": "runs/a6/<cohort>/ensemble/E1_s<seed>"
+    },
+    "labels": "never read during inference"
+  },
+  "analysis": {
+    "script": "scripts/a6_analyze.py",
+    "output": "runs/a6/analysis/a6_summary.json",
+    "bootstrap": {"type": "paired subject-cluster percentile", "resamples": 10000, "seed": 2050},
+    "metrics": ["subject-mean macro-F1", "pooled macro-F1", "accuracy", "kappa", "per-class F1", "N3 recall", "N3-to-N2 rate", "REM-to-N2 rate", "N1-to-N2 rate"],
+    "T1": {
+      "contrast": "roundtrip minus original, per arm and seed, Sleep-EDF out-of-fold, paired over subjects; the first and last epoch of every evaluation window are excluded because window filtering and resampler padding act there",
+      "reproduction_check": "argmax agreement of the A6 original-input predictions with the archived out-of-fold predictions (runs/a3/sleep_edf_oof for E2 and E4, runs/a4/full test predictions for E4LP), reported whatever the outcome",
+      "decision_rule": "If the absolute E2 difference in subject-mean macro-F1 is below 0.01 at both seeds, the resampling filter is described as not changing source performance and the conditional retraining E2RS is not run. Otherwise E2RS (E2 trained on raw_roundtrip_v6, seeds 42 and 123) is proposed as a separate amendment. E4 and E4LP serve as controls whose inputs already exclude most of the attenuated band."
+    },
+    "T2": {
+      "arms": "E1, E0 and E2 at the same seed",
+      "contrasts_per_seed": ["E1-E0", "E1-E2", "E2-E0"],
+      "cohorts": ["telemetry", "shhs1_holdout where E1 holdout predictions exist"],
+      "references": {"telemetry": "runs/a3/telemetry/ensemble", "shhs1_holdout": "runs/holdout_inference_v1/ensemble"},
+      "reading": "If E1 keeps the REM F1 of E0 on telemetry while E2 loses it, the deficit is attributed to the ResNet-1D encoder trained on unfiltered input, not to the TCN; if E1 loses REM like E2, the TCN is implicated. Stated descriptively per seed, without a test."
+    },
+    "T3": {
+      "arms": "E4HP and E4LP beside E2 and E4 at seeds 42 and 123",
+      "source": "runs/final/a4/telemetry/<arm>_s<seed> from scripts/final_infer.py a4; E2 and E4 from runs/a3/telemetry/ensemble",
+      "report": "per-class F1, REM-to-N2 and N1-to-N2 rates; contrasts E4HP-E2, E4LP-E2, E4-E4HP, E4-E4LP"
+    },
+    "T4": {
+      "script": "scripts/benchmark_cpu_whole_night.py --arms E0 E3 E4 --output runs/cpu_benchmark/whole_night_cpu_benchmark_a6.json",
+      "role": "descriptive timing; E3 and E4 share the architecture, so equal times are expected"
+    },
+    "hypothesis_tests": "none; descriptive"
+  }
+}
