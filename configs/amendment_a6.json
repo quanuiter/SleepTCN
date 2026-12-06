@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "amendment": "A6",
-  "status": "draft_before_a6_lock",
+  "status": "locked_before_a6_training",
   "status_rule": "Scripts refuse to bundle, train, test or infer A6 runs until status is 'locked_before_a6_training' and this file is committed and pushed with the subject 'Lock Amendment A6'. When locking, change only the status field.",
   "protocol_document": "docs/AMENDMENT_A6.md",
   "runbook": "docs/AMENDMENT_A6_RUNBOOK_VI.md",
