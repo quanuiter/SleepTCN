@@ -17,16 +17,17 @@
 \begin{tikzpicture}
 \begin{groupplot}[group style={group size=2 by 1,horizontal sep=0.5cm,yticklabels at=edge left},width=5.6cm,height=5.0cm,scale only axis,ymin=0.4,ymax=7.6,ytick={7,6,5,4,3,2,1},yticklabels={{E0 (không lọc)},{E1 (không lọc)},{E2 (không lọc)},{E3 (thông dải, $\div$100)},{E4 (thông dải)},{E6 ($z$-score bản ghi)},{E6R ($z$-score trượt)}},grid=major,major grid style={gridc},axis line style={muted},tick label style={font=\footnotesize},label style={font=\small},title style={font=\small\bfseries},ytick style={draw=none},scaled x ticks=false,x tick label style={/pgf/number format/fixed,/pgf/number format/precision=2,/pgf/number format/fixed zerofill},legend style={font=\footnotesize,draw=none,legend columns=3,/tikz/every even column/.append style={column sep=0.35cm}},legend cell align=left]
 \nextgroupplot[title={(a) Sleep-EDF, ngoài fold},xlabel={Macro-F1 gộp},xmin=0.715,xmax=0.805,xtick={0.72,0.74,0.76,0.78,0.80},legend to name=seedlegend]
-\addplot[sone,only marks,mark=*,mark size=2.6pt] coordinates {(0.7754,7) (0.7802,6) (0.7835,5) (0.7904,4) (0.7891,3) (0.7691,2) (0.7702,1)};
-\addplot[stwo,only marks,mark=square*,mark size=2.4pt] coordinates {(0.7755,7) (0.7776,6) (0.7828,5) (0.7883,4) (0.7887,3) (0.778,2) (0.7749,1)};
-\addplot[ink,only marks,mark=diamond,mark size=2.8pt,line width=0.8pt] coordinates {(0.7888,3) (0.7903,3) (0.7854,3)};
+\addplot[sone,only marks,mark=*,mark size=2.6pt] coordinates {(0.7754,7.22) (0.7802,6.22) (0.7835,5.22) (0.7904,4.22) (0.7891,3.22) (0.7691,2.22) (0.7702,1.22)};
+\addplot[stwo,only marks,mark=square*,mark size=2.4pt] coordinates {(0.7755,7.06) (0.7776,6.06) (0.7828,5.06) (0.7883,4.06) (0.7887,3.06) (0.778,2.06) (0.7749,1.06)};
+\addplot[ink,only marks,mark=diamond,mark size=2.8pt,line width=0.8pt] coordinates {(0.7888,2.88) (0.7903,2.77) (0.7854,2.66)};
 \addlegendentry{Seed 42}
 \addlegendentry{Seed 123}
 \addlegendentry{Seed 2025, 2027, 2029}
 \nextgroupplot[title={(b) Mẫu SHHS1 giữ lại, ensemble mười mô hình},xlabel={Macro-F1 trung bình theo đối tượng},xmin=0.505,xmax=0.595,xtick={0.52,0.54,0.56,0.58}]
-\addplot[sone,only marks,mark=*,mark size=2.6pt] coordinates {(0.517,7) (0.5122,5) (0.5637,4) (0.5776,3) (0.5344,2) (0.5412,1)};
-\addplot[stwo,only marks,mark=square*,mark size=2.4pt] coordinates {(0.5216,7) (0.5321,5) (0.5591,4) (0.5682,3) (0.5462,2) (0.5452,1)};
-\addplot[ink,only marks,mark=diamond,mark size=2.8pt,line width=0.8pt] coordinates {(0.5634,3) (0.5822,3) (0.5686,3)};
+\addplot[sone,only marks,mark=*,mark size=2.6pt] coordinates {(0.517,7.22) (0.5122,5.22) (0.5637,4.22) (0.5776,3.22) (0.5344,2.22) (0.5412,1.22)};
+\addplot[stwo,only marks,mark=square*,mark size=2.4pt] coordinates {(0.5216,7.06) (0.5321,5.06) (0.5591,4.06) (0.5682,3.06) (0.5462,2.06) (0.5452,1.06)};
+\addplot[ink,only marks,mark=diamond,mark size=2.8pt,line width=0.8pt] coordinates {(0.5634,2.88) (0.5822,2.77) (0.5686,2.66)};
+\node[anchor=west,font=\footnotesize,text=muted] at (axis cs:0.508,6) {không đánh giá};
 \end{groupplot}
 \node[anchor=north] at ($(group c1r1.south west)!0.5!(group c2r1.south east)+(0,-1.05cm)$) {\pgfplotslegendfromname{seedlegend}};
 \end{tikzpicture}

@@ -45,7 +45,7 @@ def cohort(summary, color, name, legend):
 def figure(lang, cohorts):
     s = LABELS[lang]
     common = ('width=7.6cm,height=5.8cm,xmode=log,xmin=0.1,xmax=50,ymin=-30,ymax=32,'
-              'xtick={0.1,0.5,1,5,10,30},xticklabels={0.1,0.5,1,5,10,30},'
+              'xtick={0.1,0.5,1,5,10,20,40},xticklabels={0.1,0.5,1,5,10,20,40},'
               'grid=major,major grid style={gridc},axis line style={muted},'
               'tick label style={font=\\footnotesize},label style={font=\\small},'
               'title style={font=\\small\\bfseries},'

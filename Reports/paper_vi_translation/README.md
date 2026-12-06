@@ -1,5 +1,10 @@
 # Bản dịch tiếng Việt của bài chính nộp BSPC
 
+> **Cập nhật 06-12-2026 (góp ý của thầy):** đồng bộ Hình 1, 3, 4, 5 (ma trận nhầm lẫn trên 500 người giữ lại),
+> AUC ở mục 4.6, Bảng 9 tóm tắt các can thiệp, chú thích E5 dưới Bảng 2, cột tốc độ của E4 trong Bảng chi phí,
+> phân tích telemetry theo giai đoạn với E1, cách viết khoảng tin cậy [a, b], Hạn chế và Tuyên bố AI. Mọi số
+> thập phân (trừ hai thông số dàn trang) và khóa `\ref`/`\cite` khớp bản Anh (`revision_20261206`).
+
 > **Cập nhật 20-11-2026 (lần 2):** đồng bộ cột GFLOPs và câu về số phép tính trong Bảng chi phí, câu về sổ
 > tay AASM phiên bản 3 (tài liệu tham khảo mới), câu so sánh E3/E0 theo từng mô hình fold và dòng Chỉnh sửa
 > của Bảng 3. 422 số thập phân và mọi khóa `\ref`/`\cite` khớp bản Anh (`revision_20261120b`); 18 trang.

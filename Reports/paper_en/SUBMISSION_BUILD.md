@@ -4,6 +4,20 @@ This is a LaTeX source bundle, not a complete experimental-data archive. It cont
 standalone supplement, bibliography, figure assets, vector plot source and editable highlights text.
 No raw data, participant identifiers, predictions or internal audit documents are included.
 
+Revision, 6 December 2026 (advisor's comments): Fig. 5 shows the E3 confusion matrix on the 500 holdout
+participants and Section 4.6 reports its values and the AUC of the amplitude separation; Table 9 collects the
+attempts to correct the N3 error; Table 2 explains why E5 was retired; the cost table gives E4 (and the
+CPU time of E2/E6) with footnotes; Fig. 1b lists both target cohorts and E6R/E4HP/E4LP; Fig. 3 offsets
+overlapping seeds and marks E1 as not evaluated on the holdout; Fig. 4 has 20/40 Hz ticks; intervals in
+the text are written [lower, upper]; reference [2] carries the volume year 2026. Post hoc: E1 was scored on
+telemetry from checkpoints restored from commit `a005df3` (`scripts/final_infer.py e1-telemetry`) and the
+telemetry results were broken down by stage (`scripts/telemetry_stage_analysis.py`, summary
+`runs/revision/telemetry_stage_analysis.json`, Supplementary Section S13): the deficit of the ResNet-1D-TCN
+pipelines comes from the encoder and concerns REM. The limitations name the single cross-derivation pair
+and the microvolt dependence of the gate, and the AI declaration states the authors' roles. Amendment A6
+(resampling control E2RS and three further E2 seeds, `configs/amendment_a6.json`) is specified but its
+results are not yet in the manuscript. No previously reported value changed.
+
 Revision, 20 November 2026: the manuscript is organised by scientific topic instead of by amendment
 and is repositioned as a controlled evaluation (new title, abstract and contribution 1; keyword
 "pre-specified analysis" instead of "external validation"). Added: amendment A4 on the two filter

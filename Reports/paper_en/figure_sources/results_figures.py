@@ -23,6 +23,10 @@ EDF = [[61133, 3888, 416, 56, 448], [3283, 11643, 4867, 105, 1624], [539, 5496, 
        [30, 45, 2377, 10558, 29], [483, 1542, 1984, 90, 21736]]
 SHHS = [[29638, 4481, 1171, 21, 1672], [874, 3807, 601, 3, 1717], [2348, 5947, 56063, 324, 11605],
         [78, 39, 16674, 5888, 127], [655, 784, 1311, 1, 23183]]
+# E3 seed 42 on the 500 holdout participants (ten-model ensemble, valid epochs; post hoc from the archived
+# predictions in runs/holdout_inference_v1/ensemble/E3_s42). Fig. 5 shows this matrix since the 2026-12 revision.
+HOLDOUT = [[78614, 10587, 4731, 195, 5547], [2514, 9976, 1669, 35, 4736],
+           [8136, 16751, 151760, 1793, 29408], [599, 66, 44717, 15683, 458], [2131, 2256, 3075, 88, 62884]]
 
 # (estimate, low, high); H1 E3-E0, H2 E3-E6, H3 E3-E2
 FIRST = [(0.0412, 0.0314, 0.0512), (0.0274, 0.0182, 0.0370), (0.0475, 0.0372, 0.0579)]
@@ -53,9 +57,9 @@ TEXT = {
     'en': dict(
         preamble='\\usepackage[T1]{fontenc}\n\\usepackage{newtxtext,newtxmath}',
         reference='Reference stage', predicted='Predicted stage',
-        edf='Sleep-EDF (out-of-fold, $n=78$)', shhs='First SHHS1 sample ($n=180$)',
+        edf='Sleep-EDF (out-of-fold, $n=78$)', shhs='SHHS1 holdout ($n=500$)',
         h=['H1: E3$-$E0', 'H2: E3$-$E6', 'H3: E3$-$E2'],
-        first='First sample, seed 42', hold42='Holdout, seed 42', hold123='Holdout, seed 123',
+        first='First sample, seed 42', not_eval='not evaluated', hold42='Holdout, seed 42', hold123='Holdout, seed 123',
         delta='$\\Delta$ subject-mean macro-F1', panel_a='(a) Confirmatory contrasts',
         panel_b='(b) Between-seed differences and E4$-$E3',
         seeds_a='(a) Sleep-EDF, out-of-fold', seeds_b='(b) SHHS1 holdout, ten-model ensemble',
@@ -71,9 +75,9 @@ TEXT = {
     'vi': dict(
         preamble='\\usepackage[no-math]{fontspec}\\setmainfont{Times New Roman}',
         reference='Giai đoạn tham chiếu', predicted='Giai đoạn dự đoán',
-        edf='Sleep-EDF (ngoài fold, $n=78$)', shhs='Mẫu SHHS1 thứ nhất ($n=180$)',
+        edf='Sleep-EDF (ngoài fold, $n=78$)', shhs='Mẫu SHHS1 giữ lại ($n=500$)',
         h=['H1: E3$-$E0', 'H2: E3$-$E6', 'H3: E3$-$E2'],
-        first='Mẫu thứ nhất, seed 42', hold42='Mẫu giữ lại, seed 42', hold123='Mẫu giữ lại, seed 123',
+        first='Mẫu thứ nhất, seed 42', not_eval='không đánh giá', hold42='Mẫu giữ lại, seed 42', hold123='Mẫu giữ lại, seed 123',
         delta='$\\Delta$ macro-F1 trung bình theo đối tượng', panel_a='(a) Các đối chiếu xác nhận',
         panel_b='(b) Chênh lệch giữa hai seed và E4$-$E3',
         seeds_a='(a) Sleep-EDF, ngoài fold', seeds_b='(b) Mẫu SHHS1 giữ lại, ensemble mười mô hình',
@@ -118,9 +122,9 @@ def ramp(percent):
 def confusion(lang):
     s = TEXT[lang]
     cell = 0.92
-    out = [header(lang, 'Row-normalised E3 confusion matrices, Sleep-EDF and first SHHS1 sample.'),
+    out = [header(lang, 'Row-normalised E3 confusion matrices, Sleep-EDF and SHHS1 holdout.'),
            '\\begin{tikzpicture}[font=\\small]']
-    for panel, (title, matrix) in enumerate(((s['edf'], EDF), (s['shhs'], SHHS))):
+    for panel, (title, matrix) in enumerate(((s['edf'], EDF), (s['shhs'], HOLDOUT))):
         x0 = panel * 6.9
         out.append(f'\\node[anchor=south,font=\\small\\bfseries] at ({x0 + 2.5 * cell:.3f},{5 * cell + 0.55:.3f}) {{{title}}};')
         for i, row in enumerate(matrix):
@@ -265,10 +269,17 @@ def seeds(lang):
             for k, row in enumerate(rows):
                 if row is None:
                     continue
-                values = row[2] if index == 2 else [row[index]]
-                coords += [f'({v},{n - k})' for v in values]
+                # small vertical offsets so that seeds with close scores do not hide each other
+                if index == 2:
+                    coords += [f'({v},{n - k - 0.12 - 0.11 * j:.2f})' for j, v in enumerate(row[2])]
+                else:
+                    coords.append(f'({row[index]},{n - k + (0.22 if index == 0 else 0.06):.2f})')
             lines.append(f'\\addplot[{color},only marks,mark={mark},mark size={size}{extra}] coordinates '
                          f'{{{" ".join(coords)}}};')
+        for k, row in enumerate(rows):
+            if row is None:
+                lines.append(f'\\node[anchor=west,font=\\footnotesize,text=muted] at (axis cs:0.508,{n - k}) '
+                             f'{{{s["not_eval"]}}};')
         return lines
 
     out.append(f'\\nextgroupplot[title={{{s["seeds_a"]}}},xlabel={{{s["seeds_xa"]}}},xmin=0.715,xmax=0.805,'

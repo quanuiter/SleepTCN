@@ -51,14 +51,15 @@ VI = {
     'ResNet-1D encoder':'Bộ mã hóa ResNet-1D', 'Current epoch':'Epoch hiện tại',
     'Stem\n32':'Stem\n32',
     'Residual blocks → global average pooling':'Khối residual → lấy trung bình toàn cục',
-    'Single-channel EEG  ·  100 Hz  ·  30-s epochs':'EEG đơn kênh  ·  100 Hz  ·  epoch 30 giây',
+    'Single-channel EEG  ·  100 Hz  ·  30 s epochs':'EEG đơn kênh  ·  100 Hz  ·  epoch 30 s',
     'Sleep stages':'Giai đoạn ngủ', 'Evaluation protocol':'Quy trình đánh giá',
     '78 subjects · 153 recordings':'78 đối tượng · 153 bản ghi',
     '8 train':'8 train', '1 validation':'1 validation', '1 test':'1 test',
     '10 subject-wise folds; out-of-fold predictions':'10 fold theo đối tượng; dự đoán ngoài fold',
     'Source models':'Mô hình nguồn', '10 fold checkpoints':'10 checkpoint theo fold',
-    'SHHS1 samples':'Các mẫu SHHS1',
-    'First 180 · holdout 500 participants':'Mẫu đầu 180 · giữ lại 500 người',
+    'Target cohorts':'Đoàn hệ đích',
+    'SHHS1: first 180 · holdout 500':'SHHS1: mẫu đầu 180 · giữ lại 500',
+    'Telemetry: 22 subjects · 44 nights':'Telemetry: 22 người · 44 đêm',
     'Probability averaging':'Lấy trung bình xác suất',
 }
 
@@ -182,7 +183,7 @@ tcn(80,39.2,19,12,'TCN')
 label(89.5,36.5,'E2 / E3 / E4 / E6',size=7.5,ha='center',color=MUTED)
 
 # Common output is specified once instead of repeating five-class boilerplate.
-label(1,29.9,'Single-channel EEG  ·  100 Hz  ·  30-s epochs',size=7.8,color=MUTED)
+label(1,29.9,'Single-channel EEG  ·  100 Hz  ·  30 s epochs',size=7.8,color=MUTED)
 label(68,29.9,'Sleep stages',size=7.6,color=MUTED)
 for i,stage in enumerate(['W','N1','N2','N3','REM']):
     frame(80+i*3.8,28.1,3.4,3.6,'#F3F5F7','#CBD4DD',radius=.2,lw=.45)
@@ -209,10 +210,12 @@ for dx,dy in [(1.5,1.5),(.75,.75),(0,0)]:
 label(53,17.8,'Source models',size=9,weight='bold',ha='center')
 label(53,4.6,'10 fold checkpoints',size=7.3,color=MUTED,ha='center')
 arrow((61,11.2),(73,11.2),BLUE,.8)
-label(74.5,17.8,'SHHS1 samples',size=9.3,weight='bold')
-label(74.5,14.2,'First 180 · holdout 500 participants',size=7.6,color=MUTED)
-label(74.5,9.6,'Probability averaging',size=7.5)
-label(74.5,5.8,'E0 / E2 / E3 / E4 / E6',size=7.7,weight='bold',color=BLUE)
+label(74.5,18.6,'Target cohorts',size=9.3,weight='bold')
+label(74.5,15.4,'SHHS1: first 180 · holdout 500',size=7.4,color=MUTED)
+label(74.5,12.6,'Telemetry: 22 subjects · 44 nights',size=7.4,color=MUTED)
+label(74.5,9.4,'Probability averaging',size=7.5)
+label(74.5,6.0,'E0 / E2 / E3 / E4 / E6',size=7.5,weight='bold',color=BLUE)
+label(74.5,3.0,'E6R / E4HP / E4LP',size=7.5,weight='bold',color=BLUE)
 
 # Account for actual manuscript insertion width (16.4 cm).
 font_factor = 7.1*2.54/16.4
