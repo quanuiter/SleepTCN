@@ -1,0 +1,58 @@
+{
+  "schema_version": 1,
+  "amendment": "A6",
+  "status": "draft_before_a6_lock",
+  "status_rule": "Scripts refuse to bundle, train, test or infer A6 runs until status is 'locked_before_a6_training' and this file is committed and pushed with the subject 'Lock Amendment A6'. When locking, change only the status field.",
+  "protocol_document": "docs/AMENDMENT_A6.md",
+  "runbook": "docs/AMENDMENT_A6_RUNBOOK_VI.md",
+  "parents": {
+    "confirmatory_protocol": "docs/SHHS_HOLDOUT_CONFIRMATORY_PROTOCOL_V1.md",
+    "amendment_a2": "configs/shhs_holdout_amendment_a2.json",
+    "amendment_a3": "configs/amendment_a3.json",
+    "amendment_a4": "configs/amendment_a4.json",
+    "unchanged": "H1-H3 and the reports of the parent analysis, A1, A2, A3 and A4 are not changed, re-tested or re-interpreted"
+  },
+  "purpose": {
+    "resampling_control": "SHHS1 is recorded at 125 Hz and passes a polyphase anti-aliasing filter (resample_poly up 4, down 5, Kaiser beta 5) before it reaches the 100 Hz models; Sleep-EDF is recorded at 100 Hz and does not. Does the SHHS1 gain of the 30 Hz low-pass edge (E4LP over E2, amendment A4) survive when the unfiltered model is trained on Sleep-EDF passed through the same resampling filter?",
+    "e2_seeds": "Is the unfiltered comparator E2 as variable across training seeds as E4, and does E4 exceed E2 on the SHHS1 holdout at each of five matched seeds?"
+  },
+  "status_of_data": "Holdout labels were used by the parent analysis and A1-A4; the telemetry cohort was first used by A3. Sleep-EDF test folds of the A6 runs are opened once, after all A6 training. No arm, seed, filter or interpretation rule below depends on A6 results.",
+  "inputs": {
+    "builder": "src/sleeptcn/amendment_a6_data.py",
+    "resample_chain_v6": "the stored contiguous paper_raw_v1 evaluation window of every Sleep-EDF record (100 Hz, unfiltered, calibrated microvolts), treated as one signal, upsampled to 125 Hz with resample_poly(up 5, down 4, Kaiser beta 5, padtype constant) and returned to 100 Hz with the SHHS1 resampling call resample_poly(up 4, down 5, Kaiser beta 5, padtype constant); no other filter, clipping or rescaling. The net magnitude response is recorded in the preprocessing manifest.",
+    "targets": "zero-shot cohorts use their unchanged paper_raw_v1 inputs (SHHS1 holdout already passed the resampling filter; telemetry is recorded at 100 Hz)",
+    "cohorts": ["sleep_edf (153 records)"]
+  },
+  "training": {
+    "source": "Sleep-EDF SC, locked ten-fold subject split data/splits/sleepedf_sc_10fold_seed42_v2.json, validation fold = next fold",
+    "runner": "src/sleeptcn/experiment.run_experiment with the unchanged configs/experiments_v2.json, through src/sleeptcn/amendment_a6.py (a renamed copy of the A4 driver)",
+    "arms": {
+      "E2RS": {"experiment": "E2", "data_variant": "resample_chain_v6", "target_variant": "paper_raw_v1", "seeds": [42, 123]},
+      "E2": {"experiment": "E2", "data_variant": "paper_raw_v1", "target_variant": "paper_raw_v1", "seeds": [2025, 2027, 2029]}
+    },
+    "folds": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9],
+    "run_order": [["E2RS", 42], ["E2RS", 123], ["E2", 2025], ["E2", 2027], ["E2", 2029]],
+    "sleep_edf_test": "after every A6 run has finished validation-only training and passed run validation, the locked Sleep-EDF test folds are evaluated once with the pre-locked best checkpoints"
+  },
+  "zero_shot": {
+    "cohorts": ["shhs1_holdout", "telemetry"],
+    "ensemble": "mean of the ten fold softmax outputs in float64, then argmax; no weight updates",
+    "device": "CPU on the analysis computer after the checkpoints are copied back"
+  },
+  "analysis": {
+    "reference_arms": "archived predictions: E2, E4 and E4LP at seeds 42 and 123 (Sleep-EDF out-of-fold runs/a3/sleep_edf_oof and runs/a4/full; holdout runs/holdout_inference_v1/ensemble and runs/final/a4/shhs1_holdout; telemetry runs/a3/telemetry/ensemble and runs/final/a4/telemetry); E4 at seeds 2025, 2027 and 2029 (runs/a2/full, runs/a2/holdout/ensemble)",
+    "metrics": ["subject-mean macro-F1", "pooled macro-F1", "accuracy", "kappa", "N3 recall", "N3-to-N2 rate", "per-class F1"],
+    "bootstrap": {"type": "paired subject-cluster percentile", "resamples": 10000, "seed": 2050},
+    "resampling_control": {
+      "contrasts_per_seed": ["E2RS-E2", "E4LP-E2RS", "E4-E2RS"],
+      "primary_cohort": "shhs1_holdout, subject-mean macro-F1",
+      "share": "(E2RS - E2) / (E4LP - E2), point estimate per seed",
+      "interpretation_rule": "At seeds 42 and 123 on the holdout: if E4LP-E2RS has an interval above zero at both seeds, the low-pass gain is said not to be explained by the resampling mismatch; if E2RS-E2 has an interval above zero and E4LP-E2RS an interval that includes or lies below zero at both seeds, the low-pass gain is said to be explained by it; otherwise it is said to be partly explained. Sleep-EDF out-of-fold and telemetry results are reported beside it without a rule."
+    },
+    "e2_seeds": {
+      "description": "per-seed subject-mean macro-F1 of E2 at five seeds (42, 123, 2025, 2027, 2029) on Sleep-EDF out-of-fold and the holdout, range and standard deviation beside those of E4 at the same seeds; holdout E4-E2 paired by seed with intervals; telemetry E2 range at five seeds",
+      "interpretation_rule": "The direction of the filtering gain is said to be stable across seeds if holdout E4-E2 has an interval above zero at all five seeds."
+    },
+    "hypothesis_tests": "none; descriptive"
+  }
+}

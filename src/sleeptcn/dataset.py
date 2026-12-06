@@ -31,8 +31,9 @@ REQUIRED_FIELDS = {
 # unchanged; the split file itself is never edited because runs record its hash.
 # Amendment A4 adds the one-edge filter variants, built from the stored unfiltered evaluation window of
 # the same 153 records (same keys, labels and epoch indices; see src/sleeptcn/amendment_a4_data.py).
+# Amendment A6 adds the Sleep-EDF window passed through the SHHS1 resampling filter (amendment_a6_data.py).
 POST_SPLIT_VARIANTS = frozenset({"filtered_zscore_window_v3", "filtered_zscore_rolling90_v3",
-                                 "highpass_v4", "lowpass_v4"})
+                                 "highpass_v4", "lowpass_v4", "resample_chain_v6"})
 
 
 @dataclass(frozen=True)

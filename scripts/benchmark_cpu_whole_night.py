@@ -78,11 +78,15 @@ def main() -> None:
                         default=ROOT / "runs/holdout_ckpt_restore_20261010")
     parser.add_argument("--processed-root", type=Path, default=ROOT / "data/processed/shhs_holdout_v1")
     parser.add_argument("--threads", type=int, nargs="+", default=[1, 4])
+    parser.add_argument("--arms", nargs="+", default=["E0", "E3"],
+                        help="arms to time; the first is the reference of the speed-up (default E0 E3)")
     parser.add_argument("--output", type=Path,
                         default=ROOT / "runs/cpu_benchmark/whole_night_cpu_benchmark.json")
     args = parser.parse_args()
     if args.output.exists():
         raise FileExistsError("Preserve the existing benchmark; do not overwrite")
+    global ARMS
+    ARMS = tuple(args.arms)
     record_name = median_length_record(args.processed_root / "bandpass_v2").name
     arms = {arm: load_arm(args.restore_workspace, args.processed_root, arm, record_name) for arm in ARMS}
     results = {}
@@ -104,10 +108,11 @@ def main() -> None:
                           "seconds_min": min(samples[arm]), "seconds_max": max(samples[arm]),
                           "epochs_per_second": epochs / median,
                           "milliseconds_per_epoch": 1000.0 * median / epochs}
-        entry["speedup_e3_over_e0"] = entry["E0"]["seconds_median"] / entry["E3"]["seconds_median"]
+        if "E0" in entry and "E3" in entry:
+            entry["speedup_e3_over_e0"] = entry["E0"]["seconds_median"] / entry["E3"]["seconds_median"]
         results[str(threads)] = entry
         print(threads, {arm: round(entry[arm]["seconds_median"], 3) for arm in ARMS},
-              round(entry["speedup_e3_over_e0"], 2), flush=True)
+              round(entry.get("speedup_e3_over_e0", float("nan")), 2), flush=True)
     report = {
         "schema_version": 1,
         "role": "post-hoc descriptive CPU timing; one fold model per arm; machine dependent",
