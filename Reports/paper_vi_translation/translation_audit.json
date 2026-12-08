@@ -1,6 +1,6 @@
 {
   "english_source": "Reports/paper_en/main.tex",
-  "english_sha256": "f3be8a77bba9b8cc24d0c6962c66639fdeb837a5062d7f20ec0b14082331d28c",
+  "english_sha256": "14835767c5505b6d4aee7f87c0ffca21652e3ea9b2c5f653dcad8c828164905f",
   "translated_prose_blocks": [
     16,
     17,
@@ -78,7 +78,7 @@
   "scope": "Main manuscript only; supplement references point to the original English supplement. Bibliographic entries retained in their original language.",
   "preview_figure_added": true,
   "figure1_revision": "Approved study-design schematic; both language variants inserted on 2026-10-01.",
-  "pages": 19,
+  "pages": 20,
   "figure1_page": 5,
   "translated_prose_blocks_note": "Historical initial-translation indices; later direct editorial revisions are not indexed here.",
   "teacher_revision_20261001": {
@@ -175,5 +175,11 @@
     "decimal_numbers_match_english": "480 of 480 (English has two extra from rule widths)",
     "en_vi_ref_and_cite_keys_match": true,
     "pages": 19
+  },
+  "revision_20261208": {
+    "synchronised": "amendment A6 results: Section 3.8, E2RS row of Table 8, resampling paragraph in Section 4.5, five E2 seeds in Section 4.3 and Figs. 2b and 3, abstract, discussion, limitations",
+    "decimal_numbers_match_english": "507 of 507 (English has two extra from rule widths)",
+    "en_vi_ref_and_cite_keys_match": true,
+    "pages": 20
   }
 }

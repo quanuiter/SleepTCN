@@ -135,7 +135,8 @@ trên Sleep-EDF telemetry (22 đối tượng).
 \textbf{Kết quả.} Trên Sleep-EDF, ResNet-1D-TCN lọc thông dải ngang bằng mô hình đối chứng (\mf\ gộp 0.790 so
 với 0.775) và huấn luyện nhanh hơn nó khoảng mười lần. Trên 500 người tham gia SHHS giữ lại, nó vượt mô hình
 đối chứng 0.047 (\ci\ [0.040, 0.053]) và cả ba giả thuyết đều được xác nhận; lợi ích trùng với bước lọc thông
-dải, không phải với kiến trúc. Trên telemetry, mô hình đối chứng đạt điểm cao hơn, và cạnh lọc có ích khác với
+dải, không phải với kiến trúc, giữ nguyên ở năm seed huấn luyện ghép cặp và không tái hiện được khi cho dữ liệu
+huấn luyện đi qua bộ lọc lấy mẫu lại của SHHS. Trên telemetry, mô hình đối chứng đạt điểm cao hơn, và cạnh lọc có ích khác với
 SHHS. Trên SHHS, mọi mô hình phân loại hơn 72\% epoch ngủ sâu (N3) thành N2, đánh giá thấp thời lượng N3 khoảng
 43 phút mỗi đêm, dù dấu hiệu biên độ của N3 vẫn còn; độ bất định của mô hình không chỉ ra các bản ghi bị ảnh hưởng.
 
@@ -338,7 +339,7 @@ E6R & Thông dải + cắt + $z$-score 90 phút & ResNet-1D & TCN; chuẩn hóa 
 fold kế tiếp là fold kiểm định và các fold còn lại để huấn luyện; cùng phân hoạch được dùng cho mọi cấu hình.
 Bộ mã hóa epoch được huấn luyện với trọng số lớp và chọn trên dữ liệu kiểm định, đặc trưng của nó được lưu đệm,
 và mô hình chuỗi được khớp trên bộ đệm và chọn theo \mf\ kiểm định. Mọi cấu hình được huấn luyện với seed 42
-và 123, riêng E4 thêm seed 2025, 2027 và 2029. E0 được chọn trên các đối tượng kiểm định giữ lại, trong khi
+và 123, riêng E2 và E4 thêm seed 2025, 2027 và 2029 (E2 trong bản sửa đổi A6). E0 được chọn trên các đối tượng kiểm định giữ lại, trong khi
 nghiên cứu gốc chọn trên một phép chia ngẫu nhiên theo epoch của dữ liệu huấn luyện (Bảng
 bổ sung~\ref{SM-tab:sup_e0_original}).
 
@@ -359,7 +360,7 @@ E3$-$E0; H2, E3$-$E6; H3, E3$-$E2. Một giả thuyết được xác nhận n�
 hai phía đã hiệu chỉnh Holm~\cite{holm1979} nhỏ hơn 0.05 và khoảng bootstrap nằm trên 0. Các phân tích sau đó
 đều được xác định trong một bản sửa đổi commit trước khi chạy và mang tính mô tả; Bảng~\ref{tab:roles} liệt
 kê vai trò của từng phân tích. Mã commit và dấu thời gian của máy chủ GitHub có trong các Mục bổ sung S3, S5,
-S6, S10, S11 và S12.
+S6, S10, S11, S12 và S14.
 
 \begin{table}[H]
 \centering
@@ -379,6 +380,7 @@ Can thiệp & Hiệu chỉnh tiên nghiệm EM, trọng số lớp, ADAST (mẫu
 A2 & E6R, năm seed E4, mô hình đơn lẻ, cỡ mẫu EM, chi phí huấn luyện & Mô tả & 26/10/2026 \\
 A3 & Đoàn hệ telemetry, quy tắc dựa trên biên độ & Mô tả & 11/11/2026 \\
 A4 & Cạnh lọc (E4HP, E4LP) & Mô tả & 11/11/2026 \\
+A6 & Đối chứng lấy mẫu lại (E2RS), E2 thêm ba seed & Mô tả & 06/12/2026 \\
 Cổng & Cổng biên độ và cổng entropy & Thăm dò & sau kết quả A3 \\
 Chỉnh sửa & Tách giả dược/temazepam, chỉ số giấc ngủ, nhóm tuổi/giới/AHI, telemetry theo giai đoạn với E1, FLOPs, mô hình đơn ghép theo fold & Hậu kiểm & sau mọi kết quả \\
 \bottomrule
@@ -423,6 +425,17 @@ với một cạnh của cùng bộ lọc: chỉ thông cao 0.5\,Hz (E4HP) và c
 được coi là mang lợi ích chuyển giao trên một đoàn hệ nếu, ở cả hai seed, cấu hình của nó vượt E2 với khoảng
 nằm trên 0 và E4 không vượt nó với khoảng nằm trên 0. Fold kiểm thử Sleep-EDF của 40 lần chạy được đánh giá một
 lần, sau khi mọi lần chạy đều qua kiểm tra (Mục bổ sung~S12).
+
+\subsection{Đối chứng lấy mẫu lại và thêm seed cho mô hình không lọc}
+
+SHHS1 được ghi ở 125\,Hz và đi qua một bộ lọc chống răng cưa đa pha khi chuyển về 100\,Hz, còn Sleep-EDF được ghi
+ở 100\,Hz. Vì vậy bản sửa đổi A6 huấn luyện cấu hình không lọc trên Sleep-EDF đã đi qua cùng chuỗi đó, lên 125\,Hz
+rồi về 100\,Hz bằng bộ lọc của SHHS1 (E2RS; đáp ứng tổng phẳng đến 42\,Hz và $-4.6$\,dB ở 48\,Hz), ở seed 42 và
+123, và huấn luyện E2 ở seed 2025, 2027 và 2029, để E2 và E4 có chung năm seed. Trên mẫu giữ lại, lợi ích của cạnh
+thông thấp được coi là không do lệch lấy mẫu lại nếu E4LP$-$E2RS có khoảng nằm trên 0 ở cả hai seed, và được coi
+là do lệch đó nếu E2RS$-$E2 nằm trên 0 còn E4LP$-$E2RS thì không; chiều của lợi ích lọc được coi là ổn định nếu
+E4$-$E2 có khoảng nằm trên 0 ở cả năm seed. 50 lần chạy được khóa trước khi huấn luyện và fold kiểm thử
+Sleep-EDF của chúng được đánh giá một lần (Mục bổ sung~S14).
 
 %==============================================================================
 \section{Kết quả}
@@ -549,9 +562,11 @@ Seed 123 & E3$-$E0 & 0.0375 [0.0307, 0.0444] & & 345/0/155 & \\
 \end{table}
 
 Biến thiên huấn luyện cùng bậc với một số đối chiếu (Hình~\ref{fig:holdout}b và~\ref{fig:seeds}). Hai seed của
-cùng một cấu hình chênh nhau 0.005--0.020 về \mf\ trung bình theo đối tượng trên mẫu giữ lại, và năm seed của E4
-trải từ 0.5634 đến 0.5822 (chênh lệch cặp lớn nhất 0.0189). Mọi chênh lệch giữa một seed E4 và E0 hoặc E2 ở
-bất kỳ seed nào đều lớn hơn (0.031--0.070), còn E4$-$E3 (0.0139 và 0.0091) nằm trong khoảng dao động của E4. E3
+cùng một cấu hình chênh nhau 0.005--0.020 về \mf\ trung bình theo đối tượng trên mẫu giữ lại; năm seed của E4
+trải từ 0.5634 đến 0.5822 (chênh lệch cặp lớn nhất 0.0189) và năm seed của E2 từ 0.5041 đến 0.5321 (0.0279),
+nên hai dải không chồng lên nhau. E4 vượt E2 ở cả năm seed ghép cặp, 0.036--0.067 với mọi khoảng nằm trên 0 (bản
+sửa đổi A6; Mục bổ sung~S14). Mọi chênh lệch giữa một seed E4 và E0 hoặc E2 ở seed 42 hoặc 123 đều lớn hơn
+khoảng dao động của E4 (0.031--0.070), còn E4$-$E3 (0.0139 và 0.0091) nằm trong khoảng dao động của E4. E3
 và E4 chỉ khác nhau một hệ số hằng mà chuẩn hóa theo lô triệt tiêu phần lớn, vậy mà chúng chênh nhau đến 0.014 ở
 đây và $-0.013$ trên telemetry ở seed 42 (\ci\ [$-0.018$, $-0.008$]); chênh lệch giữa hai cấu hình gần như
 đồng nhất này cho thấy mức nhiễu huấn luyện mà mọi đối chiếu cần được đọc cùng. E3 vẫn là cấu hình của các giả
@@ -565,8 +580,9 @@ $z$-score theo cửa sổ với thang khớp nhau ở cả hai đoàn hệ (E6R)
     \caption{\textbf{Các đối chiếu xác nhận so với biến thiên huấn luyện.} (a) Chênh lệch \mf\ trung bình theo
     đối tượng của H1--H3 trên mẫu SHHS1 thứ nhất (seed 42) và trên mẫu giữ lại (seed 42 và 123). (b) Chênh lệch
     giữa hai seed huấn luyện của cùng cấu hình và E4$-$E3 ở mỗi seed trên mẫu giữ lại; E2 được vẽ dưới dạng ước
-    lượng điểm. Vùng tô ở (b), $[-0.0189, +0.0189]$, đánh dấu chênh lệch tuyệt đối lớn nhất giữa năm seed E4;
-    đó là khoảng quan sát được, không phải khoảng tin cậy hay biên tương đương. Thanh là khoảng bootstrap 95\%
+    lượng điểm. Vùng tô bên trong ở (b), $[-0.0189, +0.0189]$ (viền nét đứt), đánh dấu chênh lệch tuyệt đối lớn
+    nhất giữa năm seed E4, và vùng bên ngoài, $[-0.0279, +0.0279]$ (viền chấm), là chênh lệch đó giữa năm seed E2;
+    đó là các khoảng quan sát được, không phải khoảng tin cậy hay biên tương đương. Thanh là khoảng bootstrap 95\%
     theo cụm đối tượng, không bao gồm biến thiên giữa các lần huấn luyện.}
     \label{fig:holdout}
 \end{figure}
@@ -576,7 +592,7 @@ $z$-score theo cửa sổ với thang khớp nhau ở cả hai đoàn hệ (E6R)
     \includegraphics[width=\textwidth]{figures/seeds_vi.pdf}
     \caption{\textbf{Điểm của mọi cấu hình và seed huấn luyện.} (a) \mf\ gộp ngoài fold trên Sleep-EDF. (b) \mf\
     trung bình theo đối tượng của tổ hợp mười mô hình trên mẫu SHHS1 giữ lại. Mỗi điểm là một lần huấn luyện
-    đủ mười fold; E4 có năm seed. Cả hai trục ngang trải 0.09.}
+    đủ mười fold; E2 và E4 có năm seed. Cả hai trục ngang trải 0.09.}
     \label{fig:seeds}
 \end{figure}
 
@@ -656,15 +672,22 @@ giới hạn ở các đêm dùng thuốc. Trên Sleep-EDF, bốn cấu hình ch
 đều làm giảm điểm ở một đoàn hệ đích, còn lọc thông dải đầy đủ đạt điểm ít nhất bằng mô hình không lọc ở mọi
 đoàn hệ (Mục bổ sung~S12).
 
+Huấn luyện mô hình không lọc qua chuỗi lấy mẫu lại của SHHS1 không tái hiện được lợi ích của cạnh thông thấp
+(Bảng~\ref{tab:edges}). Trên mẫu giữ lại, E2RS$-$E2 là $-0.008$ (\ci\ [$-0.011$, $-0.006$]) và $-0.004$
+([$-0.007$, $-0.002$]) ở seed 42 và 123, kèm độ thu hồi N3 thấp hơn, trong khi E4LP vượt E2RS 0.065 ([0.060,
+0.071]) và 0.034 ([0.029, 0.038]). Theo quy tắc định trước, lợi ích của cạnh thông thấp do đó không do lệch lấy
+mẫu lại. Trên Sleep-EDF và telemetry, E2RS chênh E2 dưới 0.01 (Mục bổ sung~S14).
+
 \begin{table}[H]
 \centering
-\caption{Tách hai cạnh của bộ lọc (A4): \mf\ trung bình theo đối tượng của E2 (không lọc), E4 (thông dải
+\caption{Tách hai cạnh của bộ lọc (A4) và đối chứng lấy mẫu lại (A6): \mf\ trung bình theo đối tượng của E2
+(không lọc), E2RS (không lọc, huấn luyện trên Sleep-EDF đã đi qua chuỗi lấy mẫu lại của SHHS1), E4 (thông dải
 0.5--30\,Hz), E4HP (chỉ thông cao 0.5\,Hz) và E4LP (chỉ thông thấp 30\,Hz). Mọi giá trị đều là trung bình theo
 đối tượng, kể cả Sleep-EDF, trong khi Bảng~\ref{tab:sleepedf-performance} báo cáo \mf\ gộp; giá trị trung bình
 theo đối tượng thấp hơn (0.7375 so với 0.7891 của E4 ở seed 42) vì F1 theo từng người của các lớp hiếm N1 và N3
 thấp và một lớp vắng mặt ở cả tham chiếu lẫn dự đoán của một người được tính là 0. Sleep-EDF: dự đoán
 ngoài fold; đoàn hệ đích: tổ hợp mười mô hình. Các đối chiếu kèm khoảng có trong Bảng
-bổ sung~\ref{SM-tab:sup_a4}.}
+bổ sung~\ref{SM-tab:sup_a4} và~\ref{SM-tab:sup_a6}.}
 \label{tab:edges}
 \small
 \begin{tabular}{lrrrrrr}
@@ -674,6 +697,7 @@ bổ sung~\ref{SM-tab:sup_a4}.}
 \textbf{Mã} & \textbf{Seed 42} & \textbf{Seed 123} & \textbf{Seed 42} & \textbf{Seed 123} & \textbf{Seed 42} & \textbf{Seed 123} \\
 \midrule
 E2   & 0.7362 & 0.7342 & 0.5122 & 0.5321 & 0.7249 & 0.7256 \\
+E2RS & 0.7327 & 0.7329 & 0.5040 & 0.5278 & 0.7235 & 0.7190 \\
 E4   & 0.7375 & 0.7389 & 0.5776 & 0.5682 & 0.7275 & 0.7411 \\
 E4HP & 0.7331 & 0.7373 & 0.4800 & 0.5079 & 0.7585 & 0.7644 \\
 E4LP & 0.7330 & 0.7306 & 0.5693 & 0.5615 & 0.6968 & 0.7180 \\
@@ -771,11 +795,13 @@ gian huấn luyện và một phần ba thời gian suy luận của mô hình �
 đều phải huấn luyện lại, mức giảm chi phí so với mô hình đối chứng tái lập là một lợi thế thực tế, và nó không
 phụ thuộc vào đoàn hệ đích; nó chưa được so với các mô hình gọn nhẹ khác. Trên SHHS1, ưu thế của quy trình lọc
 thông dải được xác nhận trên 500 người không tham gia vào quá trình phát triển, và các đối chiếu của E4 với mô
-hình đối chứng và mô hình không lọc vượt biến thiên giữa năm seed huấn luyện của nó. Phần lớn ưu thế này trùng
+hình đối chứng và mô hình không lọc vượt biến thiên giữa năm seed huấn luyện của nó, và E4 vượt mô hình không lọc ở cả năm seed ghép cặp. Phần lớn ưu thế này trùng
 với lọc thông dải chứ không phải với kiến trúc, phù hợp với quan sát rằng bộ lọc loại bỏ các dải tần mà SHHS1 và
 Sleep-EDF khác nhau nhiều nhất. Tách hai cạnh cho thấy trên SHHS1, cạnh thông thấp chiếm phần lớn lợi ích của lọc,
-khớp với khác biệt phổ lớn ở trên 40\,Hz, nhưng vẫn cần lọc thông dải đầy đủ để đạt toàn bộ lợi ích. Vì lấy mẫu
-lại SHHS1 có bước lọc chống răng cưa, khác biệt đó không thể quy hết cho nhiễu cơ.
+khớp với khác biệt phổ lớn ở trên 40\,Hz, nhưng vẫn cần lọc thông dải đầy đủ để đạt toàn bộ lợi ích. Huấn luyện mô hình
+không lọc qua chuỗi lấy mẫu lại của SHHS1 không tái hiện được lợi ích này, nên nó không do lệch bộ lọc chống răng
+cưa, vốn giữ nguyên dải dưới 42\,Hz; phần khác biệt còn lại phản ánh hoạt động cơ, phần cứng ghi hay cách đặt điện
+cực thì chưa tách được ở đây.
 
 Chuẩn hóa biên độ không giúp ích. Khớp khoảng thời gian tính thống kê $z$-score (E6R) loại bỏ sự lệch thang của
 E6 nhưng không loại bỏ mức kém của nó, và còn làm độ thu hồi N3 giảm thêm, xuống 0.140 và 0.152 với 84\% và 83\%
@@ -828,19 +854,18 @@ hợp cho các phân tích phụ thuộc biên độ. Các bản sửa đổi sa
 cổng mang tính thăm dò: nó được phát triển trên chính các đoàn hệ mà nó được báo cáo, và ngưỡng cố định
 16.5\,$\mu$V của nó giả định biên độ microvolt đã hiệu chuẩn, đúng thuộc tính mà sự thiếu vắng của nó đã khiến
 ISRUC-Sleep không dùng được, nên nó sẽ không chuyển được sang các bản ghi không có thang biên độ tin cậy. Khoảng bootstrap mô tả việc
-lấy mẫu người tham gia với mô hình cố định, còn biến thiên huấn luyện được mô tả bằng năm seed cho E4 nhưng chỉ hai
-seed cho các cấu hình so sánh. Hai seed của E2 đã chênh nhau 0.0199, hơn chênh lệch lớn nhất giữa năm seed E4
-(0.0189), nên khoảng dao động của E4 không phải là cận bất định chung cho các mô hình đối chứng, và cả phần đuôi lẫn
-phương sai tương đối của các cấu hình đều chưa được xác lập. Thích nghi miền chưa được thử trên nền ResNet-1D-TCN:
+lấy mẫu người tham gia với mô hình cố định, còn biến thiên huấn luyện được mô tả bằng năm seed cho E2 và E4 nhưng chỉ hai
+seed cho các cấu hình so sánh khác. Năm seed của E2 trải 0.0279 trên mẫu giữ lại, hơn năm seed của E4 (0.0189),
+nên khoảng dao động của E4 không phải là cận bất định chung cho các mô hình đối chứng, và năm seed chưa xác lập
+được phần đuôi của phân phối nào. Thích nghi miền chưa được thử trên nền ResNet-1D-TCN:
 ADAST nâng độ thu hồi N3 của nền riêng của nó từ 0.24 lên 0.62 và cải thiện so với đối chứng của nó 0.043, trong khi
 trên E4 chỉ AdaBN được đánh giá, nên việc thích nghi đối kháng hoặc tự huấn luyện có giảm được lỗi N3 trên nền mạnh
 hơn hay không vẫn còn bỏ ngỏ; lợi ích của ADAST không thể cộng vào điểm của E4, vì biểu diễn, mục tiêu và ngân sách
 huấn luyện khác nhau. Không kiến trúc đã công bố nào khác, như một mô hình chuỗi gọn nhẹ hay một mô hình tiền huấn
 luyện trên nhiều đoàn hệ, được huấn luyện lại trên cùng các fold, nên các so sánh chi phí và chuyển giao chỉ so với
 mô hình đối chứng tái lập, và mức tăng tốc phản ánh mười sáu mạng mỗi fold của mô hình đối chứng đó chứ không phải
-hiệu quả tuyệt đối. Bản ghi SHHS1 được lấy mẫu lại từ 125 về 100\,Hz bằng bộ lọc chống răng cưa có dải chuyển tiếp
-trên 40\,Hz, nên một phần khác biệt tần cao giữa các đoàn hệ, và do đó một phần lợi ích của cạnh thông thấp, có thể
-đến từ bước này chứ không phải từ phần cứng hay sinh lý; chưa có lần huấn luyện nào đi qua cùng chuỗi lấy mẫu lại.
+hiệu quả tuyệt đối. Đối chứng lấy mẫu lại (E2RS) tái tạo bộ lọc chống răng cưa của SHHS1 nhưng chỉ ở hai seed, và nó chỉ xét bộ lọc
+đó, không xét các khác biệt khác giữa hai hệ thống ghi ở trên 30\,Hz.
 Sleep-EDF được chấm bằng dự đoán ngoài fold còn các đoàn hệ đích bằng tổ hợp mười mô hình, làm phóng đại mức sụt
 giữa hai đoàn hệ của một mô hình đơn lẻ khoảng 0.02. Mọi mô hình dùng ngữ cảnh tương lai, cửa sổ đánh giá phụ thuộc
 vào nhãn tham chiếu, và các phân tích theo nhóm con, theo điều kiện dùng thuốc và theo chỉ số giấc ngủ được bổ sung
@@ -868,9 +893,9 @@ Mã nguồn, giao thức, phân hoạch dữ liệu và các phân tích tổng 
 (\url{https://sleepdata.org/datasets/shhs}). Vì quyền truy cập bản ghi nguồn do nhà cung cấp dữ liệu kiểm soát, kho
 mã và gói bản thảo không chứa bản ghi hay dự đoán SHHS cấp người tham gia.
 
-Giao thức xác nhận, chương trình phân tích của nó và các bản sửa đổi A1--A5 đều được commit lên kho mã trước khi chạy;
+Giao thức xác nhận, chương trình phân tích của nó và các bản sửa đổi A1--A6 đều được commit lên kho mã trước khi chạy;
 mã commit và một dấu thời gian do máy chủ GitHub ghi, độc lập với siêu dữ liệu commit của tác giả, được liệt kê ở các
-Mục bổ sung S3, S5, S6, S10, S11 và S12. Người tham gia giữ lại được chọn bằng một phép xếp hạng băm tất định có thể tái
+Mục bổ sung S3, S5, S6, S10, S11, S12 và S14. Người tham gia giữ lại được chọn bằng một phép xếp hạng băm tất định có thể tái
 tạo từ danh sách người tham gia NSRR, và các bản kê suy luận ghi giá trị SHA-256 của giao thức, đầu vào đã tiền xử lý và
 checkpoint mô hình. Chi tiết đối chiếu nguồn gốc của mẫu SHHS1 thứ nhất có trong tài liệu bổ sung và danh mục hiện vật
 của kho mã.

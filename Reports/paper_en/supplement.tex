@@ -28,9 +28,10 @@ Supplementary Section S7 a post-hoc description of the input power spectra, Supp
 a stage-wise description of input amplitude, Supplementary Section S9 the whole-night CPU timing,
 Supplementary Section S10 the telemetry cohort and the amplitude-guided rule (amendment A3), and
 Supplementary Section S11 the exploratory label-free gate and the abandoned ISRUC evaluation,
-Supplementary Section S12 the separation of the filter edges (amendment A4), and Supplementary
+Supplementary Section S12 the separation of the filter edges (amendment A4), Supplementary
 Section S13 the post-hoc telemetry analysis by drug condition and by stage (with E1), the sleep parameters and
-the holdout subgroups.
+the holdout subgroups, and Supplementary Section S14 the resampling control and the further E2 seeds
+(amendment A6).
 E6 estimates mean and standard deviation from each complete unlabelled target recording; it is label-free
 but transductive at recording level, not purely inductive zero-shot inference.
 
@@ -2500,6 +2501,120 @@ E4$-$E0 & 123 & $-$0.032 [$-$0.060, $-$0.011] & $-$0.026 [$-$0.059, 0.003] & $-$
 \end{tabular}
 \end{table}
 
+\section*{Supplementary Section S14: resampling control and further E2 seeds (amendment A6)}
+\label{sec:sup_a6}
+
+Amendment A6 was committed and locked before any A6 run was trained (lock commit \texttt{381aedc}, GitHub server
+timestamp 2026-12-06 12:10:10 UTC; \nolinkurl{configs/amendment_a6.json}, \nolinkurl{docs/AMENDMENT_A6.md}). It was added
+during internal review after the A4 results. It fixed two questions. First, SHHS1 is recorded at 125\,Hz and
+passes a polyphase anti-aliasing filter (up 4, down 5, Kaiser $\beta=5$) before reaching the 100\,Hz models, whereas
+Sleep-EDF is recorded at 100\,Hz: does the SHHS1 gain of the 30\,Hz low-pass edge survive when the unfiltered model is
+trained on Sleep-EDF passed through the same filter? The arm E2RS applies to each stored Sleep-EDF window the chain
+100$\to$125\,Hz (up 5, down 4) and 125$\to$100\,Hz with the SHHS1 filter, and is otherwise E2 (seeds 42 and 123). The
+net response of the chain is flat up to 42\,Hz and $-1.3$, $-4.6$ and $-5.9$\,dB at 45, 48 and 49.5\,Hz; the SHHS1
+filter alone is $-1.2$, $-6.0$ and $-9.7$\,dB at the same frequencies. Target inputs are unchanged: E2RS is scored on
+the same \texttt{paper\_raw\_v1} inputs as E2. Second, is E2 as variable across training seeds as E4, and does E4
+exceed E2 on the holdout sample at each of five matched seeds? E2 was therefore trained at seeds 2025, 2027 and 2029.
+Reference predictions of E2, E4 and E4LP are the archived ones. Bootstrap: paired subject-cluster percentile,
+10{,}000 resamples, seed 2050; the analysis is descriptive.
+
+\textbf{Interpretation rules (fixed in the amendment).} At seeds 42 and 123 on the holdout sample: if E4LP$-$E2RS has an
+interval above zero at both seeds, the low-pass gain is said not to be explained by the resampling mismatch; if
+E2RS$-$E2 has an interval above zero and E4LP$-$E2RS an interval that includes or lies below zero at both seeds, it is
+said to be explained by it; otherwise partly explained. The direction of the filtering gain is said to be stable across
+seeds if holdout E4$-$E2 has an interval above zero at all five seeds.
+
+\textbf{Execution.} The 50 runs (five arm--seed combinations, ten folds) were trained in several Colab GPU sessions
+with the unchanged E2 recipe; six interrupted runs resumed from their last checkpoint, and every run passed run
+validation before the Sleep-EDF test folds were evaluated once. The target cohorts were scored on CPU with ten-model
+ensembles from the verified inference inputs.
+
+\begin{table}[H]
+\centering\scriptsize
+\caption{A6 resampling control: contrasts in subject-mean \mf\ (\ci). Sleep-EDF: out-of-fold predictions of 78
+subjects; SHHS1 holdout: 500 participants; telemetry: 22 subjects. Share of the low-pass gain on the holdout sample
+attributed to resampling, (E2RS$-$E2)/(E4LP$-$E2): $-$0.14 and $-$0.14 at seeds 42 and 123.}
+\label{tab:sup_a6}
+\begin{tabular}{llrr}
+\toprule
+Cohort & Contrast & Seed 42 & Seed 123 \\
+\midrule
+Sleep-EDF & E2RS$-$E2 & $-$0.0035 [$-$0.0089, 0.0019] & $-$0.0013 [$-$0.0055, 0.0030] \\
+ & E4LP$-$E2RS & 0.0003 [$-$0.0067, 0.0069] & $-$0.0024 [$-$0.0095, 0.0048] \\
+ & E4$-$E2RS & 0.0048 [$-$0.0035, 0.0133] & 0.0059 [$-$0.0022, 0.0163] \\
+\addlinespace
+SHHS1 holdout & E2RS$-$E2 & $-$0.0082 [$-$0.0106, $-$0.0058] & $-$0.0043 [$-$0.0066, $-$0.0020] \\
+ & E4LP$-$E2RS & 0.0653 [0.0597, 0.0710] & 0.0337 [0.0292, 0.0382] \\
+ & E4$-$E2RS & 0.0736 [0.0677, 0.0796] & 0.0404 [0.0355, 0.0455] \\
+\addlinespace
+Telemetry & E2RS$-$E2 & $-$0.0014 [$-$0.0061, 0.0032] & $-$0.0067 [$-$0.0137, $-$0.0001] \\
+ & E4LP$-$E2RS & $-$0.0267 [$-$0.0474, $-$0.0099] & $-$0.0010 [$-$0.0212, 0.0161] \\
+ & E4$-$E2RS & 0.0039 [$-$0.0171, 0.0240] & 0.0221 [$-$0.0021, 0.0474] \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[H]
+\centering\scriptsize
+\caption{E2 and E4 at five matched seeds: subject-mean \mf. Sleep-EDF: out-of-fold; SHHS1 holdout and telemetry:
+ten-model ensembles. E4 was not scored on telemetry at seeds 2025, 2027 and 2029. Range: largest minus smallest
+seed; SD: standard deviation across the five seeds.}
+\label{tab:sup_a6_seeds}
+\begin{tabular}{lrrrrrr}
+\toprule
+& \multicolumn{2}{c}{Sleep-EDF} & \multicolumn{3}{c}{SHHS1 holdout} & Telemetry \\
+\cmidrule(lr){2-3}\cmidrule(lr){4-6}\cmidrule(lr){7-7}
+Seed & E2 & E4 & E2 & E4 & E4$-$E2 (\ci) & E2 \\
+\midrule
+42 & 0.7362 & 0.7375 & 0.5122 & 0.5776 & 0.0654 [0.0599, 0.0710] & 0.7249 \\
+123 & 0.7342 & 0.7389 & 0.5321 & 0.5682 & 0.0362 [0.0311, 0.0413] & 0.7256 \\
+2025 & 0.7345 & 0.7388 & 0.5117 & 0.5634 & 0.0517 [0.0460, 0.0576] & 0.7098 \\
+2027 & 0.7378 & 0.7404 & 0.5154 & 0.5822 & 0.0668 [0.0606, 0.0730] & 0.7394 \\
+2029 & 0.7353 & 0.7317 & 0.5041 & 0.5686 & 0.0645 [0.0585, 0.0705] & 0.7246 \\
+\midrule
+Range & 0.0036 & 0.0087 & 0.0279 & 0.0189 & & 0.0296 \\
+SD & 0.0014 & 0.0034 & 0.0103 & 0.0077 & & 0.0105 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[H]
+\centering\scriptsize
+\caption{New A6 runs: pooled \mf, N3 recall, share of reference N3 epochs predicted as N2, and F1 of N1 and REM.}
+\label{tab:sup_a6_arms}
+\begin{tabular}{lllrrrrr}
+\toprule
+Cohort & ID & Seed & Pooled \mf & N3 recall & N3$\to$N2 & F1 N1 & F1 REM \\
+\midrule
+Sleep-EDF & E2RS & 42 & 0.7825 & 0.807 & 18.6\% & 0.517 & 0.819 \\
+ & E2RS & 123 & 0.7830 & 0.808 & 18.4\% & 0.514 & 0.823 \\
+ & E2 & 2025 & 0.7827 & 0.808 & 18.6\% & 0.515 & 0.821 \\
+ & E2 & 2027 & 0.7845 & 0.823 & 17.1\% & 0.515 & 0.824 \\
+ & E2 & 2029 & 0.7847 & 0.808 & 18.4\% & 0.520 & 0.827 \\
+\addlinespace
+SHHS1 holdout & E2RS & 42 & 0.5459 & 0.240 & 72.8\% & 0.248 & 0.628 \\
+ & E2RS & 123 & 0.5680 & 0.229 & 73.5\% & 0.316 & 0.663 \\
+ & E2 & 2025 & 0.5517 & 0.236 & 73.1\% & 0.273 & 0.637 \\
+ & E2 & 2027 & 0.5557 & 0.244 & 72.2\% & 0.289 & 0.626 \\
+ & E2 & 2029 & 0.5432 & 0.219 & 73.2\% & 0.291 & 0.629 \\
+\addlinespace
+Telemetry & E2RS & 42 & 0.7398 & 0.803 & 18.8\% & 0.513 & 0.743 \\
+ & E2RS & 123 & 0.7340 & 0.814 & 17.8\% & 0.507 & 0.731 \\
+ & E2 & 2025 & 0.7264 & 0.797 & 19.5\% & 0.523 & 0.670 \\
+ & E2 & 2027 & 0.7555 & 0.817 & 17.4\% & 0.540 & 0.789 \\
+ & E2 & 2029 & 0.7407 & 0.812 & 17.9\% & 0.539 & 0.718 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Under the interpretation rules, the low-pass gain on the holdout sample is not explained by the resampling mismatch
+(E4LP$-$E2RS above zero at both seeds), and the direction of the filtering gain is stable across seeds (E4$-$E2 above
+zero at all five seeds). E2RS scored slightly below E2 on the holdout sample at both seeds, with lower N3 recall, and
+differed from E2 by less than 0.01 on Sleep-EDF and telemetry. On the holdout sample the five E2 seeds spanned 0.0279,
+more than the five E4 seeds (0.0189); on Sleep-EDF they spanned 0.0036. Summary:
+\nolinkurl{runs/a6/analysis/a6_summary.json}; analysis script \nolinkurl{scripts/a6_analyze.py}.
+
+%==============================================================================
 \section*{Provenance}
 
 The historical SHHS protocol matches the original run-manifest hash (`165d7cdf...fe93`), not the

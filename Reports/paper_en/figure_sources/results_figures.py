@@ -6,7 +6,7 @@ Values are transcribed without recomputation from locked tables:
   holdout     -> main Table tab:holdout-confirmatory, the first-sample Table tab:shhs-paired,
                  Supplementary Table tab:sup_shhs_secondary_paired (first-sample E3-E2) and
                  Supplementary Table tab:sup_holdout_s2 (between-seed differences, E4-E3)
-  seeds       -> Supplementary Tables tab:sup_edf_seeds, tab:sup_holdout_arms and tab:sup_a2_arms
+  seeds       -> Supplementary Tables tab:sup_edf_seeds, tab:sup_holdout_arms, tab:sup_a2_arms and tab:sup_a6_arms
   amplitude   -> Supplementary Section S5 (tab:sup_amendment_arms), formerly main-text Table 9
 
 Run from this folder: python results_figures.py
@@ -40,9 +40,9 @@ E4E3 = [('42', 0.0139, 0.0126, 0.0153), ('123', 0.0091, 0.0074, 0.0108)]
 
 # per-seed scores: (seed 42, seed 123, further seeds); Sleep-EDF pooled out-of-fold macro-F1 and holdout
 # subject-mean macro-F1 of the ten-model ensemble. E1 was not evaluated on the holdout sample.
-SEED_EDF = [(0.7754, 0.7755, []), (0.7802, 0.7776, []), (0.7835, 0.7828, []), (0.7904, 0.7883, []),
+SEED_EDF = [(0.7754, 0.7755, []), (0.7802, 0.7776, []), (0.7835, 0.7828, [0.7827, 0.7845, 0.7847]), (0.7904, 0.7883, []),
             (0.7891, 0.7887, [0.7888, 0.7903, 0.7854]), (0.7691, 0.7780, []), (0.7702, 0.7749, [])]
-SEED_HOLD = [(0.5170, 0.5216, []), None, (0.5122, 0.5321, []), (0.5637, 0.5591, []),
+SEED_HOLD = [(0.5170, 0.5216, []), None, (0.5122, 0.5321, [0.5117, 0.5154, 0.5041]), (0.5637, 0.5591, []),
              (0.5776, 0.5682, [0.5634, 0.5822, 0.5686]), (0.5344, 0.5462, []), (0.5412, 0.5452, [])]
 
 # amplitude sweep of E4 seed 42 on the holdout sample: gains 0.5, 0.75, 1, 1.5, 2, then AdaBN
@@ -163,9 +163,9 @@ def interval_plot(color, mark, points, size='2.6pt', fill=True):
 
 def holdout(lang):
     s = TEXT[lang]
-    common = ('xmin=-0.025,xmax=0.062,grid=major,major grid style={gridc},axis line style={muted},'
+    common = ('xmin=-0.032,xmax=0.062,grid=major,major grid style={gridc},axis line style={muted},'
               'tick label style={font=\\footnotesize},label style={font=\\small},'
-              'title style={font=\\small\\bfseries},xtick={-0.02,0,0.02,0.04,0.06},'
+              'title style={font=\\small\\bfseries},xtick={-0.03,-0.02,-0.01,0,0.02,0.04,0.06},'
               'x tick label style={/pgf/number format/fixed,/pgf/number format/precision=2},'
               'scaled x ticks=false,'
               'ytick style={draw=none}')
@@ -194,7 +194,10 @@ def holdout(lang):
     out.append(f'\\nextgroupplot[title={{{s["panel_b"]}}},height=4.1cm,ymin=0.4,ymax={n + 0.6},'
                f'ytick={{{ticks}}},yticklabels={{{tick_labels}}},xlabel={{{s["delta"]}}}]')
     out.append(f'\\addplot[ink,line width=0.7pt,forget plot] coordinates {{(0,0.4) (0,{n + 0.6})}};')
-    # Observed maximum absolute difference among five seeds (A2), not a confidence interval.
+    # Observed maximum absolute differences among five seeds (E2: A6, E4: A2), not confidence intervals.
+    out.append(r'\path[fill=stwo,fill opacity=0.07] (axis cs:-0.0279,0.4) rectangle (axis cs:0.0279,7.6);')
+    for edge in (-0.0279, 0.0279):
+        out.append(f'\\addplot[stwo,densely dotted,line width=0.7pt,forget plot] coordinates {{({edge},0.4) ({edge},7.6)}};')
     out.append(r'\path[fill=sone,fill opacity=0.10] (axis cs:-0.0189,0.4) rectangle (axis cs:0.0189,7.6);')
     for edge in (-0.0189, 0.0189):
         out.append(f'\\addplot[sone,dashed,line width=0.6pt,forget plot] coordinates {{({edge},0.4) ({edge},7.6)}};')
@@ -278,7 +281,7 @@ def seeds(lang):
                          f'{{{" ".join(coords)}}};')
         for k, row in enumerate(rows):
             if row is None:
-                lines.append(f'\\node[anchor=west,font=\\footnotesize,text=muted] at (axis cs:0.508,{n - k}) '
+                lines.append(f'\\node[anchor=west,font=\\footnotesize,text=muted] at (axis cs:0.503,{n - k}) '
                              f'{{{s["not_eval"]}}};')
         return lines
 
@@ -288,8 +291,8 @@ def seeds(lang):
     out += [f'\\addlegendentry{{{s["seed_name"].format(42)}}}',
             f'\\addlegendentry{{{s["seed_name"].format(123)}}}',
             f'\\addlegendentry{{{s["seed_other"]}}}']
-    out.append(f'\\nextgroupplot[title={{{s["seeds_b"]}}},xlabel={{{s["seeds_xb"]}}},xmin=0.505,xmax=0.595,'
-               'xtick={0.52,0.54,0.56,0.58}]')
+    out.append(f'\\nextgroupplot[title={{{s["seeds_b"]}}},xlabel={{{s["seeds_xb"]}}},xmin=0.500,xmax=0.590,'
+               'xtick={0.50,0.52,0.54,0.56,0.58}]')
     out += panel(SEED_HOLD)
     out += ['\\end{groupplot}',
             '\\node[anchor=north] at ($(group c1r1.south west)!0.5!(group c2r1.south east)+(0,-1.05cm)$) '

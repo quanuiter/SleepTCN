@@ -15,7 +15,7 @@
 \begin{document}
 
 \begin{tikzpicture}
-\begin{groupplot}[group style={group size=1 by 2,vertical sep=1.25cm},width=13.2cm,scale only axis,xmin=-0.025,xmax=0.062,grid=major,major grid style={gridc},axis line style={muted},tick label style={font=\footnotesize},label style={font=\small},title style={font=\small\bfseries},xtick={-0.02,0,0.02,0.04,0.06},x tick label style={/pgf/number format/fixed,/pgf/number format/precision=2},scaled x ticks=false,ytick style={draw=none}]
+\begin{groupplot}[group style={group size=1 by 2,vertical sep=1.25cm},width=13.2cm,scale only axis,xmin=-0.032,xmax=0.062,grid=major,major grid style={gridc},axis line style={muted},tick label style={font=\footnotesize},label style={font=\small},title style={font=\small\bfseries},xtick={-0.03,-0.02,-0.01,0,0.02,0.04,0.06},x tick label style={/pgf/number format/fixed,/pgf/number format/precision=2},scaled x ticks=false,ytick style={draw=none}]
 \nextgroupplot[title={(a) Các đối chiếu xác nhận},height=3.4cm,ymin=0.4,ymax=3.6,ytick={3,2,1},yticklabels={{H1: E3$-$E0},{H2: E3$-$E6},{H3: E3$-$E2}},y dir=normal,legend style={font=\footnotesize,draw=none,fill=white,fill opacity=0.85,text opacity=1,at={(0.01,0.97)},anchor=north west,legend columns=1},legend cell align=left]
 \addplot[ink,line width=0.7pt,forget plot] coordinates {(0,0.4) (0,3.6)};
 \addplot[muted,mark=*,mark size=2.4pt,line width=0.9pt,only marks,error bars/.cd,x dir=both,x explicit,error bar style={line width=0.9pt},error mark options={rotate=90,mark size=2pt}] coordinates {(0.0412,3.25) -= (0.009800000000000003,0) += (0.010000000000000002,0) (0.0274,2.25) -= (0.0092,0) += (0.009599999999999997,0) (0.0475,1.25) -= (0.010300000000000004,0) += (0.0104,0)};
@@ -26,6 +26,9 @@
 \addlegendentry{{Mẫu giữ lại, seed 123}}
 \nextgroupplot[title={(b) Chênh lệch giữa hai seed và E4$-$E3},height=4.1cm,ymin=0.4,ymax=7.6,ytick={7,6,5,4,3,2,1},yticklabels={{E3 seed 42$-$123},{E4 seed 42$-$123},{E0 seed 42$-$123},{E6 seed 42$-$123},{E2 seed 42$-$123},{E4$-$E3, seed 42},{E4$-$E3, seed 123}},xlabel={$\Delta$ macro-F1 trung bình theo đối tượng}]
 \addplot[ink,line width=0.7pt,forget plot] coordinates {(0,0.4) (0,7.6)};
+\path[fill=stwo,fill opacity=0.07] (axis cs:-0.0279,0.4) rectangle (axis cs:0.0279,7.6);
+\addplot[stwo,densely dotted,line width=0.7pt,forget plot] coordinates {(-0.0279,0.4) (-0.0279,7.6)};
+\addplot[stwo,densely dotted,line width=0.7pt,forget plot] coordinates {(0.0279,0.4) (0.0279,7.6)};
 \path[fill=sone,fill opacity=0.10] (axis cs:-0.0189,0.4) rectangle (axis cs:0.0189,7.6);
 \addplot[sone,dashed,line width=0.6pt,forget plot] coordinates {(-0.0189,0.4) (-0.0189,7.6)};
 \addplot[sone,dashed,line width=0.6pt,forget plot] coordinates {(0.0189,0.4) (0.0189,7.6)};

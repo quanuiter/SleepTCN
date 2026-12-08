@@ -4,6 +4,14 @@ This is a LaTeX source bundle, not a complete experimental-data archive. It cont
 standalone supplement, bibliography, figure assets, vector plot source and editable highlights text.
 No raw data, participant identifiers, predictions or internal audit documents are included.
 
+Revision, 8 December 2026 (amendment A6 results): A6 was locked at commit `381aedc` (GitHub server
+timestamp 2026-12-06 12:10:10 UTC) before its 50 runs were trained. Section 3.8 describes it, Table 8 adds
+E2RS, Section 4.5 reports the resampling control, Section 4.3 and Figs. 2b and 3 give E2 at five seeds, the
+abstract, discussion and limitations were updated, and Supplementary Section S14 gives the contrasts
+(`runs/a6/analysis/a6_summary.json`, `scripts/a6_analyze.py`). Under the pre-specified rules the low-pass
+gain is not explained by the resampling mismatch and the filtering gain is stable across five seeds. No
+previously reported value changed. Main text 19 pages, supplement 32 pages.
+
 Revision, 6 December 2026 (advisor's comments): Fig. 5 shows the E3 confusion matrix on the 500 holdout
 participants and Section 4.6 reports its values and the AUC of the amplitude separation; Table 9 collects the
 attempts to correct the N3 error; Table 2 explains why E5 was retired; the cost table gives E4 (and the
@@ -15,8 +23,8 @@ telemetry results were broken down by stage (`scripts/telemetry_stage_analysis.p
 `runs/revision/telemetry_stage_analysis.json`, Supplementary Section S13): the deficit of the ResNet-1D-TCN
 pipelines comes from the encoder and concerns REM. The limitations name the single cross-derivation pair
 and the microvolt dependence of the gate, and the AI declaration states the authors' roles. Amendment A6
-(resampling control E2RS and three further E2 seeds, `configs/amendment_a6.json`) is specified but its
-results are not yet in the manuscript. No previously reported value changed.
+(resampling control E2RS and three further E2 seeds, `configs/amendment_a6.json`) was locked at the
+time of this revision; its results were added on 8 December 2026 (below). No previously reported value changed.
 
 Revision, 20 November 2026: the manuscript is organised by scientific topic instead of by amendment
 and is repositioned as a controlled evaluation (new title, abstract and contribution 1; keyword

@@ -1,5 +1,10 @@
 # Bản dịch tiếng Việt của bài chính nộp BSPC
 
+> **Cập nhật 08-12-2026 (kết quả A6):** thêm mục 3.8 (đối chứng lấy mẫu lại và thêm seed cho E2), dòng E2RS
+> trong Bảng 8, đoạn kết quả ở mục 4.5, năm seed E2 ở mục 4.3 và Hình 2b, 3, cùng các câu tương ứng ở Tóm tắt,
+> Thảo luận và Hạn chế. Mọi số thập phân (trừ hai thông số dàn trang) và khóa `\ref`/`\cite` khớp bản Anh
+> (`revision_20261208`); 20 trang.
+
 > **Cập nhật 06-12-2026 (góp ý của thầy):** đồng bộ Hình 1, 3, 4, 5 (ma trận nhầm lẫn trên 500 người giữ lại),
 > AUC ở mục 4.6, Bảng 9 tóm tắt các can thiệp, chú thích E5 dưới Bảng 2, cột tốc độ của E4 trong Bảng chi phí,
 > phân tích telemetry theo giai đoạn với E1, cách viết khoảng tin cậy [a, b], Hạn chế và Tuyên bố AI. Mọi số
