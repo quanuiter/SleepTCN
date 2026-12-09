@@ -197,5 +197,10 @@
     "tables": 9,
     "pages": 21,
     "pages_visually_spot_checked": [1, 11, 14]
+  },
+  "revision_20261210b": {
+    "synchronised": "Restored the Writing - original draft role for Ngo Nhat Quan in the English and Vietnamese CRediT statements.",
+    "english_sha256": "bcfbc179d977d9f5e8d181f61f968ea2d0ae5cb37a9dab9cb32136271dead4a0",
+    "vietnamese_sha256": "c2e58d71aec105802f0c4e3425ed73d50f18e83736b8e2f00e4588e3aab42c66"
   }
 }
