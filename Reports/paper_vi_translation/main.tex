@@ -133,12 +133,11 @@ trên Sleep-EDF telemetry (22 đối tượng).
 
 \noindent
 \textbf{Kết quả.} Trên Sleep-EDF, ResNet-1D-TCN lọc thông dải ngang bằng mô hình đối chứng (\mf\ gộp 0.790 so
-với 0.775) và huấn luyện nhanh hơn nó khoảng mười lần. Trên 500 người tham gia SHHS giữ lại, nó vượt mô hình
-đối chứng 0.047 (\ci\ [0.040, 0.053]) và cả ba giả thuyết đều được xác nhận; lợi ích trùng với bước lọc thông
-dải, không phải với kiến trúc, giữ nguyên ở năm seed huấn luyện ghép cặp và không tái hiện được khi cho dữ liệu
-huấn luyện đi qua bộ lọc lấy mẫu lại của SHHS. Trên telemetry, mô hình đối chứng đạt điểm cao hơn, và cạnh lọc có ích khác với
-SHHS. Trên SHHS, mọi mô hình phân loại hơn 72\% epoch ngủ sâu (N3) thành N2, đánh giá thấp thời lượng N3 khoảng
-43 phút mỗi đêm, dù dấu hiệu biên độ của N3 vẫn còn; độ bất định của mô hình không chỉ ra các bản ghi bị ảnh hưởng.
+với 0.775) và huấn luyện nhanh hơn khoảng mười lần. Trên mẫu SHHS giữ lại, nó vượt mô hình đối chứng 0.047
+(\ci\ [0.040, 0.053]) và cả ba giả thuyết đều được xác nhận; lợi ích trùng với bước lọc thông dải, không phải
+với kiến trúc, giữ nguyên ở năm seed ghép cặp và không do bộ lọc lấy mẫu lại của SHHS gây ra. Trên telemetry, mô hình đối chứng đạt điểm cao hơn, và cạnh lọc có ích khác với
+SHHS. Trên SHHS, mọi mô hình phân loại hơn 72\% epoch ngủ sâu (N3) thành N2, đánh giá thấp N3 khoảng 43 phút
+mỗi đêm, dù dấu hiệu biên độ của N3 vẫn còn; độ bất định của mô hình không đánh dấu các bản ghi bị ảnh hưởng.
 
 \noindent
 \textbf{Kết luận.} Tiền xử lý, hơn là kiến trúc, quyết định khả năng chuyển giao, và lợi ích của nó phụ thuộc
@@ -183,13 +182,17 @@ soát và ở điều gì được giữ lại khi chuyển giao.
 \item \textbf{Chuyển giao được xác nhận và giới hạn của nó.} Trên 500 người tham gia SHHS giữ lại, ưu thế của
 quy trình lọc thông dải so với mô hình đối chứng, so với chuẩn hóa $z$-score theo bản ghi và so với đầu vào
 không lọc được xác nhận theo một giao thức cam kết từ trước, và ưu thế của đầu vào lọc thông dải so với mô hình
-đối chứng và đầu vào không lọc vượt khoảng dao động giữa năm seed huấn luyện của E4. Tuy nhiên, trên một đoàn
-hệ đích thứ hai, nhỏ, có cùng cách đặt điện cực với dữ liệu huấn luyện, mô hình đối chứng đạt điểm cao hơn và
-cạnh lọc có ích khác với SHHS, nên ưu thế khi chuyển giao phụ thuộc vào đoàn hệ đích.
+đối chứng và đầu vào không lọc vượt khoảng dao động giữa năm seed huấn luyện của E4, giữ nguyên ở từng seed
+trong năm seed ghép cặp với mô hình không lọc, và không tái hiện được khi huấn luyện mô hình không lọc qua bộ lọc
+lấy mẫu lại của SHHS. Tuy nhiên, trên một đoàn hệ đích thứ hai, nhỏ, có cùng cách đặt điện cực với dữ liệu huấn
+luyện, mô hình đối chứng đạt điểm cao hơn và cạnh lọc có ích khác với SHHS, nên ưu thế khi chuyển giao phụ thuộc
+vào đoàn hệ đích. Như vậy, chuyển giao giữa các cách đặt điện cực và hệ thống ghi mới được kiểm tra trên một cặp
+nguồn và đích.
 \item \textbf{Chẩn đoán lỗi chuyển giao chủ đạo.} Sau khi chuyển sang SHHS, mọi quy trình đều phân loại phần
 lớn epoch ngủ sâu (N3) thành N2. Tương phản biên độ giữa N3 và N2 vẫn còn trong tín hiệu đích, độ bất định
 của mô hình không đánh dấu được các bản ghi bị ảnh hưởng, còn một thống kê biên độ không cần nhãn thì làm
-được. Các can thiệp thích nghi với đích hoặc thất bại hoặc đánh đổi lỗi này với các giai đoạn khác.
+được, với điều kiện tín hiệu được hiệu chuẩn theo microvolt. Các can thiệp thích nghi với đích, trong phạm vi đã
+thử, hoặc thất bại hoặc đánh đổi lỗi này với các giai đoạn khác.
 \end{enumerate}
 
 %==============================================================================
@@ -241,7 +244,8 @@ triển khai được.
 ghi tạo thành \emph{mẫu SHHS1 thứ nhất} (tuổi $63.3\pm11.5$; 93 nam và 87 nữ); mọi phân tích lỗi và can thiệp
 được phát triển trên mẫu này. Người tham gia xếp hạng 221--720 tạo thành \emph{mẫu SHHS1 giữ lại} (500 người;
 tuổi $62.8\pm11.5$; 249 nam và 251 nữ), không dùng cho bước nào trước đó. Kênh EEG là C4-A1 ở 125\,Hz, được lấy
-mẫu lại về 100\,Hz bằng bộ lọc chống răng cưa đa pha trước khi chia epoch.
+mẫu lại về 100\,Hz bằng bộ lọc chống răng cưa đa pha trước khi chia epoch. Bộ lọc này làm suy giảm tối đa
+0.1\,dB đến 43\,Hz, 3.0\,dB ở 48\,Hz và 6.0\,dB ở 50\,Hz.
 
 \textbf{Sleep-EDF telemetry (đích thứ hai).} Tập con telemetry của Sleep-EDF Expanded gồm 44 bản ghi của 22
 người lớn hơi khó vào giấc, ghi trong hai đêm của một nghiên cứu về temazepam~\cite{kemp2000sleepEDF}. Nó có
@@ -430,8 +434,10 @@ lần, sau khi mọi lần chạy đều qua kiểm tra (Mục bổ sung~S12).
 
 SHHS1 được ghi ở 125\,Hz và đi qua một bộ lọc chống răng cưa đa pha khi chuyển về 100\,Hz, còn Sleep-EDF được ghi
 ở 100\,Hz. Vì vậy bản sửa đổi A6 huấn luyện cấu hình không lọc trên Sleep-EDF đã đi qua cùng chuỗi đó, lên 125\,Hz
-rồi về 100\,Hz bằng bộ lọc của SHHS1 (E2RS; đáp ứng tổng phẳng đến 42\,Hz và $-4.6$\,dB ở 48\,Hz), ở seed 42 và
-123, và huấn luyện E2 ở seed 2025, 2027 và 2029, để E2 và E4 có chung năm seed. Trên mẫu giữ lại, lợi ích của cạnh
+rồi về 100\,Hz bằng bộ lọc của SHHS1 (E2RS), ở seed 42 và 123, và huấn luyện E2 ở seed 2025, 2027 và 2029, để
+E2 và E4 có chung năm seed. Chuỗi này áp bộ lọc chống răng cưa hai lần: đáp ứng tổng phẳng đến 42\,Hz và
+$-4.6$\,dB ở 48\,Hz, nơi bước lấy mẫu lại của SHHS1 chỉ làm giảm 3.0\,dB, nên đối chứng lọc dữ liệu huấn luyện
+mạnh hơn mức SHHS1 đã bị lọc. Trên mẫu giữ lại, lợi ích của cạnh
 thông thấp được coi là không do lệch lấy mẫu lại nếu E4LP$-$E2RS có khoảng nằm trên 0 ở cả hai seed, và được coi
 là do lệch đó nếu E2RS$-$E2 nằm trên 0 còn E4LP$-$E2RS thì không; chiều của lợi ích lọc được coi là ổn định nếu
 E4$-$E2 có khoảng nằm trên 0 ở cả năm seed. 50 lần chạy được khóa trước khi huấn luyện và fold kiểm thử
@@ -642,7 +648,9 @@ E6 & 123 & 0.7349 [0.6804, 0.7781] & 0.7491 & 0.7988 & 0.841 & 15.6\% \\
 Phổ đầu vào gợi ý vì sao các đoàn hệ khác nhau. Trên tín hiệu không lọc, phổ trung vị của SHHS1 cao hơn
 Sleep-EDF 3.2--8.8\,dB trong khoảng 0.1--0.2\,Hz và thấp hơn 7.7--19.6\,dB ở trên 40\,Hz, so với chênh lệch từ
 $-2.5$ đến $+4.4$\,dB trong 0.5--30\,Hz (Hình~\ref{fig:psd}): bộ lọc loại bỏ các dải tần mà SHHS1 và Sleep-EDF
-khác nhau nhiều nhất. Telemetry có cùng cách đặt điện cực với dữ liệu huấn luyện, nơi không kỳ vọng các khác
+khác nhau nhiều nhất. Phần thiếu hụt của SHHS1 bắt đầu từ khoảng 35\,Hz, dưới dải chuyển tiếp của bộ lọc lấy
+mẫu lại; khi loại bỏ đáp ứng của bộ lọc, phần thiếu hụt còn ít nhất 7.6, 10.9 và 13.6\,dB ở 42.8, 46.3 và 50\,Hz
+(Mục bổ sung S7). Telemetry có cùng cách đặt điện cực với dữ liệu huấn luyện, nơi không kỳ vọng các khác
 biệt ngoài dải như vậy.
 
 \begin{figure}[H]
@@ -822,7 +830,9 @@ khác biệt ngoài dải mà bộ lọc loại bỏ cho SHHS1, và lỗi chi ph
 không lọc, còn riêng cạnh thông thấp thì không, ngược với SHHS1. Vì mỗi cạnh dùng riêng làm giảm điểm ở một trong
 hai đích, lọc thông dải đầy đủ là lựa chọn mặc định an toàn hơn khi chưa biết trước đoàn hệ đích; thành phần tần
 thấp hay tần cao cụ thể nào chịu trách nhiệm thì chưa được xác định. Trên telemetry, phần thua của các quy trình ResNet-1D-TCN đến từ bộ mã hóa chỉ nhìn epoch hiện tại, không
-phải từ TCN, và liên quan đến REM, không phải N3. Bộ mã hóa 15-CNN nhìn cả epoch trước và sau, điều này có
+phải từ TCN, và liên quan đến REM, không phải N3. E1 dùng cùng TCN với trường tiếp nhận 253 epoch và ngang bằng
+E0, nên cấu trúc khác của bản ghi telemetry, được chấm từ lúc tắt đèn đến lúc bật đèn với 9.9\% thức so với
+33.7\% ở Sleep-EDF, không giải thích được phần thua này. Bộ mã hóa 15-CNN nhìn cả epoch trước và sau, điều này có
 thể giúp tách REM khỏi N1 và thức khi đặc trưng của từng epoch thay đổi giữa các máy ghi; điều này chưa được
 kiểm tra.
 Telemetry nhỏ, và một nửa số đêm được ghi
@@ -843,6 +853,9 @@ pháp thích nghi với dữ liệu đích không nhãn thất bại hoặc đá
 phải được áp dụng có chọn lọc: quy tắc biên độ giúp ích ở nơi N3 bị bỏ sót và gây hại ở nơi không bị. Quy tắc có
 cổng gợi ý rằng một thống kê không cần nhãn, dựa trên tiêu chí chấm điểm, có thể nhận ra kiểu thất bại này ở nơi
 độ bất định của mô hình không làm được, nhưng nó được phát triển trên cùng các đoàn hệ và cần kiểm định độc lập.
+Ngưỡng của nó cố định theo microvolt, nên nó còn đòi hỏi biên độ đã được hiệu chuẩn; như với ISRUC-Sleep, nơi vấn
+đề được phát hiện trước khi tính bất kỳ dự đoán nào, cần kiểm tra hiệu chuẩn trước khi áp dụng một quy tắc như
+vậy.
 
 \subsection{Hạn chế}
 
@@ -864,7 +877,7 @@ hơn hay không vẫn còn bỏ ngỏ; lợi ích của ADAST không thể cộn
 huấn luyện khác nhau. Không kiến trúc đã công bố nào khác, như một mô hình chuỗi gọn nhẹ hay một mô hình tiền huấn
 luyện trên nhiều đoàn hệ, được huấn luyện lại trên cùng các fold, nên các so sánh chi phí và chuyển giao chỉ so với
 mô hình đối chứng tái lập, và mức tăng tốc phản ánh mười sáu mạng mỗi fold của mô hình đối chứng đó chứ không phải
-hiệu quả tuyệt đối. Đối chứng lấy mẫu lại (E2RS) tái tạo bộ lọc chống răng cưa của SHHS1 nhưng chỉ ở hai seed, và nó chỉ xét bộ lọc
+hiệu quả tuyệt đối. Đối chứng lấy mẫu lại (E2RS) áp bộ lọc chống răng cưa của SHHS1, mạnh hơn chính SHHS1, nhưng chỉ ở hai seed, và nó chỉ xét bộ lọc
 đó, không xét các khác biệt khác giữa hai hệ thống ghi ở trên 30\,Hz.
 Sleep-EDF được chấm bằng dự đoán ngoài fold còn các đoàn hệ đích bằng tổ hợp mười mô hình, làm phóng đại mức sụt
 giữa hai đoàn hệ của một mô hình đơn lẻ khoảng 0.02. Mọi mô hình dùng ngữ cảnh tương lai, cửa sổ đánh giá phụ thuộc
@@ -877,7 +890,8 @@ hậu kiểm.
 Một mô hình đối chứng ZleepAnlystNet tái lập và một quy trình ResNet-1D-TCN được so sánh trong cùng một giao thức.
 ResNet-1D-TCN lọc thông dải ngang bằng hoặc vượt mô hình đối chứng trên Sleep-EDF với khoảng một phần mười thời gian
 huấn luyện của mô hình đối chứng, và ưu thế của nó trên SHHS1, chủ yếu trùng với lọc thông dải chứ không phải với
-kiến trúc, được xác nhận trên 500 người tham gia giữ lại. Trên một đoàn hệ đích thứ hai, ưu thế này không còn, và
+kiến trúc, được xác nhận trên 500 người tham gia giữ lại. Trên một đoàn hệ đích thứ hai, ưu thế này không còn,
+chủ yếu vì bộ mã hóa chỉ nhìn epoch hiện tại nhận ra REM kém hơn bộ mã hóa của mô hình đối chứng, và
 cạnh lọc có ích khác nhau giữa hai đích; trong các bộ lọc đã thử, chỉ lọc thông dải đầy đủ không cho điểm thấp hơn
 đầu vào không lọc ở đích nào. Khi chuyển sang SHHS1, mọi quy trình đều phân loại phần lớn epoch N3 thành N2 dù dấu
 hiệu biên độ vẫn còn, và độ bất định của mô hình không chỉ ra các bản ghi bị ảnh hưởng. Vì vậy, khi so sánh các quy

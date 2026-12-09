@@ -2,7 +2,7 @@
 
 SHHS1 EEG is recorded at 125 Hz and reaches the models through ``resample_poly(up=4, down=5,
 window=("kaiser", 5.0), padtype="constant")`` (src/sleeptcn/shhs_preprocessing.py), whose anti-aliasing
-transition lies just above 40 Hz. Sleep-EDF is recorded at 100 Hz and is never resampled. The A6
+filter is flat within 0.1 dB up to 43 Hz and attenuates by 3.0 dB at 48 Hz and 6.0 dB at 50 Hz. Sleep-EDF is recorded at 100 Hz and is never resampled. The A6
 variant takes the stored contiguous unfiltered evaluation window of every Sleep-EDF record
 (``paper_raw_v1``), treats it as one signal, upsamples it to 125 Hz with
 ``resample_poly(up=5, down=4)`` (same window and padding) and returns it to 100 Hz with the exact SHHS1
@@ -59,15 +59,25 @@ def net_response(n: int = 2 ** 16) -> dict[str, float]:
             for f in RESPONSE_FREQUENCIES_HZ}
 
 
-def shhs_response(n: int = 2 ** 16) -> dict[str, float]:
-    """Magnitude response (dB) of the SHHS1 125 -> 100 Hz call alone, for comparison with the chain."""
-    impulse = np.zeros(n)
-    impulse[n // 2] = 1.0
-    h = resample_poly(impulse, SHHS_DOWN[0], SHHS_DOWN[1], window=WINDOW, padtype=PADTYPE) * SHHS_DOWN[1] / SHHS_DOWN[0]
-    spectrum = np.abs(np.fft.rfft(h))
-    freqs = np.fft.rfftfreq(h.size, d=1.0 / FS)
-    return {f"{f:g}": float(20 * np.log10(max(np.interp(f, freqs, spectrum), 1e-12)))
-            for f in RESPONSE_FREQUENCIES_HZ}
+def shhs_response(seconds: int = 600) -> dict[str, float]:
+    """Gain (dB) of the SHHS1 125 -> 100 Hz call alone, for comparison with the chain.
+
+    Measured on sinusoids sampled at 125 Hz: the amplitude of the output tone is fitted by least squares
+    away from the padded ends. An earlier version decimated the 125 Hz impulse response to 100 Hz; that
+    aliases near 50 Hz and roughly doubled the attenuation in dB (-6.0 instead of -3.0 dB at 48 Hz).
+    The values agree with ``firwin(101, 1/5, window=("kaiser", 5.0))`` evaluated at 500 Hz.
+    """
+    source_rate = FS * SHHS_DOWN[1] / SHHS_DOWN[0]
+    t_in = np.arange(int(seconds * source_rate)) / source_rate
+    result = {}
+    for f in RESPONSE_FREQUENCIES_HZ:
+        y = resample_poly(np.sin(2 * np.pi * f * t_in), SHHS_DOWN[0], SHHS_DOWN[1], window=WINDOW, padtype=PADTYPE)
+        t_out = np.arange(y.size) / FS
+        core = slice(int(10 * FS), y.size - int(10 * FS))
+        basis = np.stack([np.sin(2 * np.pi * f * t_out[core]), np.cos(2 * np.pi * f * t_out[core])], axis=1)
+        coefficients, *_ = np.linalg.lstsq(basis, y[core], rcond=None)
+        result[f"{f:g}"] = float(20 * np.log10(max(np.hypot(*coefficients), 1e-12)))
+    return result
 
 
 def build_record(raw_path: Path, output_root: Path) -> dict[str, Any]:

@@ -24,7 +24,8 @@ the 500-participant holdout SHHS1 sample under a pre-specified protocol. Supplem
 approximate input-scale invariance and checkpoint similarities of E3 and E4. Supplementary Section S5 reports the
 post-confirmatory amplitude and AdaBN analyses, Supplementary Section S6 the second amendment
 (normalisation scope, five training seeds, single models, EM sample size and training cost), and
-Supplementary Section S7 a post-hoc description of the input power spectra, Supplementary Section S8
+Supplementary Section S7 a post-hoc description of the input power spectra and of the SHHS1 resampling
+filter, Supplementary Section S8
 a stage-wise description of input amplitude, Supplementary Section S9 the whole-night CPU timing,
 Supplementary Section S10 the telemetry cohort and the amplitude-guided rule (amendment A3), and
 Supplementary Section S11 the exploratory label-free gate and the abandoned ISRUC evaluation,
@@ -39,7 +40,7 @@ but transductive at recording level, not purely inductive zero-shot inference.
 
 \subsection*{Architecture and feature construction}
 
-Each encoder input is a 30-s epoch with 3,000 samples. The control encoder contains 15 separately
+Each encoder input is a 30\,s epoch with 3,000 samples. The control encoder contains 15 separately
 trained CNNs: three context groups (current, previous and next; C/P/N) crossed with five
 class-specialised loss functions. Every CNN has a five-class output, not a binary head. Concatenating
 its softmax outputs in C/P/N order gives 75 features per central epoch. The P and N inputs are shifted
@@ -2027,10 +2028,44 @@ SHHS1 holdout ($n=500$) & Unfiltered & 21.0 [14.4, 28.9] & 77.7 [69.9, 84.0] & 1
 Between 0.1 and 0.2\,Hz, the median SHHS1 spectrum of the unfiltered input exceeded that of Sleep-EDF by
 3.2--8.8\,dB, and from 40 to 50\,Hz it was 7.7--19.6\,dB lower; within 0.5--30\,Hz the differences ranged
 from $-2.5$ to $+4.4$\,dB for the unfiltered input and from $-2.3$ to $+4.4$\,dB for the band-pass
-input. The 0.05\,Hz bin adjoins the removed segment mean and is not interpreted. The decline of the
-unfiltered SHHS1 spectrum above 40\,Hz coincides with the transition band of the anti-aliasing filter
-applied when the 125\,Hz recordings were resampled to 100\,Hz. The spectra are shown in Fig.~4 of the
-main text.
+input. The 0.05\,Hz bin adjoins the removed segment mean and is not interpreted. The spectra are shown
+in Fig.~4 of the main text.
+
+\textbf{Anti-aliasing filter of the SHHS1 resampling.} The 125\,Hz SHHS1 recordings were resampled to
+100\,Hz with \texttt{scipy.signal.resample\_poly} at up\,=\,4 and down\,=\,5 with a Kaiser window of
+$\beta=5$. Its anti-aliasing filter is a 101-tap FIR filter at 500\,Hz with cut-off 50\,Hz,
+\texttt{firwin(101, 1/5, window=(\textquotesingle kaiser\textquotesingle, 5.0))}; its magnitude response was
+evaluated with \texttt{freqz} at the frequencies of the Welch estimate and agrees with the gain of the
+resampling call measured on sinusoids. The filter is linear and fixed, and power folded from above 50\,Hz can
+only add to its output. Subtracting its response in dB from the median SHHS1 spectrum therefore gives an upper
+bound for the spectrum before resampling, and the resulting difference from Sleep-EDF is a lower bound for the
+deficit of the 125\,Hz recordings (Table~\ref{tab:sup_resample}). The filter attenuates by at most 0.1\,dB up to
+43\,Hz, by 3.0\,dB at 48\,Hz and by 6.0\,dB at 50\,Hz, whereas the SHHS1 spectrum already lies 2.5\,dB below that
+of Sleep-EDF at 36.7\,Hz and 5.2\,dB at 39.6\,Hz. At 50\,Hz the filter accounts for 6.0 of the 19.6\,dB
+difference. The high-frequency difference between the cohorts is therefore largely present in the 125\,Hz
+recordings and does not arise from resampling. This description is post hoc and loads no model; the effect of
+the filter on the models was tested by retraining in amendment A6 (Supplementary Section S14).
+
+\begin{table}[H]
+\centering\small
+\caption{Median power spectral density of the unfiltered input above 30\,Hz (dB re 1\,$\mu$V$^2$/Hz),
+attenuation of the SHHS1 resampling filter, and the SHHS1 minus Sleep-EDF difference before and after
+removing that attenuation. Frequencies are the bin centres of the Welch summary.}
+\label{tab:sup_resample}
+\begin{tabular}{rrrrrr}
+\toprule
+Frequency (Hz) & Sleep-EDF & SHHS1 & Difference & Filter & Difference without filter \\
+\midrule
+31.4 & $-$3.50 & $-$2.60 & 0.89 & 0.01 & 0.88 \\
+33.9 & $-$3.71 & $-$4.08 & $-$0.37 & 0.01 & $-$0.38 \\
+36.7 & $-$3.52 & $-$6.00 & $-$2.48 & 0.00 & $-$2.48 \\
+39.6 & $-$3.18 & $-$8.35 & $-$5.16 & 0.01 & $-$5.18 \\
+42.8 & $-$3.46 & $-$11.15 & $-$7.70 & $-$0.09 & $-$7.61 \\
+46.3 & $-$2.85 & $-$15.12 & $-$12.27 & $-$1.36 & $-$10.91 \\
+50.0 & $-$2.51 & $-$22.09 & $-$19.59 & $-$6.02 & $-$13.57 \\
+\bottomrule
+\end{tabular}
+\end{table}
 
 %==============================================================================
 \section*{Supplementary Section S8: stage-wise amplitude and slow-wave power of the band-pass input}
@@ -2511,8 +2546,9 @@ passes a polyphase anti-aliasing filter (up 4, down 5, Kaiser $\beta=5$) before 
 Sleep-EDF is recorded at 100\,Hz: does the SHHS1 gain of the 30\,Hz low-pass edge survive when the unfiltered model is
 trained on Sleep-EDF passed through the same filter? The arm E2RS applies to each stored Sleep-EDF window the chain
 100$\to$125\,Hz (up 5, down 4) and 125$\to$100\,Hz with the SHHS1 filter, and is otherwise E2 (seeds 42 and 123). The
-net response of the chain is flat up to 42\,Hz and $-1.3$, $-4.6$ and $-5.9$\,dB at 45, 48 and 49.5\,Hz; the SHHS1
-filter alone is $-1.2$, $-6.0$ and $-9.7$\,dB at the same frequencies. Target inputs are unchanged: E2RS is scored on
+net response of the chain is flat up to 42\,Hz and $-1.3$, $-4.6$ and $-5.9$\,dB at 45, 48 and 49.5\,Hz, whereas the
+SHHS1 resampling itself attenuates by 0.7, 3.0 and 5.1\,dB at the same frequencies (Supplementary Section S7), so the
+chain attenuates the training data more strongly than SHHS1 was attenuated and the control is conservative. Target inputs are unchanged: E2RS is scored on
 the same \texttt{paper\_raw\_v1} inputs as E2. Second, is E2 as variable across training seeds as E4, and does E4
 exceed E2 on the holdout sample at each of five matched seeds? E2 was therefore trained at seeds 2025, 2027 and 2029.
 Reference predictions of E2, E4 and E4LP are the archived ones. Bootstrap: paired subject-cluster percentile,

@@ -4,6 +4,15 @@ This is a LaTeX source bundle, not a complete experimental-data archive. It cont
 standalone supplement, bibliography, figure assets, vector plot source and editable highlights text.
 No raw data, participant identifiers, predictions or internal audit documents are included.
 
+Revision, 9 December 2026 (review against the v3 comments): the response of the SHHS1 125 to 100 Hz
+filter was remeasured on sinusoids (`shhs_response` in `src/sleeptcn/amendment_a6_data.py`; the earlier
+helper decimated the impulse response and overstated the attenuation). The filter attenuates by at most
+0.1 dB up to 43 Hz, 3.0 dB at 48 Hz and 6.0 dB at 50 Hz; Section 3.1, Section 3.8, Supplementary Section S7
+(new table) and S14 now give these values, and the PSD paragraph of Section 4.4 notes that the SHHS1 deficit
+starts near 35 Hz, below the transition band. The abstract, contributions, Sections 5.2 and 5.3, the
+limitations and the conclusion were tightened. No model result changed. The PDFs were not rebuilt on the
+editing machine: run `scripts/rebuild_bspc_delivery.ps1` on a machine with LaTeX.
+
 Revision, 8 December 2026 (amendment A6 results): A6 was locked at commit `381aedc` (GitHub server
 timestamp 2026-12-06 12:10:10 UTC) before its 50 runs were trained. Section 3.8 describes it, Table 8 adds
 E2RS, Section 4.5 reports the resampling control, Section 4.3 and Figs. 2b and 3 give E2 at five seeds, the

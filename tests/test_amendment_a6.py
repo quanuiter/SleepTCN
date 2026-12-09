@@ -23,7 +23,9 @@ def test_response_matches_shhs_filter_shape():
     chain, shhs = net_response(), shhs_response()
     for f in ("0.5", "10", "30", "40"):
         assert abs(chain[f]) < 0.1 and abs(shhs[f]) < 0.1
-    assert chain["45"] < -1.0 and shhs["45"] < -1.0
+    assert -0.8 < shhs["45"] < -0.5 and -3.2 < shhs["48"] < -2.8
+    # the chain passes the filter twice, so it attenuates more than SHHS1 itself
+    assert chain["45"] < shhs["45"] and chain["48"] < shhs["48"] and chain["49.5"] < shhs["49.5"]
 
 
 def test_config_lists_fifty_runs():
