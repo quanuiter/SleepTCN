@@ -140,8 +140,12 @@ def t1() -> dict:
     for arm in task["arms"]:
         for seed in task["seeds"]:
             name = f"{arm}_s{seed}"
-            predictions = {kind: argmax_predictions(A6 / "sleep_edf_oof" / kind / name, full)
-                           for kind in ("original", "roundtrip")}
+            folders = {kind: A6 / "sleep_edf_oof" / kind / name for kind in ("original", "roundtrip")}
+            if not all(complete(folder, full) for folder in folders.values()):
+                result["arms"][name] = "predictions not present; reported as a deviation from the locked arms"
+                print(f"T1 {name}: predictions missing, skipped", flush=True)
+                continue
+            predictions = {kind: argmax_predictions(folder, full) for kind, folder in folders.items()}
             subjects, original = confusions(records, predictions["original"])
             _, trip = confusions(records, predictions["roundtrip"], subjects)
             if weights is None:
@@ -162,6 +166,8 @@ def t1() -> dict:
             result["arms"][name] = entry
             delta = entry["roundtrip_minus_original"]["subject_mean_macro_f1"]
             print(f"T1 {name}: delta subject-mean macro-F1 {delta['value']:+.4f} {delta['ci95']}", flush=True)
+    if any(not isinstance(result["arms"].get(f"E2_s{s}"), dict) for s in task["seeds"]):
+        raise SystemExit("T1 needs the E2 roundtrip predictions at every locked seed")
     e2 = [result["arms"][f"E2_s{s}"]["roundtrip_minus_original"]["subject_mean_macro_f1"]["value"]
           for s in task["seeds"]]
     negligible = all(abs(v) < DECISION_THRESHOLD for v in e2)

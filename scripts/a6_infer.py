@@ -55,6 +55,9 @@ def task_roundtrip(args, device, config, config_sha) -> None:
     split = json.loads(SPLIT.read_text(encoding="utf-8"))
     task = config["inference"]["roundtrip_task"]
     for arm, original in task["arms"].items():
+        if args.arms and arm not in args.arms:
+            print(f"roundtrip {arm}: skipped (--arms); report this as a deviation", flush=True)
+            continue
         for seed in task["seeds"]:
             name = f"{arm}_s{seed}"
             folders = {"original": ROOT / INPUT_ROOT / original,
@@ -115,6 +118,8 @@ def main() -> None:
     parser.add_argument("--batch-size", type=int, default=256)
     parser.add_argument("--threads", type=int, default=0)
     parser.add_argument("--holdout", action="store_true", help="e1 task: also score the SHHS1 holdout")
+    parser.add_argument("--arms", nargs="+", choices=["E2", "E4", "E4LP"], default=None,
+                        help="roundtrip task: run only these arms (default: all locked arms)")
     args = parser.parse_args()
     if args.threads:
         torch.set_num_threads(args.threads)
