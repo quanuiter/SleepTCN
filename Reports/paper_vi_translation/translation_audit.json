@@ -187,5 +187,15 @@
     "decimal_numbers_match_english": "same 11 decimals added to both; pre-existing layout-only differences unchanged",
     "en_vi_ref_and_cite_keys_match": true,
     "pages": "not rebuilt (no TeX on the editing machine)"
+  },
+  "revision_20261210": {
+    "synchronised": "E3 seed-42 N3 errors and duration bias, EM priors from five versus 500 recordings, post hoc telemetry comparisons, Ngo Nhat Quan's CRediT statement",
+    "english_sha256": "17680d685a596d9f88e4ab7e467a4bab1b6db8e63c429fd303b11caed4b61911",
+    "vietnamese_sha256": "42756304c07960ead25d6e653ce8fc0a906dac9ef700408723b61174211ef7b4",
+    "en_vi_table_decimal_sequences_match": true,
+    "en_vi_citation_reference_and_label_keys_match": true,
+    "tables": 9,
+    "pages": 21,
+    "pages_visually_spot_checked": [1, 11, 14]
   }
 }

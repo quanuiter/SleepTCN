@@ -2490,7 +2490,9 @@ AHI (events/h) & $<$5 & 159 & 0.543 & 0.596 & 0.606 & +0.053 [+0.042, +0.064] & 
 evaluated on Sleep-EDF and the first SHHS1 sample only. Its seed-42 and seed-123 checkpoints were restored from
 repository commit \texttt{a005df3} and scored on the 44 telemetry recordings with the ensemble procedure of the
 other arms (\nolinkurl{scripts/final_infer.py e1-telemetry}); E0, E2 and E4 use the archived A3 predictions.
-E1$-$E0 isolates the sequence model and E2$-$E1 the epoch encoder, both on unfiltered input
+Both contrasts use unfiltered input. E1$-$E0 compares sequence-model configurations with the same
+encoder. E2$-$E1 compares pipelines with the same TCN architecture but different encoders, input
+context and encoder training
 (\nolinkurl{scripts/telemetry_stage_analysis.py}, bootstrap seed 2048, summary
 \nolinkurl{runs/revision/telemetry_stage_analysis.json}). Reference stage shares in telemetry: W 9.9\%, N1 8.6\%,
 N2 46.7\%, N3 15.1\%, REM 19.7\%.

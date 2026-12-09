@@ -138,9 +138,10 @@ versus 0.775) and trained about ten times faster. On the SHHS holdout it exceede
 (\ci\ [0.040, 0.053]), and all three hypotheses were confirmed; the gain coincided with band-pass
 filtering, not with the architecture, held at five matched seeds and was not explained by the SHHS
 resampling filter. On telemetry the baseline scored
-higher, and the filter edge that helped differed from SHHS. In SHHS, more than 72\% of deep-sleep
-(N3) epochs were scored as N2 by every model, underestimating N3 by about 43 minutes per night,
-although the amplitude cue for N3 remained; model uncertainty did not flag the affected recordings.
+higher, and the beneficial filter edge differed between cohorts. On the SHHS holdout, the scaled
+band-pass ensemble (E3, seed 42) scored 72.7\% of reference deep-sleep (N3) epochs as N2 and
+underestimated N3 by 43.7 minutes per night on average. The amplitude cue persisted, but model
+uncertainty did not flag affected recordings.
 
 \noindent
 \textbf{Conclusions.} Preprocessing, more than architecture, determined transfer, and its benefit
@@ -320,7 +321,7 @@ Layer dimensions and hyperparameters are given in Supplementary Methods S1.
     ResNet numbers denote output channels; GAP is global average pooling. (b) Sleep-EDF uses ten
     shared subject-wise folds, with eight for training, one for validation and one for testing per
     rotation. Target cohorts are scored by averaging the class probabilities of the ten fold models,
-    without target-domain model fitting. E1 was evaluated on the first SHHS1 sample only. E6R and the
+    without target-domain model fitting. E1 was scored on the first SHHS1 sample and, post hoc, on telemetry. E6R and the
     one-edge configurations E4HP and E4LP share the ResNet-1D-TCN architecture.}
     \label{fig:pipeline}
 \end{figure}
@@ -633,8 +634,8 @@ Section S6).
 \subsection{Transfer to the telemetry cohort}
 \label{sec:telemetry}
 
-On the telemetry cohort the SHHS1 ranking did not hold (Table~\ref{tab:telemetry}). E0 scored highest, and E3
-and E4 were below it at both seeds: E3$-$E0 was $-0.030$ (\ci\ [$-0.054$, $-0.011$]) and $-0.037$, and
+On telemetry the SHHS1 ranking did not hold (Table~\ref{tab:telemetry}). E3 and E4 scored below
+E0 at both seeds: E3$-$E0 was $-0.030$ (\ci\ [$-0.054$, $-0.011$]) and $-0.037$, and
 E4$-$E0 was $-0.043$ and $-0.032$, each with an interval below zero. Band-pass filtering gave no
 detectable gain over the unfiltered ResNet-1D-TCN (E4$-$E2 0.003 and 0.016, E3$-$E2 0.015 and 0.011,
 all intervals including zero), although it raised N3 recall by 0.03--0.06. N3 was not under-detected:
@@ -644,11 +645,11 @@ nights were recorded under temazepam, which alters slow-wave and fast activity, 
 nights were also analysed separately (post hoc): E4$-$E0 was $-0.049$ and $-0.031$ on placebo nights
 and $-0.036$ and $-0.034$ on temazepam nights, each with an interval below zero, so the result did not
 depend on the drug condition (Supplementary Section S13).
-To locate the deficit, E1, which combines the 15-CNN encoder of E0 with the TCN of the ResNet-1D
-pipelines, was scored on telemetry from its archived checkpoints (post hoc). E1 matched E0 (E1$-$E0
-$+0.001$ at both seeds, intervals including zero), whereas replacing its encoder by the ResNet-1D
-lowered the score (E2$-$E1 $-0.046$, \ci\ [$-0.073$, $-0.023$], and $-0.049$). The loss lay in REM,
-wake and N1 rather than in N2 or N3: REM F1 fell by 0.117 and 0.118, and REM recall was 0.62--0.69 for
+We also scored archived E1 checkpoints on telemetry (post hoc). E1 shares the 15-CNN encoder of E0
+and the TCN architecture of E2. E1$-$E0 was $+0.001$ at both seeds, with both intervals including zero.
+E2 scored below E1 at both seeds (E2$-$E1 $-0.046$, \ci\ [$-0.073$, $-0.023$], and $-0.049$,
+\ci\ [$-0.078$, $-0.024$]). The largest F1 differences were in REM,
+wake and N1. REM F1 fell by 0.117 and 0.118, and REM recall was 0.62--0.69 for
 E2 and E4 against 0.81--0.84 for E0 and E1, with the missed REM epochs scored mostly as N2, wake or N1
 (Supplementary Section S13).
 
@@ -789,10 +790,12 @@ threshold would. Their decision nevertheless depended on amplitude: multiplying 
 0.356 and larger gains shifted N3 epochs to wake, so no global rescaling removed the error
 (Supplementary Section S5).
 
-Interventions that adapt to the target did not resolve it. EM prior correction estimated an N3 prior
-of 0.03 even from all 500 holdout recordings, against an observed share of 0.13, and eliminated N3
-predictions; class weighting raised N3 recall at the expense of N2; AdaBN lowered subject-mean \mf\
-by 0.12; and ADAST improved on its matched control by 0.043 on the holdout sample but remained below
+Target adaptation did not resolve the N3 error. For E3 at seed 123, EM priors estimated from five
+adaptation recordings yielded no N3 predictions on the holdout. With priors estimated from all 500
+unlabelled holdout recordings, the N3 prior was 0.0289 (reference share 0.134). The ensemble labelled
+2.0\% of epochs as N3, and N3 recall fell from 0.2403 with temperature scaling alone to 0.1286.
+Class weighting raised N3 recall at the expense of N2. AdaBN lowered subject-mean \mf\ by 0.12.
+ADAST improved on its matched control by 0.043 on the holdout sample but remained below
 E3 and E4 (Supplementary Sections~S2, S5 and S6). Table~\ref{tab:interventions} collects these results.
 
 \begin{table}[!htb]
@@ -864,8 +867,7 @@ hypothesis; the comparison concerns these two forms of $z$-scoring, not every no
 
 \subsection{The transfer advantage depends on the target}
 
-The telemetry cohort did not reproduce the SHHS1 result. There, the baseline scored highest and
-filtering gave no gain. Telemetry shares the derivation and scoring group of the training data, so the out-of-band differences that filtering removes for SHHS1 are not expected, and
+On telemetry the baseline outscored E3 and E4, and full band-pass filtering gave no detectable gain over E2. Telemetry shares the derivation and scoring group of the training data, so the out-of-band differences that filtering removes for SHHS1 are not expected, and
 the error that dominated SHHS1, N3 under-detection, was absent. The two target cohorts thus represent
 different kinds of shift, and a pipeline choice that helps under one did not help under the other.
 The filter edges behaved accordingly: on telemetry the high-pass edge alone improved on the
@@ -873,11 +875,12 @@ unfiltered model, whereas the low-pass edge alone did not, the reverse of SHHS1.
 alone lowered the score in one of the two targets, the full band-pass is the safer default when the
 target cohort is not known in advance; which low- or high-frequency components are responsible was not
 identified.
-On telemetry the deficit of the ResNet-1D-TCN pipelines came from the current-epoch encoder, not from the
-TCN, and concerned REM, not N3. E1 used the same TCN with its 253-epoch receptive field and matched E0, so
-the different structure of the telemetry recordings, scored from lights off to lights on with 9.9\% wake
-against 33.7\% in Sleep-EDF, does not explain the deficit. The 15-CNN encoder sees the previous and next epochs, which may help to
-separate REM from N1 and wake when single-epoch features shift between recorders; this was not tested.
+The largest stage-specific difference between E2 and E1 on telemetry was in REM. E1 and E2 share a
+TCN with a 253-epoch receptive field, but differ in encoder architecture, input context and encoder
+training. E1's 15-CNN encoder uses the preceding and following epochs as well as the current one.
+Those neighbours may help distinguish REM from N1 and wake. The comparison cannot isolate their
+contribution or establish how the lights-off to lights-on recording window (9.9\% wake versus
+33.7\% on the cassette cohort) affects either pipeline.
 Telemetry is small, and half of its nights were recorded under temazepam, so it does not establish
 that the baseline transfers better in general; it does show that the SHHS1 advantage is not
 universal. For practice, the recommendation is not a single pipeline but confirmation on held-out
@@ -935,9 +938,10 @@ sleep-parameter analyses were added post hoc.
 A reproduced ZleepAnlystNet baseline and a ResNet-1D-TCN pipeline were compared under one protocol.
 The band-pass ResNet-1D-TCN matched or exceeded the baseline on Sleep-EDF with about a tenth of the
 baseline's training time, and its advantage on SHHS1, which coincided mainly with band-pass filtering
-rather than with the architecture, was confirmed on 500 held-out participants. On a second target cohort the advantage did not hold, mainly because
-the current-epoch encoder recognised REM less well than the baseline encoder, and the filter edge that
-helped differed between the two targets; of the filters tested, only the full band-pass did not score
+rather than with the architecture, was confirmed on 500 held-out participants. On telemetry, the
+baseline outscored the band-pass pipelines, and REM showed the largest F1 deficit in the
+E2 versus E1 comparison. The beneficial filter edge differed between targets. Of the filters tested,
+only the full band-pass did not score
 below unfiltered input in either. Under transfer to SHHS1,
 every pipeline classified most N3 epochs as N2 although the amplitude cue remained available, and
 model uncertainty did not reveal the affected recordings. Pipeline comparisons for sleep staging should
@@ -983,7 +987,7 @@ Lung, and Blood Institute (R24 HL114473, 75N92019R002).
 \subsection*{CRediT authorship contribution statement}
 
 Ngo Nhat Quan: Conceptualization, Methodology, Software, Data curation, Formal analysis,
-Investigation, Visualization, Writing -- original draft, Writing -- review and editing. Pham Thai Son:
+Investigation, Visualization, Writing -- review and editing. Pham Thai Son:
 Validation, Investigation, Visualization, Writing -- review and editing. Tri Nguyen Ho Duy:
 Supervision, Writing -- review and editing. Tri Nguyen: Supervision, Writing -- review and editing.
 

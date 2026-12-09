@@ -1,5 +1,9 @@
 # Bản dịch tiếng Việt của bài chính nộp BSPC
 
+Ngày 10-12-2026, bản dịch đã đồng bộ số liệu N3 của E3, hai cách ước lượng tiên nghiệm EM,
+phân tích telemetry và đóng góp của Ngô Nhật Quân. [PDF tiếng Việt](../output/pdf/SleepTCN_BSPC_Ban_dich_Tieng_Viet.pdf)
+đã dựng lại, gồm 21 trang. Số thập phân trong cả chín bảng khớp với bản Anh.
+
 > **Cập nhật 09-12-2026 (rà soát theo góp ý v3):** đồng bộ đáp ứng của bộ lọc lấy mẫu lại ở mục 3.1, 3.8 và
 > 4.4, phạm vi một cặp nguồn và đích cùng điều kiện hiệu chuẩn microvolt ở đóng góp (2) và (3), mục 5.2 (trường
 > tiếp nhận của TCN và cấu trúc bản ghi telemetry), mục 5.3, Hạn chế, Kết luận và Tóm tắt rút gọn. Mọi số thập

@@ -136,8 +136,9 @@ trên Sleep-EDF telemetry (22 đối tượng).
 với 0.775) và huấn luyện nhanh hơn khoảng mười lần. Trên mẫu SHHS giữ lại, nó vượt mô hình đối chứng 0.047
 (\ci\ [0.040, 0.053]) và cả ba giả thuyết đều được xác nhận; lợi ích trùng với bước lọc thông dải, không phải
 với kiến trúc, giữ nguyên ở năm seed ghép cặp và không do bộ lọc lấy mẫu lại của SHHS gây ra. Trên telemetry, mô hình đối chứng đạt điểm cao hơn, và cạnh lọc có ích khác với
-SHHS. Trên SHHS, mọi mô hình phân loại hơn 72\% epoch ngủ sâu (N3) thành N2, đánh giá thấp N3 khoảng 43 phút
-mỗi đêm, dù dấu hiệu biên độ của N3 vẫn còn; độ bất định của mô hình không đánh dấu các bản ghi bị ảnh hưởng.
+SHHS. Trên mẫu SHHS giữ lại, tổ hợp mô hình lọc thông dải và chia biên độ cho hệ số cố định (E3, seed 42)
+chấm 72.7\% epoch ngủ sâu (N3) theo nhãn tham chiếu thành N2 và ước lượng thiếu trung bình 43.7 phút N3 mỗi đêm.
+Dấu hiệu biên độ vẫn còn, nhưng độ bất định của mô hình không chỉ ra các bản ghi bị ảnh hưởng.
 
 \noindent
 \textbf{Kết luận.} Tiền xử lý, hơn là kiến trúc, quyết định khả năng chuyển giao, và lợi ích của nó phụ thuộc
@@ -309,7 +310,8 @@ pháp bổ sung S1.
     các bộ mã hóa ResNet-1D theo epoch hiện tại và TCN được huấn luyện riêng. Số trong ResNet là số kênh đầu ra;
     GAP là gộp trung bình toàn cục. (b) Sleep-EDF dùng mười fold chung theo đối tượng, mỗi vòng có tám fold
     huấn luyện, một fold kiểm định và một fold kiểm thử. Các đoàn hệ đích được chấm bằng trung bình xác suất lớp
-    của mười mô hình fold, không khớp mô hình trên miền đích. E1 chỉ được đánh giá trên mẫu SHHS1 thứ nhất. E6R
+    của mười mô hình fold, không khớp mô hình trên miền đích. E1 được đánh giá trên mẫu SHHS1 thứ nhất và trong
+    phân tích hậu kiểm trên telemetry. E6R
     và các cấu hình một cạnh E4HP, E4LP dùng chung kiến trúc ResNet-1D-TCN.}
     \label{fig:pipeline}
 \end{figure}
@@ -545,6 +547,7 @@ trung bình theo đối tượng). Dưới: họ giả thuyết xác nhận (\mf
 và họ Holm gồm ba giả thuyết; seed 123 là thứ yếu. Cột cuối nhắc lại ước lượng trên mẫu thứ nhất.}
 \label{tab:holdout}
 \small
+\begin{adjustbox}{max width=\textwidth}
 \begin{tabular}{llrrrr}
 \toprule
 \textbf{Mã} & & \textbf{\mf\ TB theo đối tượng (\ci)} & \textbf{\mf\ gộp} & \textbf{Độ chính xác} & $\boldsymbol{\kappa}$ \\
@@ -565,6 +568,7 @@ Seed 123 & E3$-$E0 & 0.0375 [0.0307, 0.0444] & & 345/0/155 & \\
  & E3$-$E2 & 0.0270 [0.0217, 0.0325] & & 327/1/172 & \\
 \bottomrule
 \end{tabular}
+\end{adjustbox}
 \end{table}
 
 Biến thiên huấn luyện cùng bậc với một số đối chiếu (Hình~\ref{fig:holdout}b và~\ref{fig:seeds}). Hai seed của
@@ -605,8 +609,8 @@ $z$-score theo cửa sổ với thang khớp nhau ở cả hai đoàn hệ (E6R)
 \subsection{Chuyển giao sang đoàn hệ telemetry}
 \label{sec:telemetry}
 
-Trên đoàn hệ telemetry, thứ hạng của SHHS1 không còn giữ (Bảng~\ref{tab:telemetry}). E0 đạt điểm cao nhất, còn
-E3 và E4 thấp hơn nó ở cả hai seed: E3$-$E0 là $-0.030$ (\ci\ [$-0.054$, $-0.011$]) và $-0.037$, E4$-$E0 là
+Trên đoàn hệ telemetry, thứ hạng quan sát được ở SHHS1 đã thay đổi (Bảng~\ref{tab:telemetry}). E3 và E4
+đều đạt điểm thấp hơn E0 ở cả hai seed: E3$-$E0 là $-0.030$ (\ci\ [$-0.054$, $-0.011$]) và $-0.037$, E4$-$E0 là
 $-0.043$ và $-0.032$, đều có khoảng nằm dưới 0. Lọc thông dải không cho lợi ích phát hiện được so với
 ResNet-1D-TCN không lọc (E4$-$E2 0.003 và 0.016, E3$-$E2 0.015 và 0.011, mọi khoảng chứa 0), dù nó nâng độ thu
 hồi N3 thêm 0.03--0.06. N3 không bị bỏ sót: độ thu hồi là 0.80--0.87 và 12--19\% epoch N3 bị phân loại thành N2.
@@ -614,10 +618,10 @@ Với 22 đối tượng, các khoảng rộng khoảng gấp bốn lần trên 
 ghi dưới temazepam, chất làm thay đổi hoạt động sóng chậm và sóng nhanh, các đêm giả dược và temazepam cũng được
 phân tích riêng (hậu kiểm): E4$-$E0 là $-0.049$ và $-0.031$ trên đêm giả dược và $-0.036$ và $-0.034$ trên đêm
 temazepam, đều có khoảng dưới 0, nên kết quả không phụ thuộc vào điều kiện dùng thuốc (Mục bổ sung S13).
-Để định vị phần thua, E1, kết hợp bộ mã hóa 15-CNN của E0 với TCN của các quy trình ResNet-1D, được chấm trên
-telemetry từ checkpoint lưu trữ (hậu kiểm). E1 bằng E0 (E1$-$E0 $+0.001$ ở cả hai seed, khoảng chứa 0), trong khi
-thay bộ mã hóa của nó bằng ResNet-1D làm giảm điểm (E2$-$E1 $-0.046$, \ci\ [$-0.073$, $-0.023$], và $-0.049$).
-Phần mất nằm ở REM, thức và N1 chứ không ở N2 hay N3: F1 của REM giảm 0.117 và 0.118, và độ thu hồi REM là
+Chúng tôi cũng đánh giá các checkpoint E1 đã lưu trên telemetry (hậu kiểm). E1 dùng cùng bộ mã hóa 15-CNN
+với E0 và cùng kiến trúc TCN với E2. Chênh lệch E1$-$E0 là $+0.001$ ở cả hai seed và cả hai khoảng tin cậy
+đều chứa 0. E2 đạt điểm thấp hơn E1 ở cả hai seed (E2$-$E1 lần lượt là $-0.046$, \ci\ [$-0.073$, $-0.023$],
+và $-0.049$, \ci\ [$-0.078$, $-0.024$]). F1 chênh lệch nhiều nhất ở REM, thức và N1. F1 của REM giảm 0.117 và 0.118, và độ thu hồi REM là
 0.62--0.69 với E2 và E4 so với 0.81--0.84 với E0 và E1; các epoch REM bị bỏ sót chủ yếu bị chấm thành N2, thức
 hoặc N1 (Mục bổ sung S13).
 
@@ -626,6 +630,7 @@ hoặc N1 (Mục bổ sung S13).
 \caption{Đoàn hệ telemetry (44 bản ghi, 22 đối tượng; khoảng theo cụm đối tượng).}
 \label{tab:telemetry}
 \small
+\begin{adjustbox}{max width=\textwidth}
 \begin{tabular}{llrrrrr}
 \toprule
 \textbf{Mã} & \textbf{Seed} & \textbf{\mf\ TB theo đối tượng (\ci)} & \textbf{\mf\ gộp} & \textbf{Độ chính xác} & \textbf{Thu hồi N3} & \textbf{N3$\to$N2} \\
@@ -643,6 +648,7 @@ E4 & 123 & 0.7411 [0.7059, 0.7706] & 0.7526 & 0.8042 & 0.857 & 14.1\% \\
 E6 & 123 & 0.7349 [0.6804, 0.7781] & 0.7491 & 0.7988 & 0.841 & 15.6\% \\
 \bottomrule
 \end{tabular}
+\end{adjustbox}
 \end{table}
 
 Phổ đầu vào gợi ý vì sao các đoàn hệ khác nhau. Trên tín hiệu không lọc, phổ trung vị của SHHS1 cao hơn
@@ -752,11 +758,13 @@ sẽ làm. Dù vậy, quyết định của chúng vẫn phụ thuộc vào biê
 N3$\rightarrow$N2 giảm đơn điệu từ 93.3\% xuống 48.6\%, nhưng độ thu hồi N3 đạt đỉnh 0.356 và hệ số lớn hơn
 chuyển epoch N3 sang thức, nên không phép đổi thang toàn cục nào loại bỏ được lỗi (Mục bổ sung S5).
 
-Các can thiệp thích nghi với đích không giải quyết được lỗi này. Hiệu chỉnh tiên nghiệm EM ước lượng tiên nghiệm
-N3 là 0.03 ngay cả khi dùng cả 500 bản ghi giữ lại, so với tỷ lệ quan sát 0.13, và loại bỏ hẳn dự đoán N3;
-trọng số lớp nâng độ thu hồi N3 bằng cái giá của N2; AdaBN làm giảm \mf\ trung bình theo đối tượng 0.12; và
-ADAST cải thiện so với đối chứng tương ứng của nó 0.043 trên mẫu giữ lại nhưng vẫn thấp hơn E3 và E4 (Mục bổ
-sung~S2, S5 và S6). Bảng~\ref{tab:interventions} tổng hợp các kết quả này.
+Các can thiệp thích nghi với đích vẫn để lại lỗi bỏ sót N3. Với E3 ở seed 123, khi ước lượng xác suất tiên
+nghiệm bằng EM từ năm bản ghi dùng để thích nghi, tổ hợp mô hình không dự đoán epoch nào là N3 trên mẫu giữ lại.
+Khi dùng cả 500 bản ghi giữ lại không nhãn để ước lượng, xác suất tiên nghiệm của N3 là 0.0289 (tỷ lệ theo
+nhãn tham chiếu là 0.134). Tổ hợp mô hình chấm 2.0\% epoch là N3. Độ thu hồi N3 giảm từ 0.2403 khi chỉ
+hiệu chỉnh nhiệt độ xuống 0.1286 sau hiệu chỉnh EM. Dùng trọng số lớp làm tăng độ thu hồi N3 nhưng giảm độ
+thu hồi N2. AdaBN làm giảm \mf\ trung bình theo đối tượng 0.12. ADAST vượt đối chứng tương ứng 0.043
+trên mẫu giữ lại nhưng vẫn thấp hơn E3 và E4 (Mục bổ sung~S2, S5 và S6). Bảng~\ref{tab:interventions} tổng hợp các kết quả này.
 
 \begin{table}[H]
 \centering
@@ -822,19 +830,20 @@ hóa.
 
 \subsection{Ưu thế khi chuyển giao phụ thuộc vào đoàn hệ đích}
 
-Đoàn hệ telemetry không tái hiện kết quả của SHHS1. Ở đó, mô hình đối chứng đạt điểm cao nhất và lọc không cho
-lợi ích. Telemetry có cùng cách đặt điện cực và nhóm chấm điểm với dữ liệu huấn luyện, nên không kỳ vọng các
+Trên telemetry, mô hình đối chứng đạt điểm cao hơn E3 và E4. Lọc thông dải đầy đủ không cho thấy cải thiện
+rõ rệt so với E2. Telemetry có cùng cách đặt điện cực và nhóm chấm điểm với dữ liệu huấn luyện, nên không kỳ vọng các
 khác biệt ngoài dải mà bộ lọc loại bỏ cho SHHS1, và lỗi chi phối SHHS1, bỏ sót N3, không xuất hiện. Hai đoàn hệ
 đích vì vậy đại diện cho hai kiểu dịch chuyển khác nhau, và một lựa chọn quy trình có ích ở kiểu này không có ích
 ở kiểu kia. Các cạnh lọc cũng hành xử tương ứng: trên telemetry, riêng cạnh thông cao cải thiện so với mô hình
 không lọc, còn riêng cạnh thông thấp thì không, ngược với SHHS1. Vì mỗi cạnh dùng riêng làm giảm điểm ở một trong
 hai đích, lọc thông dải đầy đủ là lựa chọn mặc định an toàn hơn khi chưa biết trước đoàn hệ đích; thành phần tần
-thấp hay tần cao cụ thể nào chịu trách nhiệm thì chưa được xác định. Trên telemetry, phần thua của các quy trình ResNet-1D-TCN đến từ bộ mã hóa chỉ nhìn epoch hiện tại, không
-phải từ TCN, và liên quan đến REM, không phải N3. E1 dùng cùng TCN với trường tiếp nhận 253 epoch và ngang bằng
-E0, nên cấu trúc khác của bản ghi telemetry, được chấm từ lúc tắt đèn đến lúc bật đèn với 9.9\% thức so với
-33.7\% ở Sleep-EDF, không giải thích được phần thua này. Bộ mã hóa 15-CNN nhìn cả epoch trước và sau, điều này có
-thể giúp tách REM khỏi N1 và thức khi đặc trưng của từng epoch thay đổi giữa các máy ghi; điều này chưa được
-kiểm tra.
+thấp hay tần cao cụ thể nào chịu trách nhiệm thì chưa được xác định.
+Trên telemetry, REM là giai đoạn có chênh lệch F1 lớn nhất giữa E2 và E1. Hai cấu hình dùng TCN có cùng
+trường tiếp nhận 253 epoch, nhưng khác nhau về kiến trúc bộ mã hóa, ngữ cảnh đầu vào và cách huấn luyện bộ
+mã hóa. Bộ mã hóa 15-CNN của E1 dùng cả epoch trước và sau epoch hiện tại. Hai epoch liền kề này có thể
+giúp phân biệt REM với N1 và thức. Phép so sánh hiện tại chưa tách được đóng góp riêng của chúng, cũng chưa
+xác định được ảnh hưởng của việc chỉ ghi từ lúc tắt đèn đến lúc bật đèn (9.9\% epoch thức so với 33.7\%
+trên bộ cassette) đối với từng quy trình.
 Telemetry nhỏ, và một nửa số đêm được ghi
 dưới temazepam, nên nó không chứng minh rằng mô hình đối chứng chuyển giao tốt hơn nói chung; nó cho thấy ưu thế
 trên SHHS1 không phổ quát. Trong thực hành, khuyến nghị không phải là một quy trình duy nhất mà là xác nhận trên
@@ -890,9 +899,9 @@ hậu kiểm.
 Một mô hình đối chứng ZleepAnlystNet tái lập và một quy trình ResNet-1D-TCN được so sánh trong cùng một giao thức.
 ResNet-1D-TCN lọc thông dải ngang bằng hoặc vượt mô hình đối chứng trên Sleep-EDF với khoảng một phần mười thời gian
 huấn luyện của mô hình đối chứng, và ưu thế của nó trên SHHS1, chủ yếu trùng với lọc thông dải chứ không phải với
-kiến trúc, được xác nhận trên 500 người tham gia giữ lại. Trên một đoàn hệ đích thứ hai, ưu thế này không còn,
-chủ yếu vì bộ mã hóa chỉ nhìn epoch hiện tại nhận ra REM kém hơn bộ mã hóa của mô hình đối chứng, và
-cạnh lọc có ích khác nhau giữa hai đích; trong các bộ lọc đã thử, chỉ lọc thông dải đầy đủ không cho điểm thấp hơn
+kiến trúc, được xác nhận trên 500 người tham gia giữ lại. Trên telemetry, mô hình đối chứng đạt điểm cao hơn
+các quy trình lọc thông dải. Khi so E2 với E1, F1 giảm nhiều nhất ở REM. Cạnh lọc có ích khác nhau giữa hai
+đích. Trong các bộ lọc đã thử, chỉ lọc thông dải đầy đủ không cho điểm thấp hơn
 đầu vào không lọc ở đích nào. Khi chuyển sang SHHS1, mọi quy trình đều phân loại phần lớn epoch N3 thành N2 dù dấu
 hiệu biên độ vẫn còn, và độ bất định của mô hình không chỉ ra các bản ghi bị ảnh hưởng. Vì vậy, khi so sánh các quy
 trình phân giai đoạn giấc ngủ, cần báo cáo chi phí tính toán, lỗi theo từng giai đoạn và biến thiên huấn luyện, và
@@ -933,7 +942,7 @@ Institute (R24 HL114473, 75N92019R002).
 \subsection*{Tuyên bố đóng góp của tác giả theo CRediT}
 
 Ngô Nhật Quân: Hình thành ý tưởng, Phương pháp luận, Phần mềm, Quản lý dữ liệu, Phân tích chính thức, Thực hiện
-nghiên cứu, Trực quan hóa, Viết bản thảo đầu tiên, Rà soát và biên tập bản thảo. Phạm Thái Sơn: Kiểm chứng,
+nghiên cứu, Trực quan hóa, Rà soát và biên tập bản thảo. Phạm Thái Sơn: Kiểm chứng,
 Thực hiện nghiên cứu, Trực quan hóa, Rà soát và biên tập bản thảo. Tri Nguyen Ho Duy: Hướng dẫn nghiên cứu, Rà
 soát và biên tập bản thảo. Tri Nguyen: Hướng dẫn nghiên cứu, Rà soát và biên tập bản thảo.
 
