@@ -208,9 +208,9 @@
     "vietnamese_sha256": "c2e58d71aec105802f0c4e3425ed73d50f18e83736b8e2f00e4588e3aab42c66"
   },
   "revision_20261210c": {
-    "synchronised": "Final pre-merge review fixes: E3 specified in abstract, 20 reserve SHHS1 subjects in Section 3.1, A5 row in Table 3, E1 dashes in Table 5, intervention sample wording in Section 3.6, +0.325 gated-rule N3 recall delta in Table 9, single-model versus ensemble sign in Limitations; PDFs, source ZIP and manifests rebuilt.",
-    "english_sha256": "39d64035680c7a3cfa2f7ca30c0e810f900029c1f2dfacb5d2211a3acc296ed1",
-    "vietnamese_sha256": "f8d3339ab9ca453e027414db829d70b7604b3bf79c5614354435029fe1838076",
+    "synchronised": "Final pre-merge review fixes: E3 specified in abstract, 20 reserve SHHS1 subjects in Section 3.1, A5 row in Table 3, E1 dashes in Table 5, intervention sample wording in Section 3.6, +0.325 gated-rule N3 recall delta in Table 9, single-model versus ensemble sign in Limitations; PDFs, source ZIP and manifests rebuilt. Also added E2RS to Fig. 1 caption, E1 holdout note to Fig. 3 caption, and contrast separators in Section 4.4.",
+    "english_sha256": "12717d8758afce12ef3dffb7127883b585e49e3444e41aae7d543ad2c8907e6d",
+    "vietnamese_sha256": "1cc915c62d25ed3f27d787e41d95dceb5d08df6b441e73dded3cc890c5081780",
     "decimal_numbers_match_english": "521 of 521 (English has two extra from rule widths)",
     "en_vi_citation_reference_and_label_keys_match": true,
     "tables": 9,

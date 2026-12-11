@@ -321,8 +321,8 @@ Layer dimensions and hyperparameters are given in Supplementary Methods S1.
     ResNet numbers denote output channels; GAP is global average pooling. (b) Sleep-EDF uses ten
     shared subject-wise folds, with eight for training, one for validation and one for testing per
     rotation. Target cohorts are scored by averaging the class probabilities of the ten fold models,
-    without target-domain model fitting. E1 was scored on the first SHHS1 sample and, post hoc, on telemetry. E6R and the
-    one-edge configurations E4HP and E4LP share the ResNet-1D-TCN architecture.}
+    without target-domain model fitting. E1 was scored on the first SHHS1 sample and, post hoc, on telemetry.
+    E2RS, E6R and the one-edge configurations E4HP and E4LP share the ResNet-1D-TCN architecture.}
     \label{fig:pipeline}
 \end{figure}
 
@@ -628,7 +628,8 @@ Section S6).
     \centering
     \includegraphics[width=\textwidth]{./figures/results_seeds_en.pdf}
     \caption{\textbf{Scores of every configuration and training seed.} (a) Pooled out-of-fold \mf\ on
-    Sleep-EDF. (b) Subject-mean \mf\ of the ten-model ensemble on the holdout SHHS1 sample. Each marker
+    Sleep-EDF. (b) Subject-mean \mf\ of the ten-model ensemble on the holdout SHHS1 sample; E1 was not
+    evaluated on the holdout sample. Each marker
     is one complete ten-fold training run; E2 and E4 have five seeds. Both horizontal axes span 0.09.}
     \label{fig:seeds}
 \end{figure}
@@ -639,7 +640,7 @@ Section S6).
 On telemetry the SHHS1 ranking did not hold (Table~\ref{tab:telemetry}). E3 and E4 scored below
 E0 at both seeds: E3$-$E0 was $-0.030$ (\ci\ [$-0.054$, $-0.011$]) and $-0.037$, and
 E4$-$E0 was $-0.043$ and $-0.032$, each with an interval below zero. Band-pass filtering gave no
-detectable gain over the unfiltered ResNet-1D-TCN (E4$-$E2 0.003 and 0.016, E3$-$E2 0.015 and 0.011,
+detectable gain over the unfiltered ResNet-1D-TCN (E4$-$E2: 0.003 and 0.016; E3$-$E2: 0.015 and 0.011;
 all intervals including zero), although it raised N3 recall by 0.03--0.06. N3 was not under-detected:
 recall was 0.80--0.87 and 12--19\% of N3 epochs were classified as N2. With 22 subjects, the intervals
 are about four times wider than on the holdout sample (Supplementary Section S10). Because half of the
@@ -649,7 +650,7 @@ and $-0.036$ and $-0.034$ on temazepam nights, each with an interval below zero,
 depend on the drug condition (Supplementary Section S13).
 We also scored archived E1 checkpoints on telemetry (post hoc). E1 shares the 15-CNN encoder of E0
 and the TCN architecture of E2. E1$-$E0 was $+0.001$ at both seeds, with both intervals including zero.
-E2 scored below E1 at both seeds (E2$-$E1 $-0.046$, \ci\ [$-0.073$, $-0.023$], and $-0.049$,
+E2 scored below E1 at both seeds (E2$-$E1 was $-0.046$, \ci\ [$-0.073$, $-0.023$], and $-0.049$,
 \ci\ [$-0.078$, $-0.024$]). The largest F1 differences were in REM,
 wake and N1. REM F1 fell by 0.117 and 0.118, and REM recall was 0.62--0.69 for
 E2 and E4 against 0.81--0.84 for E0 and E1, with the missed REM epochs scored mostly as N2, wake or N1

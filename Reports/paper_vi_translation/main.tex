@@ -310,7 +310,7 @@ pháp bổ sung S1.
     GAP là gộp trung bình toàn cục. (b) Sleep-EDF dùng mười fold chung theo đối tượng, mỗi vòng có tám fold
     huấn luyện, một fold kiểm định và một fold kiểm thử. Các đoàn hệ đích được chấm bằng trung bình xác suất lớp
     của mười mô hình fold, không khớp mô hình trên miền đích. E1 được đánh giá trên mẫu SHHS1 thứ nhất và trong
-    phân tích hậu kiểm trên telemetry. E6R
+    phân tích hậu kiểm trên telemetry. E2RS, E6R
     và các cấu hình một cạnh E4HP, E4LP dùng chung kiến trúc ResNet-1D-TCN.}
     \label{fig:pipeline}
 \end{figure}
@@ -601,7 +601,7 @@ $z$-score theo cửa sổ với thang khớp nhau ở cả hai đoàn hệ (E6R)
     \centering
     \includegraphics[width=\textwidth]{figures/seeds_vi.pdf}
     \caption{\textbf{Điểm của mọi cấu hình và seed huấn luyện.} (a) \mf\ gộp ngoài fold trên Sleep-EDF. (b) \mf\
-    trung bình theo đối tượng của tổ hợp mười mô hình trên mẫu SHHS1 giữ lại. Mỗi điểm là một lần huấn luyện
+    trung bình theo đối tượng của tổ hợp mười mô hình trên mẫu SHHS1 giữ lại; E1 không được đánh giá trên mẫu giữ lại. Mỗi điểm là một lần huấn luyện
     đủ mười fold; E2 và E4 có năm seed. Cả hai trục ngang trải 0.09.}
     \label{fig:seeds}
 \end{figure}
@@ -612,7 +612,7 @@ $z$-score theo cửa sổ với thang khớp nhau ở cả hai đoàn hệ (E6R)
 Trên đoàn hệ telemetry, thứ hạng quan sát được ở SHHS1 đã thay đổi (Bảng~\ref{tab:telemetry}). E3 và E4
 đều đạt điểm thấp hơn E0 ở cả hai seed: E3$-$E0 là $-0.030$ (\ci\ [$-0.054$, $-0.011$]) và $-0.037$, E4$-$E0 là
 $-0.043$ và $-0.032$, đều có khoảng nằm dưới 0. Lọc thông dải không cho lợi ích phát hiện được so với
-ResNet-1D-TCN không lọc (E4$-$E2 0.003 và 0.016, E3$-$E2 0.015 và 0.011, mọi khoảng chứa 0), dù nó nâng độ thu
+ResNet-1D-TCN không lọc (E4$-$E2: 0.003 và 0.016; E3$-$E2: 0.015 và 0.011; mọi khoảng chứa 0), dù nó nâng độ thu
 hồi N3 thêm 0.03--0.06. N3 không bị bỏ sót: độ thu hồi là 0.80--0.87 và 12--19\% epoch N3 bị phân loại thành N2.
 Với 22 đối tượng, các khoảng rộng khoảng gấp bốn lần trên mẫu giữ lại (Mục bổ sung S10). Vì một nửa số đêm được
 ghi dưới temazepam, chất làm thay đổi hoạt động sóng chậm và sóng nhanh, các đêm giả dược và temazepam cũng được
