@@ -2373,16 +2373,17 @@ Telemetry & E2 & 0.7395 & 0.798 & 19.2\% & 0.7416 & 0.811 & 18.0\% \\
 
 Under the interpretation rule, the high-pass edge carries the gain on telemetry (E4HP$-$E2 above zero and E4$-$E4HP
 below zero at both seeds). No edge carries it on the holdout sample: E4LP$-$E2 is above zero at both seeds, but so is
-E4$-$E4LP. No arm differs from E2 at both seeds on Sleep-EDF. Summary:
-\nolinkurl{runs/a4/analysis/a4_summary.json}; analysis script \nolinkurl{scripts/a4_analyze.py}.
+E4$-$E4LP. No arm differs from E2 at both seeds on Sleep-EDF. Analysis script: \nolinkurl{scripts/a4_analyze.py}
+(local summary output \nolinkurl{runs/a4/analysis/a4_summary.json}; full aggregate tables above).
 
 %==============================================================================
 \section*{Supplementary Section S13: drug condition, telemetry by stage, sleep parameters and subgroups (post hoc)}
 \label{sec:sup_revision}
 
-Both analyses were added during revision, after all other results, and are descriptive
-(\nolinkurl{scripts/revision_extra_analyses.py}; bootstrap seed 2048; summary
-\nolinkurl{runs/revision/extra_analyses.json}). They use only the locked predictions.
+These four analyses were added during revision, after all other results, and are descriptive
+(\nolinkurl{scripts/revision_extra_analyses.py}; bootstrap seed 2048; local summary output
+\nolinkurl{runs/revision/extra_analyses.json}). Except for the E1 telemetry scoring below, they use only the locked
+predictions.
 
 \textbf{Drug condition.} The night type of each telemetry recording was taken from PhysioNet
 \nolinkurl{ST-subjects.xls} (SHA-256 verified against the PhysioNet checksum list). Each of the 22 subjects contributes one
@@ -2493,7 +2494,7 @@ other arms (\nolinkurl{scripts/final_infer.py e1-telemetry}); E0, E2 and E4 use 
 Both contrasts use unfiltered input. E1$-$E0 compares sequence-model configurations with the same
 encoder. E2$-$E1 compares pipelines with the same TCN architecture but different encoders, input
 context and encoder training
-(\nolinkurl{scripts/telemetry_stage_analysis.py}, bootstrap seed 2048, summary
+(\nolinkurl{scripts/telemetry_stage_analysis.py}, bootstrap seed 2048, local summary output
 \nolinkurl{runs/revision/telemetry_stage_analysis.json}). Reference stage shares in telemetry: W 9.9\%, N1 8.6\%,
 N2 46.7\%, N3 15.1\%, REM 19.7\%.
 
@@ -2649,17 +2650,20 @@ Under the interpretation rules, the low-pass gain on the holdout sample is not e
 (E4LP$-$E2RS above zero at both seeds), and the direction of the filtering gain is stable across seeds (E4$-$E2 above
 zero at all five seeds). E2RS scored slightly below E2 on the holdout sample at both seeds, with lower N3 recall, and
 differed from E2 by less than 0.01 on Sleep-EDF and telemetry. On the holdout sample the five E2 seeds spanned 0.0279,
-more than the five E4 seeds (0.0189); on Sleep-EDF they spanned 0.0036. Summary:
-\nolinkurl{runs/a6/analysis/a6_summary.json}; analysis script \nolinkurl{scripts/a6_analyze.py}.
+more than the five E4 seeds (0.0189); on Sleep-EDF they spanned 0.0036. Analysis script:
+\nolinkurl{scripts/a6_analyze.py} (local summary output \nolinkurl{runs/a6/analysis/a6_summary.json}; full aggregate
+tables above).
 
 %==============================================================================
 \section*{Provenance}
 
-The historical SHHS protocol matches the original run-manifest hash (`165d7cdf...fe93`), not the
-expanded post-run audit (`9541e233...fe9`). Table~\ref{tab:sup_boundary} reuses seed-123 diagnostics
+The historical SHHS protocol matches the original run-manifest hash (\texttt{165d7cdf...fe93}), not the
+expanded post-run audit (\texttt{9541e233...fe9}). Table~\ref{tab:sup_boundary} reuses seed-123 diagnostics
 matched to the EDF campaign and 20 E0/E3 fold-prediction files, and the SHHS1 extension manifest and
 360 E0/E3 ensemble files. The retained files are linked to these analyses by their SHA-256 hashes.
-SHHS data and predictions remain externally held; E6 uses retained predictions.
+SHHS data, target-cohort prediction files and the local summary files written directly from them under
+\path{runs/a4/}, \path{runs/a6/} and \path{runs/revision/} remain outside the public repository; E6 uses retained
+predictions, and the complete aggregate tables of those analyses are given in Sections~S12--S14.
 Snapshot reconciliation is documented in \path{Reports/SHHS_PROTOCOL_PROVENANCE.md}.
 
 \end{document}

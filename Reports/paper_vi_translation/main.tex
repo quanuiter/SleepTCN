@@ -82,7 +82,6 @@
 
 \newcommand{\mf}{\ensuremath{\mathrm{macro\text{-}F1}}}
 \newcommand{\ci}{\ensuremath{\mathrm{CI}_{95\%}}}
-\newcommand{\dsign}{\ensuremath{\Delta_{\mathrm{sign}}}}
 
 %==============================================================================
 %==============================================================================
@@ -132,7 +131,7 @@ Sleep Heart Health Study (SHHS), với ba giả thuyết được cam kết trư
 trên Sleep-EDF telemetry (22 đối tượng).
 
 \noindent
-\textbf{Kết quả.} Trên Sleep-EDF, ResNet-1D-TCN lọc thông dải ngang bằng mô hình đối chứng (\mf\ gộp 0.790 so
+\textbf{Kết quả.} Trên Sleep-EDF, cấu hình xác nhận ResNet-1D-TCN lọc thông dải (E3) ngang bằng mô hình đối chứng (\mf\ gộp 0.790 so
 với 0.775) và huấn luyện nhanh hơn khoảng mười lần. Trên mẫu SHHS giữ lại, nó vượt mô hình đối chứng 0.047
 (\ci\ [0.040, 0.053]) và cả ba giả thuyết đều được xác nhận; lợi ích trùng với bước lọc thông dải, không phải
 với kiến trúc, giữ nguyên ở năm seed ghép cặp và không do bộ lọc lấy mẫu lại của SHHS gây ra. Trên telemetry, mô hình đối chứng đạt điểm cao hơn, và cạnh lọc có ích khác với
@@ -241,8 +240,8 @@ N2, N3 hoặc REM; vì các mốc của nó dùng nhãn tham chiếu, đây là 
 triển khai được.
 
 \textbf{SHHS Visit 1 (đích chính).} Mã người tham gia được xếp hạng bằng SHA-256 với seed 42. Trong 220 người
-đầu tiên, năm bản ghi không nhãn dùng cho thí nghiệm thích nghi, 15 bản ghi cho một cổng kỹ thuật và 180 bản
-ghi tạo thành \emph{mẫu SHHS1 thứ nhất} (tuổi $63.3\pm11.5$; 93 nam và 87 nữ); mọi phân tích lỗi và can thiệp
+đầu tiên, năm bản ghi không nhãn dùng cho thí nghiệm thích nghi, 15 bản ghi cho một cổng kỹ thuật, 180 bản
+ghi tạo thành \emph{mẫu SHHS1 thứ nhất} (tuổi $63.3\pm11.5$; 93 nam và 87 nữ) và 20 bản ghi được giữ dự phòng; mọi phân tích lỗi và can thiệp
 được phát triển trên mẫu này. Người tham gia xếp hạng 221--720 tạo thành \emph{mẫu SHHS1 giữ lại} (500 người;
 tuổi $62.8\pm11.5$; 249 nam và 251 nữ), không dùng cho bước nào trước đó. Kênh EEG là C4-A1 ở 125\,Hz, được lấy
 mẫu lại về 100\,Hz bằng bộ lọc chống răng cưa đa pha trước khi chia epoch. Bộ lọc này làm suy giảm tối đa
@@ -382,10 +381,11 @@ cáo.}
 Giao thức & H1--H3 trên 500 người SHHS1 giữ lại & Xác nhận & 10/10/2026 \\
 Đối chiếu Sleep-EDF & Bốn đối chiếu từng bước, ngoài fold & Định trước & trước huấn luyện \\
 A1 & Quét biên độ, AdaBN & Mô tả & 12/10/2026 \\
-Can thiệp & Hiệu chỉnh tiên nghiệm EM, trọng số lớp, ADAST (mẫu SHHS1 thứ nhất) & Mô tả & sau lỗi mẫu thứ nhất \\
+Can thiệp & Hiệu chỉnh tiên nghiệm EM, trọng số lớp, ADAST (phát triển trên mẫu SHHS1 thứ nhất) & Mô tả & sau lỗi mẫu thứ nhất \\
 A2 & E6R, năm seed E4, mô hình đơn lẻ, cỡ mẫu EM, chi phí huấn luyện & Mô tả & 26/10/2026 \\
 A3 & Đoàn hệ telemetry, quy tắc dựa trên biên độ & Mô tả & 11/11/2026 \\
 A4 & Cạnh lọc (E4HP, E4LP) & Mô tả & 11/11/2026 \\
+A5 & Kiểm tra cổng trên ISRUC-Sleep (hủy trước suy luận) & Mô tả & 11/11/2026 \\
 A6 & Đối chứng lấy mẫu lại (E2RS), E2 thêm ba seed & Mô tả & 06/12/2026 \\
 Cổng & Cổng biên độ và cổng entropy & Thăm dò & sau kết quả A3 \\
 Chỉnh sửa & Tách giả dược/temazepam, chỉ số giấc ngủ, nhóm tuổi/giới/AHI, telemetry theo giai đoạn với E1, FLOPs, mô hình đơn ghép theo fold & Hậu kiểm & sau mọi kết quả \\
@@ -408,8 +408,8 @@ và thống kê chuẩn hóa theo lô được ước lượng lại trên các 
 (A1). (ii) Phổ công suất của đầu vào không lọc và đầu vào lọc thông dải được so sánh giữa các đoàn hệ (ước
 lượng Welch, đoạn Hann 20\,s). (iii) Với mỗi epoch N2 và N3 tham chiếu, độ lệch chuẩn của đầu vào lọc thông
 dải được tính, và khả năng tách N3 khỏi N2 của nó được tóm tắt bằng diện tích dưới đường cong ROC (AUC) và bằng
-cách áp dụng cho SHHS1 ngưỡng tối đa hóa độ chính xác cân bằng trên Sleep-EDF. (iv) Ba can thiệp được đánh giá
-trên mẫu SHHS1 thứ nhất so với đối chứng tương ứng: hiệu chỉnh tiên nghiệm EM~\cite{saerens2002adjusting} sau
+cách áp dụng cho SHHS1 ngưỡng tối đa hóa độ chính xác cân bằng trên Sleep-EDF. (iv) Ba can thiệp phát triển
+trên mẫu SHHS1 thứ nhất được đánh giá so với đối chứng tương ứng trên mẫu thứ nhất hoặc mẫu giữ lại: hiệu chỉnh tiên nghiệm EM~\cite{saerens2002adjusting} sau
 khi chia nhiệt độ~\cite{guo2017calibration}, huấn luyện mô hình chuỗi có trọng số lớp, và phương pháp thích
 nghi đối kháng ADAST~\cite{eldele2023adast}.
 
@@ -517,7 +517,7 @@ hơn 3.7 lần), thời gian của E2, E4 và E6 nằm trong 1.5\% so với E3.}
 \textbf{Mã} & \textbf{Tham số} & \textbf{GFLOPs} & \textbf{GPU (ms)} & \textbf{CPU một đêm (s)} & \textbf{Huấn luyện} & \textbf{Số bước tối ưu} \\
 \midrule
 E0 & 248\,630 & 5.74 & 13.43 & 4.31 & 33 giờ 36 phút & 10\,692\,557 \\
-E1 & 640\,950 & 5.78 & 12.51 & & 14 phút (chỉ chuỗi) & \\
+E1 & 640\,950 & 5.78 & 12.51 & --- & 14 phút (chỉ chuỗi) & --- \\
 E2 & 1\,085\,578 & 12.20 & 3.58 & 1.38$^b$ & 2 giờ 45 phút & 401\,776 \\
 E3 & 1\,085\,578 & 12.20 & 3.57 & 1.38 & 3 giờ 17 phút & 474\,809 \\
 E4 & 1\,085\,578 & 12.20 & 3.57$^a$ & 1.38$^b$ & 2 giờ 56 phút & 425\,612 \\
@@ -785,7 +785,7 @@ Hiệu chỉnh tiên nghiệm EM (500 đêm không nhãn) & E3 s123, giữ lại
 Trọng số lớp (không) & E3 s123, mẫu thứ nhất & $-$0.002 [$-$0.005, 0.002] & $+$0.088 & độ thu hồi N2 giảm \\
 ADAST so với đối chứng riêng (đêm không nhãn) & toàn nguồn, giữ lại & $+$0.043 [0.037, 0.048] & $+$0.380 & $-$0.036 so với E4; F1 của N1 $-$0.019 \\
 Quy tắc biên độ (biên độ epoch) & E4 s42, giữ lại & $+$0.053 [0.048, 0.059] & $+$0.558 & Sleep-EDF $-$0.028, telemetry $-$0.077 \\
-Quy tắc biên độ có cổng (biên độ epoch) & E4 s42, giữ lại & $+$0.038 [0.033, 0.043] & & Sleep-EDF $-$0.001, telemetry $-$0.010 \\
+Quy tắc biên độ có cổng (biên độ epoch) & E4 s42, giữ lại & $+$0.038 [0.033, 0.043] & $+$0.325 & Sleep-EDF $-$0.001, telemetry $-$0.010 \\
 \bottomrule
 \end{tabularx}
 \end{table}
@@ -888,7 +888,7 @@ luyện trên nhiều đoàn hệ, được huấn luyện lại trên cùng cá
 mô hình đối chứng tái lập, và mức tăng tốc phản ánh mười sáu mạng mỗi fold của mô hình đối chứng đó chứ không phải
 hiệu quả tuyệt đối. Đối chứng lấy mẫu lại (E2RS) áp bộ lọc chống răng cưa của SHHS1, mạnh hơn chính SHHS1, nhưng chỉ ở hai seed, và nó chỉ xét bộ lọc
 đó, không xét các khác biệt khác giữa hai hệ thống ghi ở trên 30\,Hz.
-Sleep-EDF được chấm bằng dự đoán ngoài fold còn các đoàn hệ đích bằng tổ hợp mười mô hình, làm phóng đại mức sụt
+Sleep-EDF được chấm bằng dự đoán ngoài fold còn các đoàn hệ đích bằng tổ hợp mười mô hình, làm giảm nhẹ mức sụt biểu kiến
 giữa hai đoàn hệ của một mô hình đơn lẻ khoảng 0.02. Mọi mô hình dùng ngữ cảnh tương lai, cửa sổ đánh giá phụ thuộc
 vào nhãn tham chiếu, và các phân tích theo nhóm con, theo điều kiện dùng thuốc và theo chỉ số giấc ngủ được bổ sung
 hậu kiểm.

@@ -1,13 +1,15 @@
 # Bản dịch tiếng Việt của bài chính nộp BSPC
 
-Ngày 10-12-2026, bản dịch đã đồng bộ số liệu N3 của E3, hai cách ước lượng tiên nghiệm EM,
-phân tích telemetry và đóng góp của Ngô Nhật Quân. [PDF tiếng Việt](../output/pdf/SleepTCN_BSPC_Ban_dich_Tieng_Viet.pdf)
-đã dựng lại, gồm 21 trang. Số thập phân trong cả chín bảng khớp với bản Anh.
+Ngày 10-12-2026, bản dịch đã đồng bộ mã cấu hình E3 ở Tóm tắt, 20 bản ghi dự phòng SHHS1 ở mục 3.1, dòng A5
+ở Bảng 3, ô E1 không đo ở Bảng 5, số liệu N3 của E3, hai cách ước lượng tiên nghiệm EM và mẫu đánh giá can thiệp,
+độ thu hồi N3 của quy tắc có cổng ở Bảng 9 (+0.325), phân tích telemetry, chiều tác động mô hình đơn so với tổ hợp
+ở mục Hạn chế và đóng góp của Ngô Nhật Quân. [PDF tiếng Việt](../output/pdf/SleepTCN_BSPC_Ban_dich_Tieng_Viet.pdf)
+đã dựng lại, gồm 21 trang. Mọi số thập phân trong cả chín bảng và toàn bài (521 số) khớp với bản Anh.
 
 > **Cập nhật 09-12-2026 (rà soát theo góp ý v3):** đồng bộ đáp ứng của bộ lọc lấy mẫu lại ở mục 3.1, 3.8 và
 > 4.4, phạm vi một cặp nguồn và đích cùng điều kiện hiệu chuẩn microvolt ở đóng góp (2) và (3), mục 5.2 (trường
 > tiếp nhận của TCN và cấu trúc bản ghi telemetry), mục 5.3, Hạn chế, Kết luận và Tóm tắt rút gọn. Mọi số thập
-> phân thêm vào và khóa `\ref`/`\cite` khớp bản Anh (`revision_20261209`); PDF chưa dựng lại.
+> phân thêm vào và khóa `\ref`/`\cite` khớp bản Anh (`revision_20261209`).
 
 > **Cập nhật 08-12-2026 (kết quả A6):** thêm mục 3.8 (đối chứng lấy mẫu lại và thêm seed cho E2), dòng E2RS
 > trong Bảng 8, đoạn kết quả ở mục 4.5, năm seed E2 ở mục 4.3 và Hình 2b, 3, cùng các câu tương ứng ở Tóm tắt,

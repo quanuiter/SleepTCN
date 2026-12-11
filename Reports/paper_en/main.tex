@@ -83,7 +83,6 @@
 
 \newcommand{\mf}{\text{macro-F1}}
 \newcommand{\ci}{\ensuremath{\mathrm{CI}_{95\%}}}
-\newcommand{\dsign}{\ensuremath{\Delta_{\mathrm{sign}}}}
 
 %==============================================================================
 \begin{document}
@@ -133,7 +132,7 @@ was tested on the Sleep Heart Health Study (SHHS), with three hypotheses committ
 participants were processed, and on Sleep-EDF telemetry (22 subjects).
 
 \noindent
-\textbf{Results.} On Sleep-EDF the band-pass ResNet-1D-TCN matched the baseline (pooled \mf\ 0.790
+\textbf{Results.} On Sleep-EDF the confirmatory band-pass ResNet-1D-TCN (E3) matched the baseline (pooled \mf\ 0.790
 versus 0.775) and trained about ten times faster. On the SHHS holdout it exceeded the baseline by 0.047
 (\ci\ [0.040, 0.053]), and all three hypotheses were confirmed; the gain coincided with band-pass
 filtering, not with the architecture, held at five matched seeds and was not explained by the SHHS
@@ -247,7 +246,8 @@ reference labels, it is a benchmark convention rather than a deployable rule.
 
 \textbf{SHHS Visit 1 (main target).} Participant identifiers were ranked by SHA-256 with seed 42.
 Among the first 220, five unlabelled recordings served for adaptation experiments, 15 as a technical
-gate and 180 as the \emph{first SHHS1 sample} (age $63.3\pm11.5$ years; 93 men and 87 women); all
+gate, 180 as the \emph{first SHHS1 sample} (age $63.3\pm11.5$ years; 93 men and 87 women) and 20 were
+held in reserve; all
 analyses of errors and interventions were developed on it. The participants ranked 221--720 formed
 the \emph{holdout SHHS1 sample} (500 participants; age $62.8\pm11.5$ years; 249 men and 251 women),
 used for no earlier step. The EEG channel is C4-A1 at 125\,Hz, resampled to 100\,Hz with a polyphase
@@ -395,10 +395,11 @@ the data on which it is reported.}
 Protocol & H1--H3 on the 500 holdout SHHS1 participants & Confirmatory & 10 Oct 2026 \\
 Sleep-EDF contrasts & Four stepwise contrasts, out-of-fold & Pre-specified & before training \\
 A1 & Amplitude sweep, AdaBN & Descriptive & 12 Oct 2026 \\
-Interventions & EM prior correction, class weighting, ADAST (first SHHS1 sample) & Descriptive & after first-sample errors \\
+Interventions & EM prior correction, class weighting, ADAST (developed on first SHHS1 sample) & Descriptive & after first-sample errors \\
 A2 & E6R, five E4 seeds, single models, EM sample size, training cost & Descriptive & 26 Oct 2026 \\
 A3 & Telemetry cohort, amplitude-guided rule & Descriptive & 11 Nov 2026 \\
 A4 & Filter edges (E4HP, E4LP) & Descriptive & 11 Nov 2026 \\
+A5 & ISRUC-Sleep gate check (abandoned before inference) & Descriptive & 11 Nov 2026 \\
 A6 & Resampling control (E2RS), E2 at three further seeds & Descriptive & 6 Dec 2026 \\
 Gate & Amplitude and entropy gates & Exploratory & after A3 results \\
 Revision & Placebo/temazepam split, sleep parameters, age/sex/AHI subgroups, telemetry by stage with E1, FLOPs, fold-paired single models & Post hoc & after all results \\
@@ -423,7 +424,8 @@ compared between cohorts (Welch estimate, 20\,s Hann segments). (iii) For every 
 epoch, the standard deviation of the band-pass input was computed, and its ability to separate N3
 from N2 was summarised by the area under the receiver operating characteristic curve (AUC) and by
 applying to SHHS1 the threshold that maximised balanced accuracy on Sleep-EDF. (iv) Three
-interventions were evaluated on the first SHHS1 sample against matched controls: EM prior
+interventions developed on the first SHHS1 sample were evaluated against matched controls on the first or
+holdout sample: EM prior
 correction~\cite{saerens2002adjusting} after temperature scaling~\cite{guo2017calibration},
 class-weighted training of the sequence model, and the adversarial adaptation method
 ADAST~\cite{eldele2023adast}.
@@ -539,7 +541,7 @@ and E6 took within 1.5\% of the time of E3.}
 \textbf{ID} & \textbf{Parameters} & \textbf{GFLOPs} & \textbf{GPU (ms)} & \textbf{CPU night (s)} & \textbf{Training} & \textbf{Optimiser steps} \\
 \midrule
 E0 & 248{,}630 & 5.74 & 13.43 & 4.31 & 33 h 36 min & 10{,}692{,}557 \\
-E1 & 640{,}950 & 5.78 & 12.51 & & 14 min (sequence only) & \\
+E1 & 640{,}950 & 5.78 & 12.51 & --- & 14 min (sequence only) & --- \\
 E2 & 1{,}085{,}578 & 12.20 & 3.58 & 1.38$^b$ & 2 h 45 min & 401{,}776 \\
 E3 & 1{,}085{,}578 & 12.20 & 3.57 & 1.38 & 3 h 17 min & 474{,}809 \\
 E4 & 1{,}085{,}578 & 12.20 & 3.57$^a$ & 1.38$^b$ & 2 h 56 min & 425{,}612 \\
@@ -817,7 +819,7 @@ EM prior correction (500 unlabelled nights) & E3 s123, holdout & $-$0.043 & $-$0
 Class weighting (none) & E3 s123, first sample & $-$0.002 [$-$0.005, 0.002] & $+$0.088 & N2 recall falls \\
 ADAST vs.\ own control (unlabelled nights) & full source, holdout & $+$0.043 [0.037, 0.048] & $+$0.380 & $-$0.036 against E4; N1 F1 $-$0.019 \\
 Amplitude rule (epoch amplitude) & E4 s42, holdout & $+$0.053 [0.048, 0.059] & $+$0.558 & Sleep-EDF $-$0.028, telemetry $-$0.077 \\
-Gated amplitude rule (epoch amplitude) & E4 s42, holdout & $+$0.038 [0.033, 0.043] & & Sleep-EDF $-$0.001, telemetry $-$0.010 \\
+Gated amplitude rule (epoch amplitude) & E4 s42, holdout & $+$0.038 [0.033, 0.043] & $+$0.325 & Sleep-EDF $-$0.001, telemetry $-$0.010 \\
 \bottomrule
 \end{tabularx}
 \end{table}
@@ -928,7 +930,7 @@ pre-trained on many cohorts, was retrained within the same folds, so the cost an
 are relative to the reproduced baseline only, and the speed-up reflects the sixteen networks per fold
 of that baseline rather than an absolute efficiency. The resampling control (E2RS) applied the SHHS1 anti-aliasing filter, more strongly than SHHS1 itself, at two seeds only, and it addresses
 that filter, not other differences between the recording systems above 30\,Hz. Sleep-EDF is scored with out-of-fold predictions and the targets with ten-model ensembles,
-which inflates the apparent cross-cohort drop of a single model by about 0.02. All models use future
+which understates the apparent cross-cohort drop of a single model by about 0.02. All models use future
 context, the evaluation window depends on reference labels, and the subgroup, drug-condition and
 sleep-parameter analyses were added post hoc.
 
