@@ -1,6 +1,6 @@
 {
   "english_source": "Reports/paper_en/main.tex",
-  "english_sha256": "d812a457ce35b6dc26f5796e7691c573f10698cf16812ca443e25cc32f1b5e5c",
+  "english_sha256": "af0e16c062a769af587a4e3cf96ecd4a97e6fc076463e427ed44b0b64234988c",
   "translated_prose_blocks": [
     16,
     17,
@@ -78,7 +78,7 @@
   "scope": "Main manuscript only; supplement references point to the original English supplement. Bibliographic entries retained in their original language.",
   "preview_figure_added": true,
   "figure1_revision": "Approved study-design schematic; both language variants inserted on 2026-10-01.",
-  "pages": 20,
+  "pages": 21,
   "figure1_page": 5,
   "translated_prose_blocks_note": "Historical initial-translation indices; later direct editorial revisions are not indexed here.",
   "teacher_revision_20261001": {
@@ -214,6 +214,14 @@
     "decimal_numbers_match_english": "521 of 521 (English has two extra from rule widths)",
     "en_vi_citation_reference_and_label_keys_match": true,
     "tables": 9,
+    "pages": 21
+  },
+  "revision_20261218": {
+    "synchronised": "Training speed-up in the abstract and contribution (1) stated as relative to the baseline's sixteen networks per fold; Supplementary Section S10/S12 timestamps of A3 and A5 corrected to the GitHub Actions run creation times (English supplement only)",
+    "english_sha256": "af0e16c062a769af587a4e3cf96ecd4a97e6fc076463e427ed44b0b64234988c",
+    "vietnamese_sha256": "390c51f79e227168aad1bd5713f8c9b6f9f7d07a0bf226e12a831f1338c1beb4",
+    "decimal_numbers_match_english": "no decimal added or removed",
+    "en_vi_citation_reference_and_label_keys_match": true,
     "pages": 21
   }
 }

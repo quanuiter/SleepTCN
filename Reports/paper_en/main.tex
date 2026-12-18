@@ -133,7 +133,7 @@ participants were processed, and on Sleep-EDF telemetry (22 subjects).
 
 \noindent
 \textbf{Results.} On Sleep-EDF the confirmatory band-pass ResNet-1D-TCN (E3) matched the baseline (pooled \mf\ 0.790
-versus 0.775) and trained about ten times faster. On the SHHS holdout it exceeded the baseline by 0.047
+versus 0.775) and trained about ten times faster than the baseline's sixteen networks per fold. On the SHHS holdout it exceeded the baseline by 0.047
 (\ci\ [0.040, 0.053]), and all three hypotheses were confirmed; the gain coincided with band-pass
 filtering, not with the architecture, held at five matched seeds and was not explained by the SHHS
 resampling filter. On telemetry the baseline scored
@@ -179,7 +179,8 @@ Our contributions are as follows.
 \begin{enumerate}[label=(\arabic*)]
 \item \textbf{Reproduction and a controlled comparison.} The reimplemented baseline came within 0.0072
 of the published Sleep-EDF \mf. Within the same folds and protocol, the ResNet-1D-TCN with band-pass
-filtering matched or exceeded it while training about ten times faster than this baseline; the
+filtering matched or exceeded it while training about ten times faster than this baseline, which trains
+sixteen networks per fold; the
 architecture itself, without filtering, gave no detectable gain. The components are established; the
 contribution lies in their controlled comparison and in what transfers.
 \item \textbf{Confirmed transfer, and its limits.} On 500 held-out SHHS participants the advantage of

@@ -132,7 +132,7 @@ trên Sleep-EDF telemetry (22 đối tượng).
 
 \noindent
 \textbf{Kết quả.} Trên Sleep-EDF, cấu hình xác nhận ResNet-1D-TCN lọc thông dải (E3) ngang bằng mô hình đối chứng (\mf\ gộp 0.790 so
-với 0.775) và huấn luyện nhanh hơn khoảng mười lần. Trên mẫu SHHS giữ lại, nó vượt mô hình đối chứng 0.047
+với 0.775) và huấn luyện nhanh hơn khoảng mười lần so với mười sáu mạng mỗi fold của mô hình đối chứng. Trên mẫu SHHS giữ lại, nó vượt mô hình đối chứng 0.047
 (\ci\ [0.040, 0.053]) và cả ba giả thuyết đều được xác nhận; lợi ích trùng với bước lọc thông dải, không phải
 với kiến trúc, giữ nguyên ở năm seed ghép cặp và không do bộ lọc lấy mẫu lại của SHHS gây ra. Trên telemetry, mô hình đối chứng đạt điểm cao hơn, và cạnh lọc có ích khác với
 SHHS. Trên mẫu SHHS giữ lại, tổ hợp mô hình lọc thông dải và chia biên độ cho hệ số cố định (E3, seed 42)
@@ -176,7 +176,8 @@ Các đóng góp của chúng tôi như sau.
 \begin{enumerate}[label=(\arabic*)]
 \item \textbf{Tái lập và so sánh có kiểm soát.} Mô hình đối chứng cài đặt lại đạt \mf\ trên Sleep-EDF cách
 giá trị công bố 0.0072. Trên cùng các fold và giao thức, ResNet-1D-TCN với lọc thông dải ngang bằng hoặc vượt
-nó trong khi huấn luyện nhanh hơn mô hình đối chứng này khoảng mười lần; bản thân kiến trúc, khi không lọc,
+nó trong khi huấn luyện nhanh hơn mô hình đối chứng này, vốn huấn luyện mười sáu mạng mỗi fold, khoảng mười
+lần; bản thân kiến trúc, khi không lọc,
 không cho lợi ích phát hiện được. Các thành phần đều đã được biết; đóng góp nằm ở việc so sánh chúng có kiểm
 soát và ở điều gì được giữ lại khi chuyển giao.
 \item \textbf{Chuyển giao được xác nhận và giới hạn của nó.} Trên 500 người tham gia SHHS giữ lại, ưu thế của
