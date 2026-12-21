@@ -223,5 +223,30 @@
     "decimal_numbers_match_english": "no decimal added or removed",
     "en_vi_citation_reference_and_label_keys_match": true,
     "pages": 21
+  },
+  "revision_20261220": {
+    "scope": "Vietnamese version only; English manuscript not yet synchronised",
+    "rounding_corrected_against_runs": {
+      "N3_F1_E3_sleep_edf": "0.809 -> 0.808",
+      "N3_F1_E3_holdout": "0.396 -> 0.395",
+      "telemetry_E4_minus_E2_s123": "0.016 -> 0.015",
+      "temazepam_E4_minus_E0_s123": "-0.034 -> -0.033",
+      "table7_E4_s123_N3_to_N2": "14.1% -> 14.0%"
+    },
+    "claims_narrowed": [
+      "abstract conclusion scoped to SHHS",
+      "N3 minutes scoped to E0, E3, E4",
+      "subgroup range scoped to seed 42",
+      "amplitude gate versus entropy gate",
+      "adaptation on the ResNet-1D-TCN backbone"
+    ],
+    "tables_extended": [
+      "Table 2: E4HP, E4LP, E2RS",
+      "Table 3: protocol secondary analyses, post-hoc signal descriptions"
+    ],
+    "citation_keys_match_english": true,
+    "pages": 21,
+    "tables": 9,
+    "figures": 5
   }
 }

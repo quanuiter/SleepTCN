@@ -1,5 +1,12 @@
 # Bản dịch tiếng Việt của bài chính nộp BSPC
 
+> **Rà soát 20-12-2026 (chỉ bản Việt; bản Anh chưa đồng bộ):** đối chiếu số liệu với file kết quả trong `runs/` và
+> sửa năm chỗ làm tròn (F1 của N3 0.808/0.395; telemetry E4−E2 0.015; đêm temazepam E4−E0 −0.033; Bảng 7, E4 seed 123
+> 14.0%). Giới hạn phạm vi các câu nói quá: kết luận ở Tóm tắt, thời lượng N3 (E0, E3, E4), nhóm con ở seed 42, cổng biên
+> độ so với cổng entropy, thích nghi trên nền ResNet-1D-TCN. Bổ sung E4HP, E4LP, E2RS vào Bảng 2 và hai dòng vào Bảng 3.
+> Mạch trình bày: câu hỏi nghiên cứu ở Giới thiệu, đoạn mở đầu mục 4 và 5, phổ công suất chuyển từ mục 4.4 sang 4.5, Hạn chế
+> chia theo chủ đề. 21 trang (`revision_20261220`).
+
 Ngày 10-12-2026, bản dịch đã đồng bộ mã cấu hình E3 ở Tóm tắt, 20 bản ghi dự phòng SHHS1 ở mục 3.1, dòng A5
 ở Bảng 3, ô E1 không đo ở Bảng 5, số liệu N3 của E3, hai cách ước lượng tiên nghiệm EM và mẫu đánh giá can thiệp,
 độ thu hồi N3 của quy tắc có cổng ở Bảng 9 (+0.325), phân tích telemetry, chiều tác động mô hình đơn so với tổ hợp
