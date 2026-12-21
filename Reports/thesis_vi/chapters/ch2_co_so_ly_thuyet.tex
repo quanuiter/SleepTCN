@@ -1,0 +1,423 @@
+%==============================================================================
+\chapter{Cơ sở lý thuyết}
+\label{ch:co-so}
+
+Chương này trình bày các kiến thức nền mà các chương sau sử dụng: giấc ngủ và quy tắc chấm điểm
+(Mục~\ref{sec:giac-ngu}), tín hiệu EEG và các phép xử lý tín hiệu số (Mục~\ref{sec:eeg} và~\ref{sec:xlths}), các
+thành phần học sâu (Mục~\ref{sec:hoc-sau}), các chỉ số đánh giá (Mục~\ref{sec:chi-so}), các phương pháp thống kê
+(Mục~\ref{sec:thong-ke}) và bài toán dịch chuyển miền (Mục~\ref{sec:dich-chuyen}).
+
+%------------------------------------------------------------------------------
+\section{Giấc ngủ và phân giai đoạn giấc ngủ}
+\label{sec:giac-ngu}
+
+\subsection{Cấu trúc giấc ngủ}
+
+Giấc ngủ không phải một trạng thái đồng nhất mà là sự luân phiên giữa hai trạng thái sinh lý: giấc ngủ không
+chuyển động mắt nhanh (non-REM) và giấc ngủ chuyển động mắt nhanh (REM). Giấc ngủ non-REM lại được chia theo độ
+sâu, từ ngủ nông N1, qua N2, đến ngủ sâu N3, còn gọi là giấc ngủ sóng chậm. Một đêm ngủ của người trưởng thành
+gồm vài chu kỳ non-REM--REM, mỗi chu kỳ khoảng 90 phút. Giấc ngủ sâu N3 tập trung ở các chu kỳ đầu đêm, còn
+các giai đoạn REM dài dần về cuối đêm. Tỷ lệ các giai đoạn thay đổi theo tuổi: người cao tuổi thường có ít N3
+hơn và thức giữa đêm nhiều hơn~\cite{ohayon2004metaanalysis}. Các đặc điểm này giải thích vì sao phân bố nhãn khác
+nhau giữa các đoàn hệ có độ tuổi và bệnh nền khác nhau, như sẽ thấy ở Chương~\ref{ch:phuong-phap}.
+
+\subsection{Đa ký giấc ngủ và epoch}
+
+Đa ký giấc ngủ ghi đồng thời nhiều kênh sinh lý trong suốt đêm. Ba nhóm kênh dùng cho phân giai đoạn là EEG
+(hoạt động điện của vỏ não, ghi từ điện cực trên da đầu), EOG (chuyển động mắt) và EMG cằm (trương lực cơ). Bản
+ghi được chia thành các epoch liên tiếp dài 30 giây; mỗi epoch được gán đúng một giai đoạn. Ở tần số lấy mẫu
+100\,Hz, một epoch EEG là một vectơ 3\,000 mẫu, và một đêm tám giờ có 960 epoch. Phân giai đoạn giấc ngủ tự
+động vì vậy là bài toán phân loại chuỗi: cho chuỗi epoch $x_1,\dots,x_T$ của một bản ghi, dự đoán chuỗi nhãn
+$y_1,\dots,y_T$ với $y_t\in\{\mathrm{W},\mathrm{N1},\mathrm{N2},\mathrm{N3},\mathrm{REM}\}$.
+
+\subsection{Quy tắc chấm điểm Rechtschaffen--Kales và AASM}
+
+Quy tắc chấm điểm đầu tiên được chuẩn hóa rộng rãi là sổ tay Rechtschaffen và Kales (R\&K) năm
+1968~\cite{rechtschaffen1968}, với sáu giai đoạn: thức, giai đoạn 1, 2, 3, 4 và REM, cộng thêm nhãn
+\emph{movement time} cho đoạn bị nhiễu vận động. Năm 2007, AASM ban hành sổ tay mới, gộp giai đoạn 3 và 4 của
+R\&K thành N3, và các phiên bản sau tiếp tục được cập nhật~\cite{berry2017aasm}. Phiên bản 3 của sổ tay
+AASM~\cite{troester2023aasm} sửa các quy tắc hô hấp và tim mạch nhưng giữ tiêu chí sóng chậm của N3. Vì Sleep-EDF
+được chấm theo R\&K, khóa luận gộp giai đoạn 3 và 4 thành N3, đây là cách ánh xạ chuẩn khi so sánh với dữ liệu
+chấm theo AASM.
+
+Bảng~\ref{tab:aasm} tóm tắt đặc điểm EEG chính của năm giai đoạn theo AASM. Hai điểm đáng chú ý cho các
+chương sau. Thứ nhất, N3 được định nghĩa bằng \emph{biên độ}: một epoch là N3 khi ít nhất 20\% thời lượng của nó
+chứa sóng chậm 0.5--2\,Hz có biên độ đỉnh--đỉnh trên 75\,$\mu$V, đo ở vùng trán. Ranh giới giữa N2 và N3 do đó
+phụ thuộc trực tiếp vào thang biên độ của tín hiệu và vị trí điện cực, vì biên độ sóng chậm thay đổi theo vị trí
+trên da đầu~\cite{massimini2004travelling}. Thứ hai, N1 là giai đoạn chuyển tiếp, có ít đặc trưng riêng, nên là
+giai đoạn có mức đồng thuận giữa chuyên gia thấp nhất~\cite{rosenberg2013aasm} và cũng là giai đoạn khó nhất với
+mô hình tự động.
+
+\begin{table}[H]
+\centering
+\caption{Đặc điểm EEG chính của năm giai đoạn ngủ theo AASM~\cite{berry2017aasm}.}
+\label{tab:aasm}
+\small
+\begin{tabularx}{\textwidth}{@{}l>{\raggedright\arraybackslash}p{6.2cm}Y@{}}
+\toprule
+\textbf{Giai đoạn} & \textbf{Đặc điểm EEG} & \textbf{Dấu hiệu khác} \\
+\midrule
+W & Nhịp alpha (8--13\,Hz) ở vùng chẩm khi nhắm mắt; hoạt động tần số cao khi mở mắt & Chớp mắt, chuyển động
+mắt nhanh khi thức, trương lực cơ cao \\
+\rowgap
+N1 & Hoạt động biên độ thấp, tần số hỗn hợp, chủ yếu 4--7\,Hz thay cho nhịp alpha; sóng nhọn đỉnh & Chuyển
+động mắt chậm \\
+\rowgap
+N2 & Phức hợp K và thoi ngủ (khoảng 11--16\,Hz, kéo dài từ 0.5\,s) trên nền biên độ thấp & Trương lực cơ giảm \\
+\rowgap
+N3 & Sóng chậm 0.5--2\,Hz, biên độ đỉnh--đỉnh trên 75\,$\mu$V ở vùng trán, chiếm từ 20\% epoch & Không có
+chuyển động mắt \\
+\rowgap
+REM & Hoạt động biên độ thấp, tần số hỗn hợp; có thể có sóng răng cưa & Chuyển động mắt nhanh, trương lực cơ cằm
+thấp nhất \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Các chỉ số giấc ngủ}
+
+Từ hypnogram có thể tính các chỉ số mô tả cấu trúc giấc ngủ, được dùng ở Mục~\ref{sec:kq-n3} để đánh giá mô hình
+ở mức lâm sàng:
+\begin{itemize}
+\item \textbf{Tổng thời gian ngủ (TST):} tổng thời lượng các epoch N1, N2, N3 và REM.
+\item \textbf{Thời lượng từng giai đoạn:} tổng thời lượng các epoch của giai đoạn đó, tính bằng phút.
+\item \textbf{Thức sau khi vào giấc (WASO):} thời gian thức giữa epoch ngủ đầu tiên và epoch ngủ cuối cùng.
+\item \textbf{Hiệu quả giấc ngủ (SE):} tỷ lệ số epoch ngủ trên tổng số epoch được chấm.
+\item \textbf{Độ trễ REM:} thời gian từ epoch ngủ đầu tiên đến epoch REM đầu tiên.
+\end{itemize}
+
+%------------------------------------------------------------------------------
+\section{Tín hiệu điện não đồ}
+\label{sec:eeg}
+
+\subsection{Nguồn gốc và đặc điểm}
+
+EEG ghi hiệu điện thế giữa các điện cực trên da đầu, phản ánh hoạt động đồng bộ của hàng triệu nơ-ron vỏ não. Biên
+độ EEG ở người trưởng thành vào khoảng vài chục microvolt, và nội dung tần số chủ yếu nằm dưới 30\,Hz. Theo
+truyền thống, EEG được chia thành các dải: delta (dưới 4\,Hz), theta (4--8\,Hz), alpha (8--13\,Hz), sigma
+(khoảng 12--15\,Hz, dải của thoi ngủ) và beta (trên 13\,Hz). Các giai đoạn ngủ khác nhau chủ yếu ở dải tần chiếm
+ưu thế và biên độ (Bảng~\ref{tab:aasm}).
+
+EEG chứa nhiều thành phần không đến từ não: trôi đường nền tần số rất thấp do mồ hôi và chuyển động điện cực, nhiễu
+cơ ở tần số cao, nhiễu điện lưới 50 hoặc 60\,Hz, và nhiễu từ chuyển động mắt. Các thành phần này phụ thuộc vào
+thiết bị ghi, bộ lọc phần cứng, loại điện cực và điều kiện ghi, nên là một nguồn khác biệt lớn giữa các đoàn hệ.
+
+\subsection{Hệ thống 10--20 và đạo trình}
+
+Vị trí điện cực được đặt theo hệ thống quốc tế 10--20, trong đó chữ cái chỉ vùng (Fp: trán cực, F: trán, C:
+trung tâm, P: đỉnh, O: chẩm, A hoặc M: tai hoặc xương chũm), chữ số lẻ chỉ bên trái, chữ số chẵn chỉ bên phải, và
+chữ \emph{z} chỉ đường giữa. Một \emph{đạo trình} (derivation) là hiệu điện thế giữa hai điện cực. Khóa luận dùng
+hai đạo trình:
+\begin{itemize}
+\item \textbf{Fpz-Cz} (Sleep-EDF): hiệu giữa điểm trán cực đường giữa và điểm trung tâm đường giữa, một đạo
+trình lưỡng cực ở vùng trán--trung tâm.
+\item \textbf{C4-A1} (SHHS): hiệu giữa điểm trung tâm bên phải và xương chũm bên trái, một đạo trình tham chiếu
+kiểu AASM khuyến nghị cho vùng trung tâm.
+\end{itemize}
+Vì sóng chậm của N3 lan truyền từ vùng trán ra sau~\cite{massimini2004travelling}, biên độ đo được ở hai đạo
+trình này không giống nhau, và thang biên độ học từ Fpz-Cz chưa chắc phù hợp với C4-A1.
+
+%------------------------------------------------------------------------------
+\section{Xử lý tín hiệu số}
+\label{sec:xlths}
+
+\subsection{Lấy mẫu và định lý Nyquist}
+
+Một tín hiệu liên tục được lấy mẫu ở tần số $f_s$ chỉ biểu diễn đúng các thành phần dưới tần số Nyquist $f_s/2$;
+thành phần cao hơn bị gập về dải thấp (răng cưa, aliasing)~\cite{oppenheim2010dsp}. Ở 100\,Hz, tần số Nyquist là
+50\,Hz. Khi chuyển một tín hiệu từ 125\,Hz về 100\,Hz, như với SHHS, cần lọc chống răng cưa để loại thành phần trên
+50\,Hz trước khi giảm tần số lấy mẫu.
+
+\subsection{Lấy mẫu lại đa pha}
+
+Lấy mẫu lại theo tỷ số hữu tỷ $L/M$ (ở đây $4/5$) gồm ba bước: chèn $L-1$ giá trị không giữa các mẫu, lọc thông thấp
+bằng một bộ lọc FIR, và giữ lại một trong mỗi $M$ mẫu. Cài đặt đa pha (polyphase) chỉ tính các mẫu đầu ra cần
+thiết nên hiệu quả hơn. Bộ lọc FIR thường được thiết kế bằng phương pháp cửa sổ, ví dụ cửa sổ Kaiser với tham số
+$\beta$ điều khiển đánh đổi giữa độ dốc dải chuyển tiếp và độ suy giảm dải chắn. Đáp ứng của bộ lọc này không phẳng
+đến tận tần số Nyquist mới: nó bắt đầu suy giảm trong dải chuyển tiếp ngay dưới 50\,Hz. Mục~\ref{sec:m-resampling}
+và~\ref{sec:kq-canh} xét liệu sự suy giảm đó có giải thích được khác biệt giữa các đoàn hệ hay không.
+
+\subsection{Bộ lọc Butterworth}
+
+Bộ lọc Butterworth bậc $n$ có đáp ứng biên độ phẳng tối đa trong dải thông~\cite{butterworth1930}:
+\begin{equation}
+|H(j\omega)|^2 = \frac{1}{1+(\omega/\omega_c)^{2n}},
+\label{eq:butter}
+\end{equation}
+trong đó $\omega_c$ là tần số cắt, nơi biên độ giảm 3\,dB. Bậc càng cao, dải chuyển tiếp càng dốc. Bộ lọc thông
+dải 0.5--30\,Hz được tạo bằng cách ghép một cạnh thông cao 0.5\,Hz, loại trôi đường nền và thành phần tần số rất
+thấp, với một cạnh thông thấp 30\,Hz, loại nhiễu cơ và nhiễu lưới điện. Trong khóa luận, hai cạnh này được tách
+riêng để xét đóng góp của từng cạnh (Mục~\ref{sec:m-edges}).
+
+Bộ lọc Butterworth là bộ lọc IIR nên có đáp ứng pha phi tuyến, làm lệch thời gian các thành phần tần số khác nhau.
+Lọc \emph{pha không} khắc phục điều này bằng cách lọc tín hiệu theo chiều xuôi rồi lọc lại theo chiều
+ngược~\cite{gustafsson1996filtfilt}: độ lệch pha của hai lượt triệt tiêu nhau, còn đáp ứng biên độ bị bình phương,
+nên bậc hiệu dụng tăng gấp đôi và biên độ tại tần số cắt giảm 6\,dB thay vì 3\,dB. Lọc pha không dùng các mẫu tương
+lai nên chỉ áp dụng được ngoại tuyến. Để ổn định số, bộ lọc được cài đặt dưới dạng nối tiếp các khâu bậc hai
+(second-order sections).
+
+\subsection{Ước lượng phổ công suất bằng phương pháp Welch}
+
+Mật độ phổ công suất (PSD) mô tả công suất của tín hiệu theo tần số. Phương pháp Welch~\cite{welch1967} chia tín
+hiệu thành các đoạn chồng lấn, nhân mỗi đoạn với một cửa sổ (ví dụ Hann), tính chu kỳ đồ của từng đoạn và lấy
+trung bình. Đoạn dài hơn cho độ phân giải tần số tốt hơn, còn nhiều đoạn hơn cho ước lượng ít nhiễu hơn. PSD
+thường được biểu diễn theo decibel, $10\log_{10}$ của công suất, để so sánh các dải có độ lớn chênh nhau nhiều bậc.
+Khóa luận dùng phương pháp Welch để so sánh phổ đầu vào giữa các đoàn hệ (Mục~\ref{sec:kq-canh}) và để đo công
+suất sóng chậm theo giai đoạn (Mục~\ref{sec:kq-n3}).
+
+\subsection{Chuẩn hóa biên độ}
+
+Chuẩn hóa $z$-score biến đổi tín hiệu $x$ thành $z=(x-\mu)/\sigma$, với $\mu$ và $\sigma$ là trung bình và độ lệch
+chuẩn. Phép này đưa các bản ghi có thang biên độ khác nhau về cùng thang, nên thường được dùng để giảm khác biệt
+thiết bị. Nhưng nó cũng xóa thông tin biên độ tuyệt đối, đúng loại thông tin mà tiêu chí N3 dựa vào. Kết quả của
+phép chuẩn hóa còn phụ thuộc vào khoảng thời gian tính $\mu$ và $\sigma$: toàn bản ghi, một cửa sổ trượt, hay từng
+epoch. Khóa luận so sánh chuẩn hóa theo toàn bản ghi và theo cửa sổ 90 phút với việc giữ nguyên thang microvolt.
+
+%------------------------------------------------------------------------------
+\section{Các thành phần học sâu}
+\label{sec:hoc-sau}
+
+\subsection{Mạng nơ-ron tích chập một chiều}
+
+Lớp tích chập một chiều áp một bộ lọc học được $w\in\mathbb{R}^{C_{\text{in}}\times k}$ trượt dọc tín
+hiệu~\cite{lecun1998gradient}:
+\begin{equation}
+y[t] = \sum_{c=1}^{C_{\text{in}}}\sum_{i=0}^{k-1} w_{c,i}\, x_c[s\,t + d\,i - p] + b,
+\end{equation}
+với kích thước nhân $k$, bước trượt $s$, độ giãn $d$ và đệm $p$. Mỗi kênh đầu ra dùng một bộ lọc riêng. Với EEG,
+các nhân ở lớp đầu có vai trò như bộ lọc thông dải học được, và các lớp sau kết hợp chúng thành đặc trưng phức tạp
+hơn. Lớp gộp cực đại (max-pooling) giảm độ dài chuỗi, còn gộp trung bình toàn cục (GAP) lấy trung bình mỗi kênh
+trên toàn bộ trục thời gian để tạo một vectơ đặc trưng có độ dài cố định. Hàm kích hoạt ReLU, $\max(0,x)$, và GELU,
+$x\,\Phi(x)$ với $\Phi$ là hàm phân phối chuẩn tích lũy~\cite{hendrycks2016gelu}, đưa tính phi tuyến vào mạng.
+
+\subsection{Mạng dư}
+
+Khi mạng sâu hơn, việc tối ưu trở nên khó vì gradient suy giảm qua nhiều lớp. Mạng dư (ResNet)~\cite{he2016resnet}
+cho mỗi khối học một phần dư $F(x)$ và cộng nó với đầu vào qua một kết nối tắt: $y=\mathrm{ReLU}(F(x)+x)$. Khi số kênh
+hoặc độ dài thay đổi, kết nối tắt dùng một phép chiếu tích chập nhân 1. Kết nối tắt cho gradient đi thẳng về các
+lớp trước, nhờ đó mạng sâu vẫn tối ưu được. Trong khóa luận, ResNet-1D là bộ mã hóa biến mỗi epoch 3\,000 mẫu thành
+một vectơ 128 chiều.
+
+\subsection{Chuẩn hóa theo lô và chuẩn hóa theo lớp}
+
+Chuẩn hóa theo lô (batch normalization, BN)~\cite{ioffe2015batchnorm} chuẩn hóa đầu ra $z$ của một lớp theo thống
+kê của lô hiện tại rồi áp một phép biến đổi affine học được:
+\begin{equation}
+\mathrm{BN}_\varepsilon(z) = \gamma\,\frac{z-\mu_z}{\sqrt{\sigma_z^2+\varepsilon}} + \beta,
+\label{eq:bn}
+\end{equation}
+với $\varepsilon$ là hằng số nhỏ để ổn định số. Trong lúc huấn luyện, $\mu_z$ và $\sigma_z^2$ lấy từ lô; mạng
+đồng thời cập nhật trung bình trượt của chúng để dùng khi suy luận. Phương trình~\eqref{eq:bn} có một hệ quả quan
+trọng cho khóa luận: nếu lớp trước BN là tích chập không có hệ số tự do, nhân đầu vào với hằng số $c>0$ thì
+$\mathrm{BN}_\varepsilon(cz)=\mathrm{BN}_{\varepsilon/c^2}(z)$. Khi $\varepsilon$ rất nhỏ so với phương sai, BN gần
+như bất biến với thang của đầu vào. Điều này giải thích vì sao hai cấu hình E3 và E4, chỉ khác nhau một phép chia
+cho 100, cho kết quả rất gần nhau (Mục~\ref{sec:m-configs} và Phụ lục~\ref{app:e3e4}).
+
+Chuẩn hóa theo lớp (layer normalization)~\cite{ba2016layernorm} tính thống kê trên các kênh của từng vị trí thay vì
+trên lô, nên không phụ thuộc vào kích thước lô và phù hợp với mô hình chuỗi có độ dài thay đổi. TCN trong khóa luận
+dùng chuẩn hóa theo lớp cho từng epoch.
+
+\subsection{Mạng hồi quy LSTM và BiLSTM}
+
+Mạng hồi quy xử lý chuỗi từng bước, mang một trạng thái ẩn qua thời gian. LSTM~\cite{hochreiter1997lstm} thêm một
+ô nhớ $c_t$ và ba cổng để kiểm soát dòng thông tin:
+\begin{align}
+i_t &= \sigma(W_i[h_{t-1},x_t]+b_i), \quad f_t = \sigma(W_f[h_{t-1},x_t]+b_f), \quad o_t = \sigma(W_o[h_{t-1},x_t]+b_o),\\
+c_t &= f_t\odot c_{t-1} + i_t\odot\tanh(W_c[h_{t-1},x_t]+b_c), \qquad h_t = o_t\odot\tanh(c_t),
+\end{align}
+trong đó $\sigma$ là hàm sigmoid và $\odot$ là phép nhân từng phần tử. Cổng quên $f_t$ cho phép ô nhớ giữ thông tin
+qua nhiều bước, giảm vấn đề gradient biến mất. BiLSTM~\cite{schuster1997brnn} chạy hai LSTM theo hai chiều thời gian
+và nối trạng thái ẩn của chúng, nên mỗi vị trí nhận ngữ cảnh cả trước và sau. Trong phân giai đoạn giấc ngủ, ngữ cảnh
+hai phía rất có ích vì các quy tắc chấm điểm xét cả epoch lân cận. Nhược điểm của mạng hồi quy là phải tính tuần tự
+theo thời gian, nên khó song song hóa.
+
+\subsection{Mạng tích chập thời gian}
+
+Mạng tích chập thời gian (TCN)~\cite{bai2018tcn} mô hình hóa chuỗi bằng các lớp tích chập một chiều có độ giãn tăng
+dần thay cho hồi quy. Tích chập giãn với độ giãn $d$ lấy các phần tử cách nhau $d$ bước, nên trường tiếp nhận tăng
+theo cấp số nhân khi xếp các lớp với $d=1,2,4,\dots$ mà số tham số chỉ tăng tuyến tính. Hình~\ref{fig:tcn} minh họa
+cấu trúc này. TCN gốc dùng tích chập nhân quả cho dự báo; trong bài toán ngoại tuyến như phân giai đoạn giấc ngủ, có
+thể dùng tích chập \emph{không nhân quả} với đệm đối xứng để mỗi vị trí nhìn cả hai phía.
+
+Với một khối dư gồm hai lớp tích chập nhân $k$ cùng độ giãn $d_b$, trường tiếp nhận của $B$ khối là
+\begin{equation}
+R = 1 + 2(k-1)\sum_{b=1}^{B} d_b.
+\label{eq:rf}
+\end{equation}
+TCN của khóa luận có $k=3$ và sáu khối với $d_b\in\{1,2,4,8,16,32\}$, nên $R=1+2\cdot2\cdot63=253$ epoch, tức tối đa
+126 epoch (63 phút) mỗi phía. So với BiLSTM, TCN tính được song song trên toàn chuỗi, có trường tiếp nhận xác định
+rõ và ổn định hơn khi huấn luyện.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[x=0.62cm,y=1.05cm,
+  node/.style={circle,draw,minimum size=0.22cm,inner sep=0pt,fill=white},
+  act/.style={circle,draw,minimum size=0.22cm,inner sep=0pt,fill=blue!45}]
+\foreach \l/\name in {0/Đầu vào, 1/$d=1$, 2/$d=2$, 3/$d=4$}{
+  \node[anchor=east,font=\small] at (-0.6,\l) {\name};
+  \foreach \i in {0,...,16}{\node[node] (n\l-\i) at (\i,\l) {};}
+}
+\node[act] at (8,3) {};
+\foreach \j in {4,8,12}{\draw[-{Latex[length=1.5mm]},blue!60] (\j,2) -- (8,3);}
+\foreach \j in {2,4,6,8,10,12,14}{\node[act] at (\j,2){};}
+\foreach \c in {4,8,12}{\foreach \o in {-2,0,2}{\draw[blue!40] (\c+\o,1) -- (\c,2);}}
+\foreach \j in {1,...,15}{\node[act] at (\j,1){};}
+\foreach \c in {2,...,14}{\foreach \o in {-1,0,1}{\draw[blue!25] (\c+\o,0) -- (\c,1);}}
+\foreach \j in {1,...,15}{\node[act] at (\j,0){};}
+\end{tikzpicture}
+\caption{Tích chập giãn không nhân quả với nhân $k=3$ và độ giãn $1,2,4$ (mỗi tầng vẽ một lớp). Một vị trí ở tầng
+trên cùng nhận thông tin từ 15 vị trí đầu vào. TCN của khóa luận dùng hai lớp mỗi khối và sáu độ giãn từ 1 đến 32,
+cho trường tiếp nhận 253 epoch theo Phương trình~\eqref{eq:rf}.}
+\label{fig:tcn}
+\end{figure}
+
+\subsection{Huấn luyện mạng nơ-ron}
+
+Các mô hình được huấn luyện bằng hàm mất mát entropy chéo trên năm lớp. Khi phân bố nhãn mất cân bằng, như N1 và
+N3 ít hơn nhiều so với N2, có thể gán trọng số lớp $w_c$ tỷ lệ nghịch với tần suất của lớp $c$:
+\begin{equation}
+\mathcal{L} = -\frac{1}{N}\sum_{n=1}^{N} w_{y_n}\log p_\theta(y_n\mid x_n).
+\end{equation}
+Tối ưu dùng thuật toán Adam~\cite{kingma2015adam}, cập nhật tham số theo ước lượng moment bậc một và bậc hai của
+gradient, hoặc AdamW~\cite{loshchilov2019adamw}, tách phần suy giảm trọng số khỏi bước cập nhật gradient. Để chống
+quá khớp, khóa luận dùng dropout~\cite{srivastava2014dropout}, dừng sớm theo điểm trên tập kiểm định và cắt chuẩn
+gradient. Checkpoint được chọn là checkpoint tốt nhất trên tập kiểm định, không bao giờ trên tập kiểm thử.
+
+\subsection{Tổ hợp mô hình}
+
+Khi huấn luyện $K$ mô hình trên các phần dữ liệu khác nhau, có thể kết hợp chúng bằng cách lấy trung bình xác suất
+lớp rồi chọn lớp có xác suất lớn nhất: $\hat y = \arg\max_c \frac1K\sum_k p_k(c\mid x)$. Tổ hợp thường ổn định hơn
+và chính xác hơn từng mô hình đơn lẻ. Trong khóa luận, mười mô hình từ mười fold Sleep-EDF được tổ hợp như vậy khi
+chấm các đoàn hệ đích.
+
+%------------------------------------------------------------------------------
+\section{Các chỉ số đánh giá}
+\label{sec:chi-so}
+
+\subsection{Ma trận nhầm lẫn, độ chuẩn xác, độ thu hồi và F1}
+
+Với bài toán $C$ lớp, ma trận nhầm lẫn $M\in\mathbb{N}^{C\times C}$ đếm số epoch có nhãn tham chiếu $i$ (hàng) được
+dự đoán là $j$ (cột). Với lớp $c$, độ chuẩn xác (precision), độ thu hồi (recall) và F1 là
+\begin{equation}
+P_c = \frac{M_{cc}}{\sum_i M_{ic}},\qquad R_c = \frac{M_{cc}}{\sum_j M_{cj}},\qquad
+F1_c = \frac{2P_cR_c}{P_c+R_c}.
+\end{equation}
+Độ chính xác (accuracy) là $\sum_c M_{cc}/\sum_{i,j}M_{ij}$. Vì phân bố lớp mất cân bằng, độ chính xác bị chi phối
+bởi các lớp lớn như N2 và W. \mf\ lấy trung bình không trọng số F1 của năm lớp, $\frac1C\sum_c F1_c$, nên mỗi lớp
+đóng góp như nhau; đây là chỉ số chính của khóa luận. Tỷ lệ N3$\to$N2, $M_{\mathrm{N3},\mathrm{N2}}/\sum_j
+M_{\mathrm{N3},j}$, là tỷ lệ epoch N3 tham chiếu bị dự đoán thành N2, dùng để mô tả lỗi chuyển giao chủ đạo.
+
+\subsection{\mf\ gộp và \mf\ trung bình theo đối tượng}
+
+Có hai cách tổng hợp \mf\ trên nhiều người. \mf\ \emph{gộp} tính từ tổng các ma trận nhầm lẫn của mọi người, nên
+người có nhiều epoch đóng góp nhiều hơn. \mf\ \emph{trung bình theo đối tượng} tính \mf\ cho từng người rồi lấy
+trung bình, nên mỗi người đóng góp như nhau và đơn vị suy luận thống kê là người. Với một người, một lớp vắng mặt
+ở cả nhãn tham chiếu lẫn dự đoán có F1 không xác định; khóa luận quy ước F1 của lớp đó bằng 0 và luôn dùng năm lớp
+cố định. Vì F1 của các lớp hiếm như N1 và N3 thấp và có thể bằng 0 ở từng người, \mf\ trung bình theo đối tượng
+thường thấp hơn \mf\ gộp.
+
+\subsection{Hệ số kappa của Cohen}
+
+Kappa của Cohen~\cite{cohen1960kappa} đo mức đồng thuận giữa dự đoán và nhãn tham chiếu sau khi trừ phần đồng thuận
+ngẫu nhiên:
+\begin{equation}
+\kappa = \frac{p_o - p_e}{1-p_e},
+\end{equation}
+với $p_o$ là độ chính xác và $p_e=\sum_c (\text{tỷ lệ tham chiếu lớp } c)\times(\text{tỷ lệ dự đoán lớp } c)$.
+
+\subsection{Đánh giá chỉ số giấc ngủ: độ lệch, giới hạn đồng thuận và ICC}
+
+Để so sánh một chỉ số giấc ngủ (ví dụ thời lượng N3) tính từ hypnogram dự đoán với giá trị tham chiếu, khóa luận
+dùng phân tích Bland--Altman~\cite{bland1986}: độ lệch là trung bình của hiệu (dự đoán trừ tham chiếu), và giới hạn
+đồng thuận 95\% là độ lệch $\pm1.96$ lần độ lệch chuẩn của hiệu. Hệ số tương quan nội lớp ICC(A,1), dạng hai chiều
+ngẫu nhiên, đồng thuận tuyệt đối, một phép đo~\cite{mcgraw1996icc}, đo mức đồng thuận tuyệt đối giữa hai cách đo;
+giá trị gần 1 nghĩa là hai cách đo gần như thay thế được cho nhau.
+
+\subsection{Đường cong ROC và AUC}
+
+Khi một đại lượng liên tục, ví dụ độ lệch chuẩn của epoch, được dùng để tách hai lớp, đường cong ROC vẽ tỷ lệ dương
+tính thật theo tỷ lệ dương tính giả khi ngưỡng thay đổi. Diện tích dưới đường cong (AUC) bằng xác suất một mẫu dương
+ngẫu nhiên có giá trị cao hơn một mẫu âm ngẫu nhiên~\cite{hanley1982auc}: 0.5 là ngẫu nhiên, 1 là tách hoàn toàn.
+Ngưỡng tối đa hóa độ chính xác cân bằng là ngưỡng làm tổng độ nhạy và độ đặc hiệu lớn nhất.
+
+%------------------------------------------------------------------------------
+\section{Phương pháp thống kê}
+\label{sec:thong-ke}
+
+\subsection{Kiểm định chéo theo đối tượng}
+
+Trong dữ liệu giấc ngủ, các epoch của cùng một người tương quan mạnh với nhau. Nếu chia dữ liệu ngẫu nhiên theo
+epoch, epoch của cùng một người có thể nằm ở cả tập huấn luyện và tập kiểm thử, làm điểm đánh giá bị thổi phồng.
+Kiểm định chéo theo đối tượng chia \emph{người} thành $K$ fold rời nhau; ở mỗi vòng, một fold làm tập kiểm thử. Gộp
+dự đoán của mọi vòng cho mỗi người đúng một dự đoán \emph{ngoài fold}, do một mô hình chưa thấy người đó tạo ra.
+
+\subsection{Bootstrap theo cụm đối tượng}
+
+Bootstrap~\cite{efron1994bootstrap} ước lượng phân phối của một thống kê bằng cách lấy mẫu lại có hoàn lại từ dữ
+liệu quan sát. Vì đơn vị độc lập là người chứ không phải epoch, khóa luận lấy mẫu lại \emph{người}, giữ mọi đêm và
+mọi epoch của người được chọn. Khi so sánh hai cấu hình trên cùng những người, mỗi lần lấy mẫu dùng cùng một tập
+người cho cả hai (bootstrap ghép cặp), tính chênh lệch thống kê, và khoảng tin cậy phân vị 95\% lấy phân vị 2.5 và
+97.5 của 10\,000 chênh lệch như vậy. Khoảng này mô tả độ bất định do chọn người tham gia, với các mô hình đã huấn
+luyện được coi là cố định; nó không gồm biến thiên giữa các lần huấn luyện.
+
+\subsection{Kiểm định Wilcoxon và hiệu chỉnh Holm}
+
+Kiểm định hạng có dấu Wilcoxon~\cite{wilcoxon1945} so sánh hai phép đo ghép cặp mà không giả định phân phối chuẩn:
+nó xếp hạng giá trị tuyệt đối của các hiệu khác 0 và so tổng hạng của hiệu dương với hiệu âm. Khi kiểm định nhiều
+giả thuyết cùng lúc, xác suất có ít nhất một kết luận sai tăng lên. Hiệu chỉnh Holm~\cite{holm1979} kiểm soát xác
+suất này: sắp $m$ giá trị $p$ tăng dần $p_{(1)}\le\dots\le p_{(m)}$, giá trị hiệu chỉnh là
+$\tilde p_{(i)}=\max_{j\le i}\min\{1,(m-j+1)p_{(j)}\}$. Không bác bỏ giả thuyết không chưa có nghĩa là hai cấu hình
+tương đương; khóa luận không diễn giải kết quả không có ý nghĩa thành tương đương.
+
+\subsection{Phân tích xác định trước, mô tả, thăm dò và hậu kiểm}
+
+Một phân tích có giá trị \emph{xác nhận} khi giả thuyết, dữ liệu, chỉ số và quy tắc quyết định được cố định trước
+khi dữ liệu được xử lý. Nếu một phân tích được bổ sung sau khi đã thấy kết quả (\emph{hậu kiểm}), hoặc được phát
+triển trên chính dữ liệu được báo cáo (\emph{thăm dò}), kết quả của nó chỉ mang tính gợi ý vì nhà nghiên cứu có thể
+vô tình chọn cách phân tích theo dữ liệu. Khóa luận gắn mỗi phân tích với một trong các vai trò này
+(Bảng~\ref{tab:roles}) và ghi lại thời điểm cố định nó bằng commit trên kho mã công khai.
+
+%------------------------------------------------------------------------------
+\section{Dịch chuyển miền và thích nghi miền}
+\label{sec:dich-chuyen}
+
+\subsection{Các dạng dịch chuyển}
+
+Gọi $p_S(x,y)$ và $p_T(x,y)$ là phân phối dữ liệu của miền nguồn và miền đích. Dịch chuyển miền xảy ra khi hai phân
+phối khác nhau. Hai trường hợp riêng thường được xét là \emph{dịch chuyển hiệp biến}, khi $p(x)$ thay đổi còn
+$p(y\mid x)$ giữ nguyên (ví dụ do thiết bị ghi khác), và \emph{dịch chuyển nhãn}, khi tỷ lệ lớp $p(y)$ thay đổi còn
+$p(x\mid y)$ giữ nguyên (ví dụ đoàn hệ đích có nhiều N3 hơn). Trong thực tế, chuyển từ Sleep-EDF sang SHHS gây ra cả
+hai và có thể cả thay đổi quy tắc chấm của người chấm, nên không có phương pháp nào được bảo đảm sửa đúng.
+
+\subsection{Thích nghi chuẩn hóa theo lô (AdaBN)}
+
+AdaBN~\cite{li2018adabn} giả định rằng khác biệt giữa các miền nằm phần lớn ở thống kê của các lớp chuẩn hóa. Nó
+giữ nguyên trọng số đã học và thay trung bình, phương sai trượt của mỗi lớp BN bằng thống kê tính trên dữ liệu đích
+không nhãn. Phương pháp này không cần huấn luyện lại, nhưng có thể làm hỏng mô hình nếu khác biệt giữa các miền
+không chỉ nằm ở thống kê chuẩn hóa.
+
+\subsection{Hiệu chỉnh nhiệt độ và hiệu chỉnh tiên nghiệm bằng EM}
+
+Hiệu chỉnh nhiệt độ~\cite{guo2017calibration} chia logit cho một hằng số $T>0$ học trên tập kiểm định để xác suất dự
+đoán phản ánh đúng hơn tần suất đúng; nó không đổi lớp được chọn của một mô hình. Khi chỉ tỷ lệ lớp thay đổi, xác
+suất hậu nghiệm có thể được hiệu chỉnh bằng tỷ số tiên nghiệm đích trên tiên nghiệm nguồn,
+$p_T(y\mid x)\propto p_S(y\mid x)\,p_T(y)/p_S(y)$. Saerens và cộng sự~\cite{saerens2002adjusting} ước lượng $p_T(y)$
+chưa biết bằng thuật toán EM trên dữ liệu đích không nhãn: bước E tính hậu nghiệm đã hiệu chỉnh của từng mẫu, bước M
+đặt tiên nghiệm mới bằng trung bình các hậu nghiệm đó, lặp đến hội tụ. Phương pháp đúng khi giả định dịch chuyển nhãn
+đúng và mô hình được hiệu chỉnh tốt; khi phân phối đặc trưng cũng thay đổi, ước lượng có thể lệch.
+
+\subsection{Thích nghi đối kháng và ADAST}
+
+Thích nghi miền đối kháng~\cite{ganin2016dann} huấn luyện bộ mã hóa sao cho một bộ phân biệt miền không phân biệt
+được đặc trưng của miền nguồn với miền đích, đồng thời vẫn phân loại tốt trên miền nguồn có nhãn. ADAST~\cite{eldele2023adast}
+áp dụng ý tưởng này cho phân giai đoạn giấc ngủ: nó dùng cơ chế chú ý riêng cho từng miền, hai bộ phân loại có ràng
+buộc tương tự nhau, căn chỉnh đối kháng, và tự huấn luyện bằng nhãn giả sinh ra trên dữ liệu đích không nhãn. Khóa
+luận dùng ADAST làm đại diện cho nhóm phương pháp thích nghi có huấn luyện lại (Mục~\ref{sec:m-n3}).
+
+\section{Tóm tắt chương}
+
+Chương này đã trình bày cơ sở cho các phần sau. Về mặt bài toán, tiêu chí N3 dựa vào biên độ tuyệt đối, nên nhạy với
+đạo trình và thang tín hiệu. Về mặt tín hiệu, lọc thông dải loại các dải tần mà thiết bị ghi ảnh hưởng nhiều nhất, còn
+chuẩn hóa $z$-score xóa thang biên độ. Về mặt mô hình, TCN thay BiLSTM với trường tiếp nhận xác định và tính toán song
+song, còn BN làm mô hình gần như bất biến với thang đầu vào. Về mặt đánh giá, đơn vị suy luận là người, và giá trị của
+một kết luận phụ thuộc vào việc phân tích có được cố định trước hay không.
