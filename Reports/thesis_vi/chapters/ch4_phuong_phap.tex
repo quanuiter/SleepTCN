@@ -1,5 +1,5 @@
 %==============================================================================
-\chapter{Dữ liệu và phương pháp}
+\chapter{DỮ LIỆU VÀ PHƯƠNG PHÁP}
 \label{ch:phuong-phap}
 
 Chương này mô tả dữ liệu (Mục~\ref{sec:m-data}), tiền xử lý và các cấu hình mô hình (Mục~\ref{sec:m-configs}),
@@ -7,17 +7,24 @@ kiến trúc chi tiết (Mục~\ref{sec:m-arch}), quy trình huấn luyện (M�
 thống kê (Mục~\ref{sec:protocols}), cách đo chi phí (Mục~\ref{sec:m-cost}) và các phân tích bổ sung
 (Mục~\ref{sec:m-n3}--\ref{sec:m-hauKiem}). Hình~\ref{fig:pipeline} tóm tắt toàn bộ thiết kế nghiên cứu.
 
-\begin{figure}[H]
+\begin{figure}[!htbp]
     \centering
     \includegraphics[width=\textwidth]{study_design_vi.pdf}
-    \caption{\textbf{Cấu hình mô hình và giao thức đánh giá.} (a) E0 và E1 dùng chung bộ mã hóa 15 CNN: năm
+    \caption[{\textbf{Cấu hình mô hình và giao thức đánh giá.} (a) E0 và E1 dùng chung bộ mã hóa 15 CNN: năm
     nhánh cho mỗi epoch hiện tại, trước và sau tạo ra 75 đặc trưng cho BiLSTM hoặc TCN. E2, E3, E4 và E6 dùng
     các bộ mã hóa ResNet-1D theo epoch hiện tại và TCN được huấn luyện riêng. Số trong ResNet là số kênh đầu ra;
     GAP là gộp trung bình toàn cục. (b) Sleep-EDF dùng mười fold chung theo đối tượng, mỗi vòng có tám fold
     huấn luyện, một fold kiểm định và một fold kiểm thử. Các đoàn hệ đích được chấm bằng trung bình xác suất lớp
     của mười mô hình fold, không khớp mô hình trên miền đích. E1 được đánh giá trên mẫu SHHS1 thứ nhất và trong
     phân tích hậu kiểm trên telemetry. E2RS, E6R và các cấu hình một cạnh E4HP, E4LP dùng chung kiến trúc
-    ResNet-1D-TCN.}
+    ResNet-1D-TCN.}]{\textbf{Cấu hình mô hình và giao thức đánh giá.} (a) E0 và E1 dùng chung bộ mã hóa 15 CNN: năm
+    nhánh cho mỗi epoch hiện tại, trước và sau tạo ra 75 đặc trưng cho BiLSTM hoặc TCN. E2, E3, E4 và E6 dùng
+    các bộ mã hóa ResNet-1D theo epoch hiện tại và TCN được huấn luyện riêng. Số trong ResNet là số kênh đầu ra;
+    GAP là gộp trung bình toàn cục. (b) Sleep-EDF dùng mười fold chung theo đối tượng, mỗi vòng có tám fold
+    huấn luyện, một fold kiểm định và một fold kiểm thử. Các đoàn hệ đích được chấm bằng trung bình xác suất lớp
+    của mười mô hình fold, không khớp mô hình trên miền đích. E1 được đánh giá trên mẫu SHHS1 thứ nhất và trong
+    phân tích hậu kiểm trên telemetry. E2RS, E6R và các cấu hình một cạnh E4HP, E4LP dùng chung kiến trúc
+    ResNet-1D-TCN. \nguon{nhóm thực hiện}}
     \label{fig:pipeline}
 \end{figure}
 
@@ -73,9 +80,9 @@ Bảng~\ref{tab:class-distribution} trình bày phân bố nhãn trong cửa s�
 gấp đôi Sleep-EDF và tỷ lệ N1 chỉ bằng khoảng một phần ba; telemetry chỉ được chấm giữa lúc tắt và bật đèn nên ít
 thức hơn hẳn.
 
-\begin{table}[H]
+\begin{table}[!htbp]
 \centering
-\caption{Phân bố nhãn đã chấm (số epoch trong cửa sổ đánh giá và tỷ lệ).}
+\caption[{Phân bố nhãn đã chấm (số epoch trong cửa sổ đánh giá và tỷ lệ).}]{Phân bố nhãn đã chấm (số epoch trong cửa sổ đánh giá và tỷ lệ). \nguon{nhóm thực hiện}}
 \label{tab:class-distribution}
 \small
 \setlength{\tabcolsep}{4pt}
@@ -137,9 +144,9 @@ bộ mã hóa và đặc trưng của E0. E2 thay bộ mã hóa 15-CNN bằng Re
 xử lý trên kiến trúc của E2. Các cấu hình E6R, E4HP, E4LP và E2RS được thêm trong các bản sửa đổi sau. Mọi mô hình đều
 chạy ngoại tuyến: chúng dùng ngữ cảnh tương lai, và lọc pha không dùng mẫu tương lai.
 
-\begin{table}[H]
+\begin{table}[!htbp]
 \centering
-\caption{Các cấu hình mô hình.}
+\caption[{Các cấu hình mô hình.}]{Các cấu hình mô hình. \nguon{nhóm thực hiện}}
 \label{tab:configs}
 \small
 \begin{threeparttable}
@@ -196,10 +203,11 @@ trường tiếp nhận 253 epoch theo Phương trình~\eqref{eq:rf}. Bản ghi 
 luận; vị trí đệm của lô được che sau mỗi lớp con, và nhãn Unknown/Movement bị loại khỏi hàm mất mát nhưng giữ vị trí
 trong chuỗi.
 
-\begin{table}[H]
+\begin{table}[!htbp]
 \centering
-\caption{Kích thước các lớp. Mục tích chập ghi số kênh vào/ra, nhân $k$, bước $s$ và đệm $p$; $d$ là độ giãn. Mọi bộ
-phân loại cuối có năm đầu ra.}
+\caption[{Kích thước các lớp. Mục tích chập ghi số kênh vào/ra, nhân $k$, bước $s$ và đệm $p$; $d$ là độ giãn. Mọi bộ
+phân loại cuối có năm đầu ra.}]{Kích thước các lớp. Mục tích chập ghi số kênh vào/ra, nhân $k$, bước $s$ và đệm $p$; $d$ là độ giãn. Mọi bộ
+phân loại cuối có năm đầu ra. \nguon{nhóm thực hiện}}
 \label{tab:architecture}
 \small
 \begin{tabularx}{\textwidth}{@{}p{2.6cm}Y@{}}
@@ -246,10 +254,11 @@ luyện. ResNet dùng trọng số $N/(5n_c)$, cũng chỉ tính từ đối tư
 trọng số. Không dùng làm mịn nhãn, tăng cường dữ liệu hay lịch tốc độ học. Bảng~\ref{tab:training} cho các siêu tham
 số.
 
-\begin{table}[H]
+\begin{table}[!htbp]
 \centering
-\caption{Công thức huấn luyện. Độ kiên nhẫn là số lần kiểm định cuối epoch liên tiếp không cải thiện trước khi dừng.
-E1 dùng lại bộ mã hóa của E0; mọi cặp bộ mã hóa/mô hình chuỗi khác được khớp riêng cho điều kiện tín hiệu của nó.}
+\caption[{Công thức huấn luyện. Độ kiên nhẫn là số lần kiểm định cuối epoch liên tiếp không cải thiện trước khi dừng.
+E1 dùng lại bộ mã hóa của E0; mọi cặp bộ mã hóa/mô hình chuỗi khác được khớp riêng cho điều kiện tín hiệu của nó.}]{Công thức huấn luyện. Độ kiên nhẫn là số lần kiểm định cuối epoch liên tiếp không cải thiện trước khi dừng.
+E1 dùng lại bộ mã hóa của E0; mọi cặp bộ mã hóa/mô hình chuỗi khác được khớp riêng cho điều kiện tín hiệu của nó. \nguon{nhóm thực hiện}}
 \label{tab:training}
 \small
 \begin{tabularx}{\textwidth}{l*{4}{>{\raggedright\arraybackslash}X}}
@@ -349,9 +358,9 @@ không diễn giải lại H1--H3. Cổng biên độ được phát triển tr�
 phân tích bổ sung khi đã biết kết quả được ghi là hậu kiểm. Bảng~\ref{tab:roles} liệt kê vai trò của từng phân tích; mã
 commit và dấu thời gian được liệt kê ở Phụ lục~\ref{app:lich-su}.
 
-\begin{table}[H]
+\begin{table}[!htbp]
 \centering
-\caption{Vai trò của từng phân tích.}
+\caption[{Vai trò của từng phân tích.}]{Vai trò của từng phân tích. \nguon{nhóm thực hiện}}
 \label{tab:roles}
 \small
 \begin{threeparttable}
@@ -533,9 +542,9 @@ và pyEDFlib để đọc tệp EDF; mọi phiên bản thư viện được c�
 một số bản sửa đổi chạy trên GPU T4 của Google Colab với thuật toán tất định; suy luận các đoàn hệ đích chạy trên CPU,
 thiết bị được giao thức chỉ định, trừ các sai lệch được ghi lại ở Phụ lục~\ref{app:lich-su}.
 
-\begin{table}[H]
+\begin{table}[!htbp]
 \centering
-\caption{Môi trường thực nghiệm.}
+\caption[{Môi trường thực nghiệm.}]{Môi trường thực nghiệm. \nguon{nhóm thực hiện}}
 \label{tab:env}
 \small
 \begin{tabularx}{\textwidth}{lY}

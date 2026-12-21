@@ -1,5 +1,5 @@
 %==============================================================================
-\chapter{Cơ sở lý thuyết}
+\chapter{CƠ SỞ LÝ THUYẾT}
 \label{ch:co-so}
 
 Chương này trình bày các kiến thức nền mà các chương sau sử dụng: giấc ngủ và quy tắc chấm điểm
@@ -48,9 +48,9 @@ trên da đầu~\cite{massimini2004travelling}. Thứ hai, N1 là giai đoạn c
 giai đoạn có mức đồng thuận giữa chuyên gia thấp nhất~\cite{rosenberg2013aasm} và cũng là giai đoạn khó nhất với
 mô hình tự động.
 
-\begin{table}[H]
+\begin{table}[!htbp]
 \centering
-\caption{Đặc điểm EEG chính của năm giai đoạn ngủ theo AASM~\cite{berry2017aasm}.}
+\caption[{Đặc điểm EEG chính của năm giai đoạn ngủ theo AASM~\cite{berry2017aasm}.}]{Đặc điểm EEG chính của năm giai đoạn ngủ theo AASM~\cite{berry2017aasm}. \nguon{nhóm thực hiện tổng hợp từ các tài liệu được trích}}
 \label{tab:aasm}
 \small
 \begin{tabularx}{\textwidth}{@{}l>{\raggedright\arraybackslash}p{6.2cm}Y@{}}
@@ -222,7 +222,8 @@ dùng chuẩn hóa theo lớp cho từng epoch.
 Mạng hồi quy xử lý chuỗi từng bước, mang một trạng thái ẩn qua thời gian. LSTM~\cite{hochreiter1997lstm} thêm một
 ô nhớ $c_t$ và ba cổng để kiểm soát dòng thông tin:
 \begin{align}
-i_t &= \sigma(W_i[h_{t-1},x_t]+b_i), \quad f_t = \sigma(W_f[h_{t-1},x_t]+b_f), \quad o_t = \sigma(W_o[h_{t-1},x_t]+b_o),\\
+i_t &= \sigma(W_i[h_{t-1},x_t]+b_i), \qquad f_t = \sigma(W_f[h_{t-1},x_t]+b_f),\\
+o_t &= \sigma(W_o[h_{t-1},x_t]+b_o),\\
 c_t &= f_t\odot c_{t-1} + i_t\odot\tanh(W_c[h_{t-1},x_t]+b_c), \qquad h_t = o_t\odot\tanh(c_t),
 \end{align}
 trong đó $\sigma$ là hàm sigmoid và $\odot$ là phép nhân từng phần tử. Cổng quên $f_t$ cho phép ô nhớ giữ thông tin
@@ -248,7 +249,7 @@ TCN của khóa luận có $k=3$ và sáu khối với $d_b\in\{1,2,4,8,16,32\}$
 126 epoch (63 phút) mỗi phía. So với BiLSTM, TCN tính được song song trên toàn chuỗi, có trường tiếp nhận xác định
 rõ và ổn định hơn khi huấn luyện.
 
-\begin{figure}[H]
+\begin{figure}[!htbp]
 \centering
 \begin{tikzpicture}[x=0.62cm,y=1.05cm,
   node/.style={circle,draw,minimum size=0.22cm,inner sep=0pt,fill=white},
@@ -265,9 +266,11 @@ rõ và ổn định hơn khi huấn luyện.
 \foreach \c in {2,...,14}{\foreach \o in {-1,0,1}{\draw[blue!25] (\c+\o,0) -- (\c,1);}}
 \foreach \j in {1,...,15}{\node[act] at (\j,0){};}
 \end{tikzpicture}
-\caption{Tích chập giãn không nhân quả với nhân $k=3$ và độ giãn $1,2,4$ (mỗi tầng vẽ một lớp). Một vị trí ở tầng
+\caption[{Tích chập giãn không nhân quả với nhân $k=3$ và độ giãn $1,2,4$ (mỗi tầng vẽ một lớp). Một vị trí ở tầng
 trên cùng nhận thông tin từ 15 vị trí đầu vào. TCN của khóa luận dùng hai lớp mỗi khối và sáu độ giãn từ 1 đến 32,
-cho trường tiếp nhận 253 epoch theo Phương trình~\eqref{eq:rf}.}
+cho trường tiếp nhận 253 epoch theo Phương trình~\eqref{eq:rf}.}]{Tích chập giãn không nhân quả với nhân $k=3$ và độ giãn $1,2,4$ (mỗi tầng vẽ một lớp). Một vị trí ở tầng
+trên cùng nhận thông tin từ 15 vị trí đầu vào. TCN của khóa luận dùng hai lớp mỗi khối và sáu độ giãn từ 1 đến 32,
+cho trường tiếp nhận 253 epoch theo Phương trình~\eqref{eq:rf}. \nguon{nhóm thực hiện}}
 \label{fig:tcn}
 \end{figure}
 

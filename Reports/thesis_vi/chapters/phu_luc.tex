@@ -1,16 +1,16 @@
 %==============================================================================
-\chapter{Lịch sử giao thức và các bản sửa đổi}
+\chapter{LỊCH SỬ GIAO THỨC VÀ CÁC BẢN SỬA ĐỔI}
 \label{app:lich-su}
 
 Bảng~\ref{tab:lich-su} liệt kê các mốc cam kết giao thức trên kho mã. Thời điểm commit do máy của tác giả ghi; dấu thời gian
 của máy chủ GitHub (qua lượt kiểm thử tự động GitHub Actions hoặc thời điểm đẩy mã) là một bản ghi độc lập, cho phép kiểm tra
 rằng giao thức có trước dữ liệu mà nó điều chỉnh.
 
-\begin{table}[H]
+\begin{table}[!htbp]
 \centering
-\caption{Các mốc cam kết giao thức và bản sửa đổi.}
+\caption[{Các mốc cam kết giao thức và bản sửa đổi.}]{Các mốc cam kết giao thức và bản sửa đổi. \nguon{nhóm thực hiện}}
 \label{tab:lich-su}
-\small
+\footnotesize
 \begin{tabularx}{\textwidth}{lllY}
 \toprule
 \textbf{Mốc} & \textbf{Commit} & \textbf{Dấu thời gian máy chủ (UTC)} & \textbf{Nội dung} \\
@@ -45,7 +45,7 @@ sai khác tối đa $1.6\times10^{-6}$, trong dung sai $10^{-5}$ đã khóa, và
 và GPU chênh nhau tối đa $1.4\times10^{-5}$, với giai đoạn dự đoán giống hệt.
 
 %==============================================================================
-\chapter{Tính bất biến gần đúng theo thang của E3 và E4}
+\chapter{TÍNH BẤT BIẾN GẦN ĐÚNG THEO THANG CỦA E3 VÀ E4}
 \label{app:e3e4}
 
 Phân tích hậu kiểm này chỉ dùng checkpoint Sleep-EDF, không đọc dữ liệu người tham gia nào.
@@ -66,11 +66,13 @@ $-0.005$ đến 0.012. Khi hai lượt chọn cùng epoch, phương sai chạy c
 kỳ vọng $10^4$. Như vậy, E3 và E4 gần như là cùng một mô hình; chênh lệch giữa chúng trên dữ liệu đích
 (Mục~\ref{sec:holdout}, \ref{sec:telemetry}) là thước đo hữu ích cho nhiễu huấn luyện.
 
-\begin{table}[H]
+\begin{table}[!htbp]
 \centering
-\caption{Checkpoint E3 so với E4 cùng seed và fold. Gốc: nhân tích chập đầu. Bộ mã hóa và TCN: trung vị độ tương đồng cosine qua
+\caption[{Checkpoint E3 so với E4 cùng seed và fold. Gốc: nhân tích chập đầu. Bộ mã hóa và TCN: trung vị độ tương đồng cosine qua
 các tensor trọng số. Tỷ số BN: phương sai chạy trung bình của lớp đầu ở E4 chia cho E3 (kỳ vọng $10^4$ khi cùng epoch). Giữa
-seed: trung vị độ tương đồng bộ mã hóa của E3 seed 42 và seed 123 cùng fold.}
+seed: trung vị độ tương đồng bộ mã hóa của E3 seed 42 và seed 123 cùng fold.}]{Checkpoint E3 so với E4 cùng seed và fold. Gốc: nhân tích chập đầu. Bộ mã hóa và TCN: trung vị độ tương đồng cosine qua
+các tensor trọng số. Tỷ số BN: phương sai chạy trung bình của lớp đầu ở E4 chia cho E3 (kỳ vọng $10^4$ khi cùng epoch). Giữa
+seed: trung vị độ tương đồng bộ mã hóa của E3 seed 42 và seed 123 cùng fold. \nguon{nhóm thực hiện}}
 \label{tab:e3e4}
 \small
 \begin{tabular}{rrrrrrrr}
@@ -103,7 +105,7 @@ seed: trung vị độ tương đồng bộ mã hóa của E3 seed 42 và seed 1
 \end{table}
 
 %==============================================================================
-\chapter{Bảng bổ sung}
+\chapter{BẢNG BỔ SUNG}
 \label{app:bang}
 
 \section{Telemetry theo điều kiện dùng thuốc}
@@ -111,9 +113,9 @@ seed: trung vị độ tương đồng bộ mã hóa của E3 seed 42 và seed 1
 Loại đêm của mỗi bản ghi telemetry được lấy từ tệp mô tả đối tượng của PhysioNet. Mỗi đối tượng có một đêm giả dược và một đêm
 temazepam, nên mỗi điều kiện có 22 bản ghi.
 
-\begin{table}[H]
+\begin{table}[!htbp]
 \centering
-\caption{Telemetry theo loại đêm: chênh lệch \mf\ trung bình theo đối tượng (\ci).}
+\caption[{Telemetry theo loại đêm: chênh lệch \mf\ trung bình theo đối tượng (\ci).}]{Telemetry theo loại đêm: chênh lệch \mf\ trung bình theo đối tượng (\ci). \nguon{nhóm thực hiện}}
 \label{tab:tele-night}
 \scriptsize
 \setlength{\tabcolsep}{3pt}
@@ -143,11 +145,11 @@ epoch; cả hai đợt dùng lại cùng năm người thích nghi không nhãn 
 Mỗi mô hình huấn luyện hai vòng 15 epoch; ngân sách giới hạn có 38 bước mỗi epoch (1\,140 tổng), ngân sách toàn nguồn 1\,229
 bước mỗi epoch (36\,870 tổng). Checkpoint được chọn theo \mf\ kiểm định nguồn; không điểm SHHS nào được dùng để chọn.
 
-\begin{table}[H]
+\begin{table}[!htbp]
 \centering
-\caption{So sánh ngân sách huấn luyện trên tập kiểm định nguồn (fold 0, seed 123).}
+\caption[{So sánh ngân sách huấn luyện trên tập kiểm định nguồn (fold 0, seed 123).}]{So sánh ngân sách huấn luyện trên tập kiểm định nguồn (fold 0, seed 123). \nguon{nhóm thực hiện}}
 \label{tab:adast-budget}
-\small
+\footnotesize
 \setlength{\tabcolsep}{4pt}
 \begin{tabular}{llrrrrr}
 \toprule
@@ -161,9 +163,9 @@ ADAST & Toàn nguồn & 22 & .6934 & .2338 & .6784 & .1591 \\
 \end{tabular}
 \end{table}
 
-\begin{table}[H]
+\begin{table}[!htbp]
 \centering
-\caption{Can thiệp từng thành phần mất mát của ADAST toàn nguồn trên tập kiểm định nguồn (fold 0, seed 123).}
+\caption[{Can thiệp từng thành phần mất mát của ADAST toàn nguồn trên tập kiểm định nguồn (fold 0, seed 123).}]{Can thiệp từng thành phần mất mát của ADAST toàn nguồn trên tập kiểm định nguồn (fold 0, seed 123). \nguon{nhóm thực hiện}}
 \label{tab:adast-loss}
 \small
 \begin{tabular}{llrrrrr}
@@ -189,7 +191,7 @@ giảm 0.1146; giữ CE nguồn ở vòng hai tăng độ thu hồi N1 nhưng gi
 các giai đoạn.
 
 %==============================================================================
-\chapter{Tổ chức mã nguồn và khả năng tái lập}
+\chapter{TỔ CHỨC MÃ NGUỒN VÀ KHẢ NĂNG TÁI LẬP}
 \label{app:ma-nguon}
 
 \section{Cấu trúc kho mã}
@@ -197,9 +199,9 @@ các giai đoạn.
 Toàn bộ mã nguồn, giao thức, phân hoạch dữ liệu và các phân tích tổng hợp có trong kho \url{https://github.com/quanuiter/SleepTCN}.
 Gói Python \texttt{src/sleeptcn} được tổ chức theo lớp:
 
-\begin{table}[H]
+\begin{table}[!htbp]
 \centering
-\caption{Các thành phần chính của gói \texttt{sleeptcn}.}
+\caption[{Các thành phần chính của gói \texttt{sleeptcn}.}]{Các thành phần chính của gói \texttt{sleeptcn}. \nguon{nhóm thực hiện}}
 \label{tab:code}
 \small
 \begin{tabularx}{\textwidth}{lY}
