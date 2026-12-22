@@ -1434,29 +1434,64 @@ giữ lại, 153 Sleep-EDF và 44 telemetry). \nguon{nhóm thực hiện}}
 \section{Ứng dụng minh họa}
 \label{sec:demo}
 
-Ngoài phần thực nghiệm, nhóm xây dựng một ứng dụng web bằng Streamlit, \emph{SleepTCN Explorer}, để hội đồng và người đọc có thể
-nhìn trực tiếp một đêm ngủ EEG và hiểu mối liên hệ giữa giai đoạn ngủ, epoch 30 giây và đường sóng EEG. Ứng dụng được cố ý giữ
-gọn: nó không thay thế báo cáo và không trình bày các so sánh, kiểm định của khóa luận.
+Ngoài phần thực nghiệm, nhóm xây dựng một ứng dụng web bằng Streamlit, \emph{SleepTCN Explorer}, để hội đồng và người đọc tự kiểm
+chứng ba điều trên một đêm ngủ thật: mô hình chấm được gì từ một kênh EEG, sai ở đâu so với chuyên gia, và tín hiệu đi qua từng
+bước của mô hình ra sao. Ứng dụng không thay thế báo cáo và không trình bày kiểm định. Chênh lệch giữa hai mô hình trên một đêm
+chỉ để minh họa; mọi kết luận của khóa luận dựa trên các phân tích ở những mục trước.
 
-\subsection{Chức năng}
+\subsection{Ba màn hình}
 
-Ứng dụng làm ba việc trên một màn hình:
-\begin{enumerate}
-\item Thống kê số epoch, thời lượng và tỷ lệ của W, N1, N2, N3 và REM trong bản ghi.
-\item Hiển thị hypnogram dạng bậc thang có tô màu của cả đêm ngủ, với trục đứng xếp W, REM, N1, N2, N3.
-\item Cho chọn một epoch, lọc theo giai đoạn, để xem 30 giây EEG cùng giai đoạn tương ứng.
-\end{enumerate}
-Người dùng chọn một trong hai mô hình, \Elc{} hoặc \Edc{}. Sóng EEG luôn được vẽ từ cùng tín hiệu gốc; khi đổi mô hình, chỉ dự đoán,
-thống kê và hypnogram thay đổi.
+Mỗi câu hỏi có một màn hình. Trang sóng EEG, phổ đồ và các hypnogram của hai màn đầu dùng chung một trục thời gian, nên một vị
+trí trong đêm luôn thẳng hàng ở mọi biểu đồ. Ví dụ trong các hình dưới đây là bản ghi SC4412E với mô hình của fold đầu tiên, seed 123.
+
+\leadin{Mô hình chấm gì} Màn thứ nhất (Hình~\ref{fig:demo-cham}) đi từ tín hiệu tới kết quả. Trang EEG gốc ở trên cùng có nền là
+giai đoạn mô hình dự đoán. Bên dưới là phổ đồ tính bằng phương pháp Welch cho từng epoch, hypnogram dự đoán, năm xác suất theo
+thời gian và thời lượng của từng giai đoạn. Khi phát, hypnogram được vẽ dần từ đầu đến cuối đêm. Đây là bản phát lại dự đoán đã
+tính trên cả đêm, không phải chấm theo thời gian thực, vì cả hai mô hình đều dùng ngữ cảnh tương lai.
+
+\begin{figure}[!htb]
+    \centering
+    \includegraphics[width=\textwidth]{demo_cham.png}
+    \caption[{Màn hình ``Mô hình chấm gì?'' của ứng dụng minh họa}]{\textbf{Màn hình ``Mô hình chấm gì?'' của ứng dụng minh họa.} Bản ghi SC4412E đang được phát với dự đoán của \Elc{}. Màu nền của trang sóng và màu hypnogram là giai đoạn dự đoán; thời lượng ở bên phải tính tới vị trí đang phát. \nguon{nhóm thực hiện, dữ liệu từ Sleep-EDF~\cite{kemp2000sleepEDF,physionetSleepEDF}}}
+    \label{fig:demo-cham}
+\end{figure}
+
+\leadin{Sai ở đâu} Màn thứ hai (Hình~\ref{fig:demo-sai}) đặt hypnogram của chuyên gia phía trên hypnogram của \Elc{} và \Edc{}. Epoch
+khớp có màu trung tính. Epoch lệch có màu đỏ cam, nối từ mức chuyên gia chấm tới mức mô hình chấm. Bên phải là tỷ lệ khớp và các
+kiểu nhầm nhiều nhất của từng mô hình; chọn một kiểu nhầm sẽ đưa người xem qua từng epoch thuộc kiểu đó, kèm sóng EEG và năm xác
+suất của cả hai mô hình. Trong bản ghi ở Hình~\ref{fig:demo-sai}, \Edc{} khớp chuyên gia nhiều hơn \Elc{} (82.7\% so với 80.3\% số
+epoch), còn ở một bản ghi mẫu khác, SC4612E, thứ tự đảo lại (69.0\% so với 81.1\%). Hai ví dụ này cho thấy vì sao không thể xếp
+hạng mô hình từ một đêm.
+
+\begin{figure}[!htb]
+    \centering
+    \includegraphics[width=\textwidth]{demo_sai.png}
+    \caption[{Màn hình ``Sai ở đâu?'' của ứng dụng minh họa}]{\textbf{Màn hình ``Sai ở đâu?'' của ứng dụng minh họa.} Bản ghi SC4412E tại một epoch chuyên gia chấm N2, \Elc{} chấm REM và \Edc{} chấm N2. Màu đỏ cam đánh dấu các epoch lệch; vạch đậm là mức chuyên gia chấm. \nguon{nhóm thực hiện, dữ liệu từ Sleep-EDF~\cite{kemp2000sleepEDF,physionetSleepEDF}}}
+    \label{fig:demo-sai}
+\end{figure}
+
+\leadin{Kết quả từ đâu ra} Màn thứ ba (Hình~\ref{fig:demo-trong}) cho cùng một epoch đi song song qua hai mô hình theo bốn bước: tín
+hiệu vào, rút đặc trưng, nhìn ngữ cảnh và chọn giai đoạn. Các hình là kích hoạt thật, được ghi lại trong lúc mô hình chạy mà
+không thay đổi mô hình. Độ đậm được co giãn riêng cho từng lớp nên không so sánh được giữa các lớp. Màn hình này mô tả đường đi
+của tín hiệu, không phải bằng chứng nhân quả cho quyết định của mô hình.
+
+\begin{figure}[!htb]
+    \centering
+    \includegraphics[width=\textwidth]{demo_trong.png}
+    \caption[{Màn hình ``Kết quả từ đâu ra?'' của ứng dụng minh họa}]{\textbf{Màn hình ``Kết quả từ đâu ra?'' của ứng dụng minh họa.} Cùng epoch với Hình~\ref{fig:demo-sai}. Hàng trên: \Elc{} nhận tín hiệu đã lọc, đường bậc thang là trường tiếp nhận của TCN. Hàng dưới: \Edc{} nhận ba epoch gốc, qua 15 CNN rồi BiLSTM hai chiều. \nguon{nhóm thực hiện, dữ liệu từ Sleep-EDF~\cite{kemp2000sleepEDF,physionetSleepEDF}}}
+    \label{fig:demo-trong}
+\end{figure}
+
+Dưới ba màn hình này, phần tra cứu liệt kê số epoch, thời lượng và tỷ lệ của từng giai đoạn, và cho lọc epoch theo giai đoạn hoặc
+theo dự đoán đúng, sai. Sóng EEG luôn được vẽ từ tín hiệu gốc, đủ 3000 mẫu khi xem một epoch.
 
 \subsection{Hai nguồn bản ghi}
 
-\leadin{Bản ghi mẫu} Bốn bản ghi Sleep-EDF đi kèm dự đoán kiểm thử đã khóa của mô hình fold tương ứng. Người dùng có thể bật đối
-chiếu với nhãn chuyên gia để xem nhãn tham chiếu cạnh dự đoán tại cùng một epoch, và lọc các đoạn dự đoán đúng hoặc sai để tìm
-ví dụ minh họa giới hạn của mô hình.
+\leadin{Bản ghi mẫu} Bốn bản ghi Sleep-EDF đi kèm nhãn chuyên gia và dự đoán kiểm thử đã khóa của cả hai mô hình. Bốn bản ghi này
+thuộc tập kiểm tra của fold tương ứng, nên mô hình chưa từng thấy chúng khi huấn luyện.
 
 \leadin{Tải tệp EDF} Người dùng tải lên một tệp EDF có kênh EEG Fpz-Cz, 100\,Hz, đơn vị microvolt, chọn mô hình rồi chạy suy luận
-trực tiếp. Có thể tải thêm tệp Hypnogram EDF của Sleep-EDF; ứng dụng chạy mô hình mà không nhận nhãn chuyên gia, và chỉ gắn nhãn
+trực tiếp, sau đó có thể chạy thêm mô hình còn lại để so sánh. Có thể tải thêm tệp Hypnogram EDF của Sleep-EDF; ứng dụng chạy mô hình mà không nhận nhãn chuyên gia, và chỉ gắn nhãn
 vào kết quả sau suy luận để tính tỷ lệ khớp. Ứng dụng kiểm tra mã bản ghi, yêu cầu thời điểm bắt đầu trong hai tiêu đề EDF khớp
 nhau và chú giải nằm đúng ranh giới 30 giây; tệp sai thời gian, nhãn lạ hoặc chú giải chồng lấn bị từ chối thay vì tự sửa. Giai
 đoạn 3 và 4 được gộp thành N3; nhãn vận động và chưa chấm không được tính vào tỷ lệ khớp. Đoạn cuối chưa đủ 30 giây bị bỏ và ứng
@@ -1464,15 +1499,12 @@ dụng thông báo số mẫu bị bỏ.
 
 \subsection{Thiết kế và giới hạn}
 
-Ứng dụng gồm giao diện \texttt{demo/app.py} và mô-đun \texttt{src/sleeptcn/demo.py}, dùng lại đúng hàm tiền xử lý và suy luận
-của nghiên cứu. Checkpoint và dự đoán mẫu được chuẩn bị bằng một kịch bản riêng và kiểm tra theo giá trị SHA-256 trước khi
+Ứng dụng gồm giao diện \texttt{demo/app.py} và hai mô-đun \texttt{demo.py} và \texttt{demo\_trace.py} trong \texttt{src/sleeptcn/}, dùng lại
+đúng hàm tiền xử lý và suy luận của nghiên cứu. Khi mở màn hình thứ ba, ứng dụng chạy lại mô hình và từ chối hiển thị nếu xác suất thu được không khớp
+với dự đoán đang xem. Checkpoint và dự đoán mẫu được chuẩn bị bằng một kịch bản riêng và kiểm tra theo giá trị SHA-256 trước khi
 dùng; chúng không được đưa lên kho mã. Vì ứng dụng suy luận trên toàn bộ đoạn hoàn chỉnh của bản ghi, không cắt cửa sổ theo
 nhãn như giao thức thực nghiệm, tỷ lệ khớp trên tệp tải lên không phải là tái lập trực tiếp các chỉ số của khóa luận. Ứng dụng
 là công cụ trực quan hóa nghiên cứu, không phải thiết bị y tế hay hệ thống chẩn đoán.
-
-% Gợi ý: chèn ảnh chụp màn hình giao diện tại đây, ví dụ
-% \begin{figure}[!htbp]\centering\includegraphics[width=\textwidth]{demo_screenshot.png}
-% \caption[{Giao diện SleepTCN Explorer.}]{Giao diện SleepTCN Explorer. \nguon{nhóm thực hiện}}\label{fig:demo}\end{figure}
 
 %------------------------------------------------------------------------------
 \section{Tóm tắt chương}
