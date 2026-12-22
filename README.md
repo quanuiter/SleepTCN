@@ -62,8 +62,8 @@ thiết kế thực nghiệm, điều kiện tái lập và nguồn gốc của 
 
 ## Demo bảo vệ khóa luận
 
-Giao diện Streamlit dựng cả đêm ngủ thành một dãy núi từ phổ EEG thật, phát lại đêm đó cùng giấy ghi sóng và
-hypnogram, và mở được từng lớp của mô hình cho một đoạn 30 giây. Phần tra cứu bên dưới lọc epoch theo W/N1/N2/N3/REM.
+Giao diện Streamlit đặt sóng EEG, phổ đồ, hypnogram của chuyên gia và của hai mô hình trên cùng một trục thời gian,
+chia thành ba màn: mô hình chấm gì, sai ở đâu, và kết quả từ đâu ra. Phần tra cứu bên dưới lọc epoch theo W/N1/N2/N3/REM.
 Người xem chọn mô hình Lọc+cắt (E3) hoặc Đối chứng (E0); cả bản ghi mẫu lẫn EDF tải lên đều hiển thị rõ đây là dự đoán của model đã
 chọn. Bản ghi mẫu có lựa chọn đối chiếu với nhãn chuyên gia và lọc đoạn dự đoán đúng/sai.
 Tệp EDF tải lên được chạy suy luận trực tiếp; ứng dụng phân biệt rõ với kết quả mẫu lưu sẵn.

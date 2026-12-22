@@ -1,4 +1,4 @@
-"""The animated night view: packs real recording data for the browser component."""
+"""The night comparison view: packs real recording data for the browser component."""
 
 from __future__ import annotations
 

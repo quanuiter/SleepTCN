@@ -8,42 +8,42 @@
 </head>
 <body>
 <main id="stage" aria-label="Một đêm ngủ">
-  <section id="scene">
-    <canvas id="sky" aria-hidden="true"></canvas>
-    <canvas id="terrain" aria-hidden="true"></canvas>
-    <canvas id="marks" aria-hidden="true"></canvas>
-    <div id="now">
+  <nav id="top">
+    <div id="tabs" role="tablist"></div>
+    <p id="answer"></p>
+  </nav>
+  <section id="body">
+    <canvas id="board" tabindex="0" role="slider" aria-label="Vị trí trong đêm"></canvas>
+    <div id="now" class="over">
       <div id="clock"></div>
       <div id="word"></div>
       <div id="detail"></div>
-      <div id="expert" hidden></div>
     </div>
-    <div id="odds" role="img" aria-label="Xác suất từng giai đoạn"></div>
-    <p id="legend"></p>
+    <div id="odds" class="over" role="img" aria-label="Xác suất từng giai đoạn"></div>
+    <div id="verdict" class="over"></div>
+    <table id="pair" class="over"></table>
+    <div id="score-expert" class="over score"></div>
+    <div id="score-0" class="over score"></div>
+    <div id="score-1" class="over score"></div>
+    <section id="inside" hidden>
+      <div id="heads"></div>
+      <canvas id="layers"></canvas>
+      <p id="wait" hidden></p>
+    </section>
   </section>
-  <section id="paper"><canvas id="strip" tabindex="-1"></canvas></section>
-  <section id="inside" hidden>
-    <div id="inside-text">
-      <ol id="steps"></ol>
-      <h2 id="step-title"></h2>
-      <p id="step-body"></p>
-    </div>
-    <div id="inside-visual"><canvas id="layers"></canvas><p id="wait" hidden></p></div>
-  </section>
-  <section id="night"><canvas id="hypnogram" tabindex="0" role="slider" aria-label="Vị trí trong đêm"></canvas></section>
   <nav id="controls">
     <button id="play" class="main" type="button">Phát</button>
     <button id="restart" type="button">Từ đầu đêm</button>
     <div class="group" id="speeds" role="group" aria-label="Tốc độ phát"></div>
+    <button id="whole" type="button" hidden>Hiện cả đêm</button>
     <span class="gap"></span>
-    <label id="compare-label"><input id="compare" type="checkbox"> <span>Nhãn chuyên gia</span></label>
-    <button id="wrong-prev" type="button" hidden>Đoạn sai trước</button>
-    <button id="wrong-next" type="button" hidden>Đoạn sai sau</button>
-    <button id="look" type="button">Vào trong mô hình</button>
+    <div class="group" id="finds" role="group" aria-label="Tìm đoạn"></div>
+    <span id="place"></span>
+    <button id="before" type="button">Đoạn trước</button>
+    <button id="after" type="button">Đoạn sau</button>
   </nav>
 </main>
 <div id="tip" hidden></div>
-<script src="terrain.js"></script>
 <script src="draw.js"></script>
 <script src="inside.js"></script>
 <script src="night.js"></script>

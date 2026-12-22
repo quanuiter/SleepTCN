@@ -1,35 +1,39 @@
-/* The night view: playback, camera, paper strip, hypnogram and controls. */
+/* One night, one time axis: EEG page, spectrogram, the expert's hypnogram and both models'.
+   Three views answer three questions; moving between them only rearranges the same drawing. */
 "use strict";
 (function () {
-  const { RATE, clamp, mix, ease, rgb, css, fit, text, signal } = Draw;
+  const { RATE, INK, PAGE, clamp, mix, ease, rgb, css, blend, shade, fit, text, signal } = Draw;
   const $ = (id) => document.getElementById(id);
-  const CODES = ["W", "N1", "N2", "N3", "REM"], NAMES = ["Thức", "Ngủ nông", "Ngủ ổn định", "Ngủ sâu", "REM"];
-  const WIDTHS = ["78%", "88%", "100%", "125%", "84%"]; /* slower waves, wider word */
-  const ORDER = [0, 4, 1, 2, 3], NONE = "#7480A8", EPOCH = 30;
-  const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
-  const canvas = { sky: $("sky"), terrain: $("terrain"), marks: $("marks"), strip: $("strip"), hypnogram: $("hypnogram") };
-  const landscape = Terrain.create(canvas.terrain);
+  const CODES = ["W", "N1", "N2", "N3", "REM"], NAMES = ["Thức", "Ngủ nông", "Ngủ ổn định", "Ngủ sâu", "REM"], TWO_LINES = ["Thức", "Ngủ\nnông", "Ngủ\nổn định", "Ngủ\nsâu", "REM"];
+  const WIDTHS = ["82%", "90%", "100%", "125%", "88%"]; /* slower waves, wider word */
+  const ORDER = [0, 4, 1, 2, 3], LEVEL = [0, 2, 3, 4, 1], EPOCH = 30, NONE = "#B9C1D6";
+  const HOT = "#FF5430", CALM = "#8390B8", PALE = "#E3E9F5", SOFT = "#55608A", RULE = "#D6DDEC";
+  const CHANNEL = { hot: rgb(HOT), calm: rgb(CALM), pale: rgb(PALE), page: rgb(PAGE), ink: rgb(INK), white: [255, 255, 255] };
+  const calm = matchMedia("(prefers-reduced-motion: reduce)").matches, canvas = $("board");
+  const TABS = ["Mô hình chấm gì?", "Sai ở đâu?", "Kết quả từ đâu ra?"];
+  const SPEEDS = [["Chậm", 6, 30], ["Vừa", 60, 180], ["Cả đêm trong 1 phút", 0, 600]]; /* label, seconds per second, page width in seconds */
 
-  let night = null, result = null, colors = [], ids = {};
-  let time = 0, playing = false, speed = 1, compare = false, inside = false, waiting = false;
-  /* Eased quantities: value and target. flight 0 = whole night, 1 = travelling along it. */
-  const flight = { v: 0, to: 0 }, wave = { v: 1e9, to: 1e9 }, paper = { from: 0, span: 36 };
-  let introAt = -1, before = null, dirty = true, last = 0, base = null, hover = null;
-  const SPEEDS = [["Chậm", 6, 34], ["Vừa", 60, 240], ["Cả đêm trong 1 phút", 0, 1500]]; /* label, seconds per second, paper width in seconds */
+  let night = null, models = [], labels = null, focus = 0, colors = [], tones = [], ids = {}, cum = [];
+  let time = 0, playing = false, speed = 2, view = 0, waiting = false, dirty = true, last = 0, hover = null, find = 0, pair = null;
+  const page = { from: 0, span: EPOCH }, cover = { v: 0, to: 0 }, slide = { from: null, t: 1 }, held = { at: -1e9, epoch: 0 };
+  let intro = -1, ignite = -1e9, flood = null, lay = null, spectrum = null;
 
   const vn = (v, d) => v.toLocaleString("vi-VN", { minimumFractionDigits: d, maximumFractionDigits: d });
   const percent = (v) => v > 0 && v < 0.001 ? "<0,1%" : v > 0.999 && v < 1 ? ">99,9%" : vn(v * 100, 1) + "%";
-  const current = () => clamp(Math.floor(time / EPOCH), 0, night.count - 1);
-  const color = (s) => (s < 0 ? NONE : colors[s]);
+  const full = (s) => s < 0 ? "không có nhãn" : NAMES[s] === CODES[s] ? CODES[s] : `${NAMES[s]} (${CODES[s]})`;
+  const current = () => clamp(Math.floor(time / EPOCH + 1e-6), 0, night.count - 1);
+  const wrong = (m, i) => !!labels && labels[i] >= 0 && models[m].stage[i] >= 0 && labels[i] !== models[m].stage[i];
+  const tone = (s) => s < 0 ? rgb(NONE) : tones[s];
+  const readable = (c) => c[0] * 0.3 + c[1] * 0.59 + c[2] * 0.11 < 118 ? "#FFFFFF" : INK;
   function clockAt(seconds) {
     const i = clamp(Math.floor(seconds / EPOCH), 0, night.count - 1);
     return (night.clock === null ? 0 : night.clock) + night.epochs[i] * EPOCH + (seconds - i * EPOCH);
   }
   function clockText(seconds, long) {
-    const s = Math.floor(clockAt(seconds) + 1e-6), two = (v) => String(v).padStart(2, "0");
-    const hours = Math.floor(s / 3600);
+    const s = Math.floor(clockAt(seconds) + 1e-6), two = (v) => String(v).padStart(2, "0"), hours = Math.floor(s / 3600);
     return `${two(night.clock === null ? hours : hours % 24)}:${two(Math.floor(s / 60) % 60)}${long ? ":" + two(s % 60) : ""}`;
   }
+  const duration = (epochs) => { const m = epochs / 2; return m >= 60 ? `${Math.floor(m / 60)} giờ ${String(Math.floor(m % 60)).padStart(2, "0")}` : `${vn(m, m % 1 ? 1 : 0)} phút`; };
 
   /* ---------- Data from Streamlit ---------- */
   function reader(directory, bytes) {
@@ -47,18 +51,15 @@
     const fresh = a.night_id !== ids.night;
     if (fresh && !(a.night_bytes && a.night_bytes.length)) return ask({ night: null, at: Date.now() });
     if (fresh) loadNight(a);
-    if (fresh || a.prediction_id !== ids.prediction) loadResult(a, fresh);
-    $("look").disabled = false;
-    if (a.trace) {
-      const id = a.prediction_id + ":" + a.trace.position;
-      if (inside && id !== ids.trace && a.trace.position === current()) {
-        ids.trace = id; waiting = false; $("wait").hidden = true;
-        a.trace.directory && model.load({ ...a.trace }, reader(a.trace.directory, a.trace_bytes));
-        model.go(0, performance.now()); listSteps(0);
+    if (fresh || a.result_id !== ids.result) loadResult(a, fresh);
+    if (a.focus !== ids.focus) { ids.focus = a.focus; setFocus(models.findIndex((m) => m.key === a.focus)); }
+    if (a.traces && a.traces.length) {
+      const id = [a.result_id, a.traces[0].position, a.traces.length].join();
+      if (view === 2 && id !== ids.trace && a.traces[0].position === current()) {
+        ids.trace = id; waiting = false; $("wait").hidden = true; $("heads").hidden = false;
+        inside.load(a.traces, a.traces.map((t, i) => reader(t.directory, a["trace_bytes_" + i])), performance.now());
       }
-    } else if (a.trace_error && inside) {
-      waiting = false; $("wait").hidden = false; $("wait").textContent = "Không mở được mô hình. " + a.trace_error;
-    }
+    } else if (a.trace_error && view === 2) { waiting = false; $("wait").hidden = false; $("wait").textContent = "Không mở được mô hình. " + a.trace_error; }
     window.nightReady = true; dirty = true;
   }
 
@@ -69,414 +70,478 @@
     const n = night.spectrum.length, sample = [];
     for (let i = 0; i < n; i += Math.max(1, Math.floor(n / 60000))) sample.push(night.spectrum[i]);
     sample.sort((x, y) => x - y);
-    night.low = sample[Math.floor(sample.length * 0.02)]; night.high = Math.max(night.low + 1, sample[Math.floor(sample.length * 0.998)]);
-    /* Always rising with power; the exponent only spreads the strong end so that peaks read as peaks. */
-    night.heights = night.spectrum.map((v) => Math.pow(clamp((v - night.low) / (night.high - night.low), 0, 1.15), 1.9));
+    night.low = Math.round(sample[Math.floor(sample.length * 0.03)]); night.high = Math.max(night.low + 1, Math.round(sample[Math.floor(sample.length * 0.995)]));
     /* One amplitude scale for the whole recording; samples beyond it are marked, never squeezed. */
     const size = [];
     for (let i = 0; i < night.signal.length; i += 7) size.push(Math.abs(night.signal[i]));
     size.sort((x, y) => x - y);
     const top = size[Math.floor((size.length - 1) * 0.999)];
     night.limit = [25, 50, 75, 100, 150, 200, 300, 400, 600, 800].find((v) => v >= top) || Math.ceil(top / 100) * 100 || 100;
-    if (landscape) landscape.load(night.heights, night.count, night.hz.length);
     SPEEDS[2][1] = Math.max(60, night.count * EPOCH / 60);
-    playing = false; closeInside(false);
-    flight.v = flight.to = 0; introAt = calm ? -1e9 : performance.now();
+    play(false); cover.v = cover.to = 0; spectrum = null; slide.t = 1; slide.from = null; flood = null;
+    if (view === 2) showView(0);
+    intro = calm ? -1 : performance.now();
   }
 
+  /* Contiguous epochs that share the same value of key(i), skipping those where it is null. */
+  function runs(key, make) {
+    const out = [];
+    for (let i = 0; i < night.count;) { const k = key(i); let j = i + 1; while (j < night.count && key(j) === k) j++; if (k !== null) out.push({ a: i, b: j, ...make(i) }); i = j; }
+    return out;
+  }
   function loadResult(a, fresh) {
-    const get = reader(a.prediction.directory, a.prediction_bytes), old = result;
-    result = { stage: get("predicted"), odds: get("probabilities"), labels: get("labels"), agreement: a.prediction.agreement, model: a.model_name, summary: a.model_summary };
-    ids.prediction = a.prediction_id; ids.trace = null; colors = a.stage_colors;
-    const same = !fresh && old && old.stage.length === result.stage.length;
-    before = same ? old : null;
-    if (landscape) landscape.paint(same ? old.stage : result.stage, result.stage);
-    /* A new model repaints the same night from left to right. */
-    wave.v = same && !calm ? 0 : night.count + 1; wave.to = night.count + 1;
+    colors = a.stage_colors; tones = colors.map(rgb); labels = null;
+    models = a.models.map((m, i) => {
+      const get = reader(m.directory, a["result_bytes_" + i]); if (get("labels")) labels = get("labels");
+      return { key: m.key, name: m.name, summary: m.summary, agreement: m.agreement, stage: get("predicted"), odds: get("probabilities") };
+    });
+    ids.result = a.result_id; ids.trace = null;
+    const segment = (stage) => runs((i) => stage[i] < 0 ? null : stage[i], (i) => ({ s: stage[i] }));
+    models.forEach((m, k) => {
+      m.runs = segment(m.stage); m.errors = runs((i) => wrong(k, i) ? labels[i] * 5 + m.stage[i] : null, (i) => ({ l: labels[i], p: m.stage[i] }));
+      m.right = new Int32Array(night.count + 1); m.counts = [0, 0, 0, 0, 0]; const pairs = {};
+      for (let i = 0; i < night.count; i++) {
+        if (m.stage[i] >= 0) m.counts[m.stage[i]]++;
+        m.right[i + 1] = m.right[i] + (labels && labels[i] >= 0 && labels[i] === m.stage[i] ? 1 : 0);
+        if (wrong(k, i)) { const key = labels[i] * 5 + m.stage[i]; pairs[key] = (pairs[key] || 0) + 1; }
+      }
+      m.pairs = Object.entries(pairs).map(([key, count]) => ({ l: Math.floor(key / 5), p: key % 5, count })).sort((x, y) => y.count - x.count);
+    });
+    cum = new Int32Array(night.count + 1);
+    for (let i = 0; i < night.count; i++) cum[i + 1] = cum[i] + (labels && labels[i] >= 0 ? 1 : 0);
+    night.expert = labels ? segment(labels) : [];
+    focus = clamp(focus, 0, models.length - 1); pair = null;
     if (fresh) {
-      const asleep = Array.prototype.findIndex.call(result.stage, (s) => s > 0);
-      time = Math.max(0, (asleep < 0 ? 0 : asleep)) * EPOCH;
-      paper.from = time - 3; paper.span = 36;
+      const asleep = Array.prototype.findIndex.call(models[focus].stage, (s) => s > 0);
+      time = Math.max(0, asleep) * EPOCH; page.from = time; page.span = EPOCH;
     }
-    $("compare-label").hidden = !result.labels;
-    if (!result.labels) compare = $("compare").checked = false;
-    showCompare(); base = null; buildOdds();
-    if (inside && !fresh) requestTrace();
+    if (!labels && view === 1) showView(0);
+    buildStatic(); if (view === 2) requestTrace();
   }
 
-  /* ---------- Playback ---------- */
+  /* ---------- Views ---------- */
+  function rearrange() { if (lay && !calm) { slide.from = lay; slide.t = 0; } dirty = true; }
+  function setFocus(k) { if (k < 0 || k >= models.length || k === focus) return; focus = k; pair = null; rearrange(); buildStatic(); }
+  function showView(v) {
+    if (v === view && ids.shown === v) return;
+    const was = view; view = v; ids.shown = v; rearrange();
+    if (v === 1 && was !== 1) ignite = calm ? -1e9 : performance.now() + 500;
+    $("inside").hidden = v !== 2;
+    if (v === 2) { play(false); time = current() * EPOCH; reveal(); requestTrace(); } else { inside.clear(); waiting = false; }
+    buildStatic();
+  }
+  function reveal() { cover.to = 0; }
   function play(on) {
-    if (!night) return;
-    if (on && time >= night.count * EPOCH - 0.02) time = 0;
-    if (on) { closeInside(true); flight.to = 1; }
+    if (on && night) {
+      if (view === 2) showView(ids.back || 0);
+      if (time >= night.count * EPOCH - 0.02) time = 0;
+      cover.to = 1; intro = -1; ignite = -1e9;
+    }
     playing = on; $("play").textContent = on ? "Dừng" : "Phát"; dirty = true;
   }
-  function seek(epoch) {
-    time = clamp(epoch, 0, night.count - 1) * EPOCH; dirty = true;
-    if (inside) requestTrace();
-  }
-  function findWrong(way) {
-    if (!result.labels) return;
-    for (let i = current() + way; i >= 0 && i < night.count; i += way)
-      if (result.labels[i] >= 0 && result.stage[i] >= 0 && result.labels[i] !== result.stage[i]) { play(false); return seek(i); }
-  }
-  function showCompare() { $("wrong-prev").hidden = $("wrong-next").hidden = !compare; }
+  function seek(epoch) { time = clamp(epoch, 0, night.count - 1) * EPOCH; held.at = -1e9; reveal(); dirty = true; if (view === 2) requestTrace(); }
 
-  /* ---------- Inside the model ---------- */
-  const model = Inside.create($("layers"), {
+  /* Which epochs the "previous / next" buttons walk through. */
+  function finds() {
+    if (view !== 1) return null;
+    const list = [["Hai mô hình khác nhau", (i) => models.length > 1 && models[0].stage[i] !== models[1].stage[i]]];
+    models.forEach((m, k) => list.splice(k, 0, [`${m.name} lệch`, (i) => wrong(k, i) && (!pair || k !== focus || (labels[i] === pair.l && m.stage[i] === pair.p))]));
+    return models.length > 1 ? list : list.slice(0, 1);
+  }
+  function walk(way) {
+    const list = finds(), test = list ? list[Math.min(find, list.length - 1)][1] : () => true;
+    if (playing) play(false);
+    for (let i = current() + way; i >= 0 && i < night.count; i += way) if (test(i)) return seek(i);
+  }
+  function choosePair(k, p) {
+    if (playing) play(false);
+    const same = pair && focus === k && pair.l === p.l && pair.p === p.p;
+    if (focus !== k) { focus = k; rearrange(); }
+    pair = same ? null : { l: p.l, p: p.p }; find = k;
+    if (pair) { const hit = (i) => labels[i] === p.l && models[k].stage[i] === p.p; let i = current(); if (!hit(i)) { for (let d = 1; d < night.count; d++) { if (i + d < night.count && hit(i + d)) { i += d; break; } if (i - d >= 0 && hit(i - d)) { i -= d; break; } } seek(i); } }
+    buildStatic();
+  }
+
+  const inside = Inside.create($("layers"), $("heads"), {
     names: NAMES.map((n, i) => n === CODES[i] ? n : `${n} (${CODES[i]})`), codes: CODES, order: ORDER, percent,
-    get colors() { return colors; }, predicted: (i) => result.stage[i],
+    get colors() { return colors; }, model: (i) => models[i], label: (i) => labels ? labels[i] : -1, changed: () => { dirty = true; },
     raw: (i) => night.signal.subarray(i * 3000, i * 3000 + 3000),
-    stepped: (s) => listSteps(s),
-    ribbon(c, x, y, w, h, first, count) {
-      for (let i = 0; i < count; i++) { c.fillStyle = color(result.stage[first + i]); c.fillRect(x + w * i / count, y, w / count + 0.6, h); }
-    },
+    ribbon(c, m, x, y, w, h, first, count) { for (let i = 0; i < count; i++) { c.fillStyle = css(tone(models[m].stage[first + i])); c.fillRect(x + w * i / count, y, w / count + 0.6, h); } },
   });
-  function listSteps(active) {
-    const steps = model.steps();
-    $("steps").replaceChildren(...steps.map(([name], i) => {
-      const item = document.createElement("li"), button = document.createElement("button");
-      button.type = "button"; button.textContent = name;
-      if (i === active) button.setAttribute("aria-current", "step");
-      button.addEventListener("click", () => { model.go(i, performance.now(), true); listSteps(i); dirty = true; });
-      item.append(button); return item;
-    }));
-    $("step-title").textContent = steps[active][0]; $("step-body").textContent = steps[active][1];
-  }
   function requestTrace() {
-    waiting = true; ids.trace = null; model.clear(); $("steps").replaceChildren(); $("step-body").textContent = "";
-    $("step-title").textContent = `Đoạn lúc ${clockText(current() * EPOCH)}`;
-    $("wait").hidden = false; $("wait").textContent = "Đang chạy mô hình cho đoạn này…";
+    waiting = true; ids.trace = null; inside.clear(); $("heads").hidden = true;
+    $("wait").hidden = false; $("wait").textContent = `Đang chạy ${models.length > 1 ? "hai mô hình" : "mô hình"} cho đoạn lúc ${clockText(current() * EPOCH, true)}…`;
     clearTimeout(requestTrace.timer);
-    requestTrace.timer = setTimeout(() => ask({ night: ids.night, inspect: current(), at: Date.now() }), 180);
-  }
-  function openInside() {
-    play(false); time = current() * EPOCH; inside = true; $("inside").hidden = false; $("look").textContent = "Trở lại đêm ngủ"; requestTrace(); dirty = true;
-  }
-  function closeInside() {
-    if (!inside) return;
-    inside = false; waiting = false; $("inside").hidden = true; $("look").textContent = "Vào trong mô hình"; model.clear(); dirty = true;
+    requestTrace.timer = setTimeout(() => ask({ night: ids.night, inspect: current(), at: Date.now() }), 220);
   }
 
-  /* ---------- Scene ---------- */
-  function margins(w) { return { left: clamp(w * 0.068, 62, 118), right: clamp(w * 0.135, 118, 236) }; }
-  function drawScene(now) {
-    const f = ease(flight.v), { context: c, w, h } = fit(canvas.sky), m = margins(w);
-    /* Whole night: the sky runs from the first clock hour to the last. In flight: the current hour. */
-    const [top, low] = Draw.sky(clockAt(time) / 3600), dark = rgb("#0F1636");
-    if (f < 1) {
-      const across = c.createLinearGradient(m.left, 0, w - m.right, 0), glow = c.createLinearGradient(m.left, 0, w - m.right, 0);
-      for (let k = 0; k <= 16; k++) {
-        const s = Draw.sky(clockAt(night.count * EPOCH * k / 16 - (k === 16 ? 0.01 : 0)) / 3600);
-        across.addColorStop(k / 16, css(s[0])); glow.addColorStop(k / 16, css(s[1]));
+  /* ---------- Layout ---------- */
+  function gutters(w) { return { left: Math.round(clamp(w * 0.175, 120, 340)), right: Math.round(clamp(w * 0.155, 60, 300)) }; }
+  /* Every number here is eased when the view changes. */
+  function target(h) {
+    const many = models.length, axis = 26, out = { rows: [] };
+    if (view === 2) {
+      const each = clamp(h * 0.032, 15, 24), gap = 6, count = many + (labels ? 1 : 0), top = h - axis - count * (each + gap) - 4;
+      Object.assign(out, { panel: 0, wedge: 0, st: top - 30, sh: 0, drain: 0, flat: 1, odds: 0, oddsH: 0, inside: top - 14, focusOnly: 0 });
+      out.expert = [top, each, labels ? 1 : 0];
+      for (let k = 0; k < many; k++) out.rows.push([top + (k + (labels ? 1 : 0)) * (each + gap), each, 1]);
+    } else if (view === 1) {
+      const panel = h * 0.27, wedge = h * 0.036, sh = h * 0.115, gap = clamp(h * 0.024, 9, 20), st = panel + wedge, first = st + sh + gap, each = (h - axis - first - gap * many) / (many + 1);
+      Object.assign(out, { panel, wedge, st, sh, drain: 1, flat: 0, odds: 0, oddsH: 0, inside: 0, focusOnly: 0 });
+      out.expert = [first, each, 1];
+      for (let k = 0; k < many; k++) out.rows.push([first + (k + 1) * (each + gap), each, 1]);
+    } else {
+      const panel = h * 0.355, wedge = h * 0.045, sh = h * 0.215, gap = clamp(h * 0.026, 10, 22), st = panel + wedge, first = st + sh + gap, oddsH = h * 0.055, each = h - axis - first - oddsH - 14;
+      Object.assign(out, { panel, wedge, st, sh, drain: 0, flat: 0, odds: 1, oddsH, inside: 0, focusOnly: 1 });
+      out.expert = [first, each * 0.5, 0];
+      for (let k = 0; k < many; k++) out.rows.push([k === focus ? first : k < focus ? first - each * 0.4 : first + each * 0.8, k === focus ? each : each * 0.5, k === focus ? 1 : 0]);
+    }
+    return out;
+  }
+  function between(a, b, t) {
+    if (typeof b === "number") return mix(a, b, t);
+    if (Array.isArray(b)) return b.map((v, i) => a[i] === undefined ? v : between(a[i], v, t));
+    const out = {}; for (const k in b) out[k] = between(a[k], b[k], t); return out;
+  }
+
+  /* ---------- Drawing ---------- */
+  /* Mean dB of the epochs under each screen column; no other smoothing along time. */
+  function buildSpectrum(columns) {
+    const bins = night.hz.length, image = document.createElement("canvas"); image.width = columns; image.height = bins; image.key = columns;
+    const c = image.getContext("2d"), data = c.createImageData(columns, bins);
+    for (let x = 0; x < columns; x++) {
+      const a = Math.floor(x / columns * night.count), b = Math.max(a + 1, Math.floor((x + 1) / columns * night.count));
+      for (let j = 0; j < bins; j++) {
+        let sum = 0; for (let i = a; i < b; i++) sum += night.spectrum[i * bins + j];
+        const t = shade((sum / (b - a) - night.low) / (night.high - night.low)), at = ((bins - 1 - j) * columns + x) * 4;
+        for (let k = 0; k < 3; k++) data.data[at + k] = t[k]; data.data[at + 3] = 255;
       }
-      c.fillStyle = across; c.fillRect(0, 0, w, h);
-      if (!drawScene.layer) drawScene.layer = document.createElement("canvas");
-      const layer = drawScene.layer; layer.width = Math.ceil(w / 4); layer.height = Math.ceil(h / 4);
-      const l = layer.getContext("2d"); l.setTransform(0.25, 0, 0, 0.25, 0, 0); l.fillStyle = glow; l.fillRect(0, 0, w, h);
-      const mask = l.createLinearGradient(0, h * 0.34, 0, h * 0.95); mask.addColorStop(0, "rgba(0,0,0,0)"); mask.addColorStop(1, "rgba(0,0,0,1)");
-      l.globalCompositeOperation = "destination-in"; l.fillStyle = mask; l.fillRect(0, 0, w, h);
-      c.drawImage(layer, 0, 0, w, h);
     }
-    const horizon = h * 0.42;
-    if (f > 0) {
-      const g = c.createLinearGradient(0, 0, 0, horizon);
-      g.addColorStop(0, css(top)); g.addColorStop(1, css(low));
-      const ground = c.createLinearGradient(0, horizon, 0, h);
-      ground.addColorStop(0, css(low)); ground.addColorStop(0.75, css(low.map((v, i) => mix(v, dark[i], 0.86)))); ground.addColorStop(1, css(dark));
-      c.globalAlpha = f; c.fillStyle = g; c.fillRect(0, 0, w, horizon + 1); c.fillStyle = ground; c.fillRect(0, horizon, w, h - horizon); c.globalAlpha = 1;
-    }
-    if (!landscape) { text(c, "Trình duyệt này không hỗ trợ WebGL 2 nên không vẽ được cảnh 3D.", w / 2, h / 2, { align: "center", size: 17 }); return; }
-
-    const t = canvas.terrain, ratio = Math.min(devicePixelRatio || 1, 2), pw = Math.round(w * ratio), ph = Math.round(h * ratio);
-    if (t.width !== pw || t.height !== ph) { t.width = pw; t.height = ph; }
-    const plot = w - m.left - m.right, perPixel = night.count / plot, e0 = 0.86;
-    const front = time / EPOCH;
-    const flat = { sx: 1, wide: 0.40 * h * perPixel / Math.sin(e0), tall: 0.30 * h * perPixel / Math.cos(e0), width: w * perPixel, fov: 0.05, azimuth: 0, elevation: e0 };
-    const low4 = Math.min(1, 4 * h / w); /* a wide, low scene needs lower peaks to keep its horizon */
-    const deep = { sx: 3.4, wide: 100, tall: 25 * low4, width: 178, fov: 1.3, azimuth: Math.PI / 2, elevation: 0.2 * low4 };
-    /* Sizes blend by ratio, angles linearly. */
-    const g = (k) => Math.exp(mix(Math.log(flat[k]), Math.log(deep[k]), f));
-    const sx = g("sx"), wide = g("wide"), tall = g("tall");
-    const origin = front; /* world x = 0 is the playhead */
-    /* Centre on the night, then close in on the playhead at the same rate as the zoom, so it never leaves the frame. */
-    const zoom = (g("width") - deep.width) / (flat.width - deep.width || 1);
-    const target = [mix(-20, night.count / 2 - front, zoom), 0, -wide / 2];
-    const view = Terrain.camera({ target, azimuth: mix(flat.azimuth, deep.azimuth, f), elevation: mix(e0, deep.elevation, f), width: g("width"), fov: Math.exp(mix(Math.log(flat.fov), Math.log(deep.fov), f)), range: mix(night.count * 3, 900, f) }, w / h);
-    const shift = [mix((m.left - m.right) / w, 0.19, f), mix(-0.50, -0.46 * Math.min(1, w / h / 4), f)];
-    const reveal = f > 0.02 ? mix(night.count, front, ease(f * 2.2)) : night.count;
-    const intro = introAt < 0 ? 1 : clamp((now - introAt) / 2600, 0, 1);
-    const scale = [sx, wide, tall, origin];
-    const palette = new Float32Array([...colors, NONE].flatMap((v) => rgb(v).map((x) => x / 255)));
-    landscape.draw({
-      matrix: view.matrix, eye: view.eye, scale, shift, reveal, intro, wave: wave.v, palette, fog: low.map((v) => v / 255),
-      fogRange: f < 0.02 ? [1e8, 2e8] : [mix(night.count * 40, view.distance + 170, Math.min(1, f * 1.4)), mix(night.count * 80, view.distance + 560, Math.min(1, f * 1.4))],
-      lineAlpha: mix(0.3, 0.95, f), glow: mix(0.4, 0.14, f), first: f > 0.98 ? front - 230 : 0,
-    });
-
-    /* Marks over the landscape: the current epoch's own ridge and the frequency axis. */
-    const { context: o } = fit(canvas.marks); o.clearRect(0, 0, w, h);
-    const place = (epoch, bin, lift) => {
-      const b = night.hz.length - 1, i = clamp(Math.floor(epoch), 0, night.count - 1), j = clamp(Math.round(bin * b), 0, b);
-      const p = [(epoch - origin) * sx, lift ? night.heights[i * (b + 1) + j] * tall : 0, -bin * wide, 1], q = [0, 0, 0, 0];
-      for (let r = 0; r < 4; r++) for (let k = 0; k < 4; k++) q[r] += view.matrix[k * 4 + r] * p[k];
-      return [((q[0] / q[3] + shift[0]) * 0.5 + 0.5) * w, (0.5 - (q[1] / q[3] + shift[1]) * 0.5) * h];
-    };
-    const at = f < 0.5 ? current() : Math.max(0, Math.floor(front - 1)), bins = night.hz.length;
-    if (intro >= 1) {
-      o.beginPath();
-      for (let j = 0; j < bins; j++) { const [x, y] = place(at, j / (bins - 1), true); j ? o.lineTo(x, y) : o.moveTo(x, y); }
-      o.strokeStyle = "#FFFFFF"; o.lineWidth = mix(2, 2.6, f); o.lineJoin = "round"; o.stroke();
-    }
-    const root = Math.sqrt, where = (hz) => (root(hz) - root(night.hz[0])) / (root(night.hz[bins - 1]) - root(night.hz[0]));
-    if (f > 0.85) {
-      o.globalAlpha = (f - 0.85) / 0.15;
-      for (const [name, from, to] of [["Delta", 0.5, 4], ["Theta", 4, 8], ["Alpha", 8, 12], ["Sigma", 12, 16], ["Beta", 16, 30]]) {
-        const a = place(front, where(from), false), b = place(front, where(to), false), mid = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
-        o.strokeStyle = "rgba(243,246,255,.75)"; o.lineWidth = 1.5; o.beginPath(); o.moveTo(a[0], a[1] + 4); o.lineTo(a[0], a[1] + 13); o.stroke();
-        if (name === "Beta") { o.beginPath(); o.moveTo(b[0], b[1] + 4); o.lineTo(b[0], b[1] + 13); o.stroke(); text(o, "30 Hz", b[0], b[1] + 28, { size: 13, align: "center", color: "#DDE4F8" }); }
-        text(o, from === 0.5 ? "0,5" : String(from), a[0], a[1] + 28, { size: 13, align: "center", color: "#DDE4F8" });
-        text(o, name, mid[0], mid[1] + 28, { size: 15, weight: 650, align: "center" });
-      }
-      o.globalAlpha = 1;
-    } else if (f < 0.15) {
-      o.globalAlpha = 1 - f / 0.15;
-      for (const hz of [0.5, 4, 8, 16, 30]) { const [x, y] = place(0, where(hz), false); text(o, hz === 0.5 ? "0,5 Hz" : `${hz} Hz`, x - 10, y + 5, { size: 13, align: "right", color: "#E4EAFB" }); }
-      o.globalAlpha = 1;
-    }
+    c.putImageData(data, 0, 0); return image;
   }
 
-  function buildOdds() {
-    $("odds").replaceChildren(...ORDER.flatMap((s) => {
-      const name = document.createElement("span"), bar = document.createElement("span"), value = document.createElement("span"), fill = document.createElement("i");
-      name.textContent = NAMES[s]; bar.className = "bar"; value.className = "value"; fill.style.background = colors[s]; bar.append(fill);
-      name.dataset.s = value.dataset.s = fill.dataset.s = s;
-      return [name, bar, value];
-    }));
-    drawNow.key = null;
-  }
-  function drawNow() {
-    const i = current(), s = result.stage[i], known = s >= 0;
-    $("clock").textContent = (night.clock === null ? "Sau " : "") + clockText(time, true);
-    const key = [ids.prediction, i, compare].join();
-    if (drawNow.key === key) return;
-    drawNow.key = key;
-    $("word").textContent = known ? NAMES[s] : "Không có nhãn"; $("word").style.fontStretch = known ? WIDTHS[s] : "100%";
-    $("detail").textContent = known ? `${CODES[s] === NAMES[s] ? "" : CODES[s] + ". "}Xác suất ${percent(result.odds[i * 5 + s])}, đoạn ${i + 1} trên ${night.count}` : `Đoạn ${i + 1} trên ${night.count}`;
-    const label = result.labels ? result.labels[i] : -1, expert = $("expert");
-    expert.hidden = !compare;
-    if (compare) expert.replaceChildren(...(label < 0 ? ["Chuyên gia không chấm đoạn này"] : (() => {
-      const b = document.createElement("b"); b.textContent = `${NAMES[label]}${NAMES[label] === CODES[label] ? "" : ` (${CODES[label]})`}`;
-      return ["Chuyên gia chấm ", b, label === s ? ", khớp" : ", khác mô hình"];
-    })()));
-    $("odds").style.visibility = known ? "visible" : "hidden";
-    for (const e of $("odds").querySelectorAll("[data-s]")) {
-      const k = +e.dataset.s, v = result.odds[i * 5 + k];
-      if (e.tagName === "I") e.style.width = v * 100 + "%"; else if (e.className.includes("value")) e.textContent = percent(v);
-      e.classList.toggle("top", k === s);
-    }
-    canvas.hypnogram.setAttribute("aria-valuemin", 1); canvas.hypnogram.setAttribute("aria-valuemax", night.count); canvas.hypnogram.setAttribute("aria-valuenow", i + 1);
-    canvas.hypnogram.setAttribute("aria-valuetext", `${clockText(i * EPOCH)}, ${known ? NAMES[s] : "không có nhãn"}`);
-  }
+  function draw(now) {
+    const { context: c, w, h } = fit(canvas), g = gutters(w), plot = w - g.left - g.right, n = night.count, end = n * EPOCH;
+    const goal = target(h); lay = slide.from && slide.t < 1 ? between(slide.from, goal, ease(slide.t)) : goal;
+    const L = lay, x = (epoch) => g.left + plot * epoch / n, ratio = canvas.width / w;
+    c.clearRect(0, 0, w, h); c.fillStyle = PAGE; c.fillRect(0, 0, w, h);
+    const introAt = intro < 0 ? 1 : clamp((now - intro) / 3000, 0, 1), sweep = ease(introAt) * n;
+    const shown = introAt < 1 ? sweep : cover.v > 0.001 ? mix(n, time / EPOCH, ease(cover.v)) : n;
 
-  /* ---------- Paper strip ---------- */
-  function drawPaper() {
-    const { context: c, w, h } = fit(canvas.strip), end = night.count * EPOCH, f = ease(flight.v);
-    c.fillStyle = "#E9EEF7"; c.fillRect(0, 0, w, h);
-    const x = (s) => (s - paper.from) / paper.span * w, per = w / paper.span, limit = playing || (f > 0.5 && time % EPOCH > 0.01) ? time : end;
-    const top = 26, foot = h - 6, mid = (top + foot) / 2, y = (v) => mid - v / night.limit * (foot - top) / 2;
-    for (const [step, shade, need] of [[1, "#D6DEEF", 8], [5, "#BFCAE4", 16], [60, "#BFCAE4", 16]]) {
-      if (per * step < need) continue;
-      c.strokeStyle = shade; c.lineWidth = 1; c.beginPath();
-      for (let s = Math.ceil(Math.max(0, paper.from) / step) * step; s <= Math.min(end, paper.from + paper.span); s += step) { const px = Math.round(x(s)) + 0.5; c.moveTo(px, top); c.lineTo(px, h); }
+    /* The EEG page. Its ground is the predicted stage; when comparing, only disagreement keeps a colour. */
+    const seen = held.epoch, stageNow = models[focus].stage[seen], aim = tone(stageNow);
+    if (!flood) flood = aim.slice();
+    const ground = (i) => blend(tone(models[focus].stage[i]), wrong(focus, i) ? CHANNEL.hot : CHANNEL.pale, L.drain);
+    if (L.panel > 2) {
+      const base = blend(flood, CHANNEL.page, L.drain); c.fillStyle = css(base); c.fillRect(0, 0, w, L.panel);
+      drawPage(c, g.left, plot, L.panel, ground, playing ? time : end, L);
+      if (L.drain < 0.5) $("now").style.color = $("odds").style.color = readable(flood);
+    }
+    /* The page sits here in the night: straight lines from its edges to its place on the time axis. */
+    if (L.wedge > 1) {
+      const a = clamp(x(page.from / EPOCH), g.left, g.left + plot), b = clamp(x((page.from + page.span) / EPOCH), g.left, g.left + plot);
+      c.fillStyle = css(blend(ground(current()), CHANNEL.page, 0.45)); c.beginPath(); c.moveTo(g.left, L.panel); c.lineTo(g.left + plot, L.panel); c.lineTo(Math.max(b, a + 1.5), L.st); c.lineTo(a, L.st); c.fill();
+    }
+    if (L.sh > 4) {
+      const columns = Math.round(plot * ratio); if (!spectrum || spectrum.key !== columns) spectrum = buildSpectrum(columns);
+      c.imageSmoothingEnabled = true; c.drawImage(spectrum, g.left, L.st, plot, L.sh); frequencies(c, g, plot, L);
+    }
+
+    /* Hypnograms. */
+    const level = (row, s) => { const size = row[1] / 5; return { y: mix(row[0] + (LEVEL[s] + 0.2) * size, row[0], L.flat), h: mix(size * 0.6, row[1], L.flat) }; };
+    const rowFrame = (row) => {
+      if (row[2] < 0.01 || L.flat > 0.98) return;
+      c.globalAlpha = row[2] * (1 - L.flat); c.strokeStyle = RULE; c.lineWidth = 1; c.beginPath();
+      const size = row[1] / 5, letter = clamp(size * 0.72, 9, 17);
+      for (const s of ORDER) { const y = Math.round(row[0] + (LEVEL[s] + 0.5) * size) + 0.5; c.moveTo(g.left, y); c.lineTo(g.left + plot, y); }
       c.stroke();
-    }
-    const first = clamp(Math.floor(paper.from / EPOCH), 0, night.count - 1), final = clamp(Math.ceil((paper.from + paper.span) / EPOCH), 1, night.count), page = per * EPOCH;
+      if (size > 9) for (const s of ORDER) text(c, CODES[s], g.left - 10, row[0] + (LEVEL[s] + 0.5) * size + letter * 0.35, { size: letter, weight: 620, align: "right", color: SOFT });
+      c.globalAlpha = 1;
+    };
+    const steps = (row, list, quiet) => {
+      if (row[2] < 0.01) return;
+      const inks = tones.map((t) => css(blend(t, quiet, L.drain)));
+      c.globalAlpha = row[2]; let before = null;
+      if (L.flat < 0.98) {
+        c.strokeStyle = css(blend(rgb("#8D98BD"), quiet, L.drain * 0.6), 1 - L.flat); c.lineWidth = 1.1; c.beginPath();
+        for (const r of list) { if (r.a >= shown) break; if (before && before.b === r.a) { const a = level(row, before.s), b = level(row, r.s); c.moveTo(x(r.a), a.y + a.h / 2); c.lineTo(x(r.a), b.y + b.h / 2); } before = r; }
+        c.stroke();
+      }
+      for (const r of list) { if (r.a >= shown) break; const p = level(row, r.s), to = Math.min(r.b, shown); c.fillStyle = inks[r.s]; c.fillRect(x(r.a), p.y, Math.max(1.2, x(to) - x(r.a)), p.h); }
+      c.globalAlpha = 1;
+    };
+    if (labels) { rowFrame(L.expert); steps(L.expert, night.expert, CHANNEL.ink); }
+    let glowing = false;
+    models.forEach((m, k) => {
+      const row = L.rows[k]; rowFrame(row); steps(row, m.runs, CHANNEL.calm);
+      if (L.drain < 0.02 || row[2] < 0.02) return;
+      /* Disagreements: from the expert's level (ink) to the model's level (bright). They light as the front passes. */
+      const front = clamp((now - ignite) / 1700, 0, 1) * n;
+      for (const e of m.errors) {
+        if (e.a >= shown) break;
+        if (e.a > front) break;
+        const at = x(e.a), wide = Math.max(1.6, x(Math.min(e.b, shown)) - at), p = level(row, e.p), l = level(row, e.l), off = pair && k === focus && (pair.l !== e.l || pair.p !== e.p) ? 0.16 : 1;
+        const age = playing ? (time / EPOCH - e.b) * EPOCH / SPEEDS[speed][1] / 0.7 : front < n ? (front - e.a) / n * 1.7 / 0.6 : 1;
+        c.globalAlpha = L.drain * row[2] * off;
+        if (age < 1) { glowing = true; const q = 1 - Math.max(0, age); c.fillStyle = `rgba(255,84,48,${0.45 * q})`; c.fillRect(at - 5 * q, row[0] - 3, wide + 10 * q, row[1] + 6); }
+        c.fillStyle = "rgba(255,84,48,.42)"; const y0 = Math.min(p.y, l.y) + p.h / 2, y1 = Math.max(p.y, l.y) + p.h / 2; c.fillRect(at, y0, wide, y1 - y0);
+        c.fillStyle = INK; c.fillRect(at, l.y + l.h / 2 - 1, wide, 2); c.fillStyle = HOT; c.fillRect(at, p.y - 0.5, wide, p.h + 1);
+      }
+      c.globalAlpha = 1;
+    });
+    if (front(now) < 1) glowing = true;
+
+    if (L.odds > 0.02) drawOdds(c, g, plot, h, L, x, shown, ratio);
+    rowTitles(c, L, g, w);
+    /* Time axis. */
+    let hour = Math.ceil(clockAt(0) / 3600 - 1e-6);
+    for (let i = 0; i < n; i++) if (clockAt(i * EPOCH) >= hour * 3600) { text(c, night.clock === null ? `${hour} giờ` : `${hour % 24}:00`, x(i), h - 8, { size: 13.5, align: "center", color: SOFT }); hour = Math.floor(clockAt(i * EPOCH) / 3600) + 1; }
+    /* Playhead. */
+    const at = introAt < 1 ? x(sweep) : x(time / EPOCH + (playing ? 0 : 0.5)), up = L.sh > 4 ? L.st : (labels ? L.expert[0] : L.rows[0][0]) - 6;
+    c.fillStyle = INK; c.fillRect(at - 1, up, 2, h - 24 - up);
+    c.beginPath(); c.moveTo(at - 6, h - 20); c.lineTo(at + 6, h - 20); c.lineTo(at, h - 27); c.fill();
+
+    place($("score-expert"), labels ? L.expert : null); models.forEach((_, k) => place($("score-" + k), L.rows[k]));
+    const box = $("inside"); if (view === 2) box.style.height = Math.max(0, L.inside) + "px";
+    return glowing;
+  }
+  const front = (now) => clamp((now - ignite) / 1700, 0, 1);
+  function place(e, row) { if (!row) return; e.style.top = row[0] + "px"; e.style.height = row[1] + "px"; e.querySelectorAll("button").forEach((b, i) => { b.hidden = 38 + (i + 1) * 23 > row[1] + 6; }); e.classList.toggle("off", view !== 1 || slide.t < 0.75); }
+
+  function drawPage(c, left, plot, h, ground, limit, L) {
+    const x = (s) => left + (s - page.from) / page.span * plot, per = plot / page.span, end = night.count * EPOCH, wide = per * EPOCH;
+    const top = 30, foot = h - 8, mid = (top + foot) / 2, y = (v) => mid - v / night.limit * (foot - top) / 2;
+    c.save(); c.beginPath(); c.rect(left, 0, plot, h); c.clip();
+    c.fillStyle = css(blend(flood, CHANNEL.page, L.drain)); c.fillRect(left, 0, plot, h);
+    const first = clamp(Math.floor(page.from / EPOCH), 0, night.count - 1), final = clamp(Math.ceil((page.from + page.span) / EPOCH), 1, night.count);
     for (let i = first; i < final; i++) {
-      if (i * EPOCH > limit || (limit !== end && (i + 1) * EPOCH > limit + 0.01 && playing)) continue;
-      const a = x(i * EPOCH), s = result.stage[i];
-      c.fillStyle = color(s); c.fillRect(a, 0, page + 0.6, page > 70 ? 20 : 12);
-      if (page > 70) {
-        const light = s === 2 || s === 3 || s < 0;
-        text(c, `${s < 0 ? "Không nhãn" : CODES[s]}${page > 190 ? "  " + clockText(i * EPOCH, true) : ""}`, Math.max(a, 0) + 8, 15, { size: 13.5, weight: 680, color: light ? "#FFFFFF" : "#17204A" });
-        c.strokeStyle = "#7E8BB4"; c.beginPath(); c.moveTo(Math.round(a) + 0.5, 0); c.lineTo(Math.round(a) + 0.5, h); c.stroke();
+      if (i * EPOCH > limit) break;
+      const back = ground(i), ink = readable(back), a = x(i * EPOCH), b = Math.min(x((i + 1) * EPOCH), x(limit)), s = models[focus].stage[i];
+      c.fillStyle = css(back); c.fillRect(a, 0, b - a + 0.6, h);
+      const line = ink === INK ? "rgba(18,26,58,.13)" : "rgba(255,255,255,.17)";
+      if (wide > 260) { c.fillStyle = line; for (let k = 1; k < 30; k++) if (i * EPOCH + k <= limit) c.fillRect(Math.round(x(i * EPOCH + k)), top - 4, k % 5 ? 1 : 2, h); }
+      else { c.fillStyle = line; c.fillRect(Math.round(a), 0, 1, h); }
+      if (wide > 30) text(c, s < 0 ? "–" : CODES[s], a + 8, 19, { size: wide > 60 ? 14.5 : 12, weight: 700, color: ink });
+      if (wide > 260) {
+        const note = L.drain > 0.5 && wrong(focus, i) ? `${models[focus].name} chấm ${full(s)}, chuyên gia chấm ${full(labels[i])}` : clockText(i * EPOCH, true);
+        text(c, note, a + 48, 19, { size: 14.5, weight: 560, color: ink });
+        const free = a + 48 + c.measureText(note).width + 36;
+        if (wide > 700) for (let k = 5; k < 30; k += 5) if (x(i * EPOCH + k) > free) text(c, `${k} s`, x(i * EPOCH + k), 19, { size: 13, align: "center", color: ink });
+      }
+      signal(c, night.signal, Math.max(i * 3000, page.from * RATE - 40), Math.min((i + 1) * 3000 + 1, limit * RATE, (page.from + page.span) * RATE + 40), (v) => x(v / RATE), y, ink, wide > 500 ? 1.5 : wide > 120 ? 1.1 : 0.9);
+      /* Samples off the scale get a mark at the edge instead of being bent to fit. */
+      c.fillStyle = ink;
+      for (let v = i * 3000, stop = Math.min((i + 1) * 3000, limit * RATE), jump = Math.max(1, Math.floor(RATE / per / 2)); v < stop; v += jump) { const u = night.signal[v]; if (Math.abs(u) > night.limit) c.fillRect(x(v / RATE) - 1, u > 0 ? top - 5 : h - 5, 2, 5); }
+    }
+    const value = night.limit >= 100 ? 50 : 25, bar = value / night.limit * (foot - top) / 2, back = ground(clamp(Math.floor(page.from / EPOCH + 0.05), 0, night.count - 1)), ink = readable(back);
+    c.fillStyle = css(back, 0.88); c.fillRect(left + 6, h - bar - 14, 66, bar + 11); c.fillStyle = ink; c.fillRect(left + 12, h - 9 - bar, 2.5, bar);
+    text(c, `${value} µV`, left + 21, h - 9 - bar / 2 + 5, { size: 13.5, weight: 640, color: ink });
+    if (hover && !playing && view !== 2 && hover.y < h && hover.x > left && hover.x < left + plot) {
+      const v = Math.round((page.from + (hover.x - left) / plot * page.span) * RATE);
+      if (v >= 0 && v < night.signal.length && page.span < 60) {
+        const tint = readable(ground(Math.floor(v / 3000))); c.fillStyle = tint; c.fillRect(x(v / RATE) - 0.75, top, 1.5, h - top); c.beginPath(); c.arc(x(v / RATE), y(night.signal[v]), 4.5, 0, 7); c.fill();
+        tip(hover.px, hover.py - 42, `${vn(night.signal[v], 1)} µV tại ${vn((v % 3000) / RATE, 2)} giây`);
       }
     }
-    c.save(); c.beginPath(); c.rect(0, top - 4, w, h - top + 4); c.clip();
-    const from = Math.max(0, paper.from) * RATE, to = Math.min(limit, end, paper.from + paper.span) * RATE;
-    signal(c, night.signal, from, to, (n) => x(n / RATE), y, "#17204A", page > 300 ? 1.35 : 1);
     c.restore();
-    /* Samples off the scale get a red tick at the edge instead of being bent to fit. */
-    c.fillStyle = "#C2364F";
-    for (let n = Math.max(0, Math.floor(from)), jump = Math.max(1, Math.floor(RATE / per / 2)); n < to; n += jump) { const v = night.signal[n]; if (Math.abs(v) > night.limit) c.fillRect(x(n / RATE) - 1, v > 0 ? top - 4 : h - 4, 2, 4); }
-    if (playing) { c.fillStyle = "#C2364F"; c.fillRect(x(time) - 1, 0, 2, h); }
-    else if (page > 300 && paper.span < 40 && Math.abs(paper.from + 3 - current() * EPOCH) < 2) { /* the neighbours step back so that one page stands out */
-      c.fillStyle = "rgba(15,22,54,.34)"; const a = x(current() * EPOCH); c.fillRect(0, 0, a, h); c.fillRect(a + page, 0, w, h);
+  }
+
+  function frequencies(c, g, plot, L) {
+    const bins = night.hz.length, root = Math.sqrt, y = (hz) => L.st + L.sh * (1 - (root(hz) - root(night.hz[0])) / (root(night.hz[bins - 1]) - root(night.hz[0])));
+    const big = L.sh > 105, size = big ? 14 : 12;
+    if (big) for (const [name, a, b] of [["Delta", 0.5, 4], ["Theta", 4, 8], ["Alpha", 8, 12], ["Sigma", 12, 16], ["Beta", 16, 30]]) {
+      text(c, name, g.left - 58, (y(a) + y(b)) / 2 + 5, { size, align: "right", weight: 560 });
     }
-    const value = night.limit >= 100 ? 50 : 25, bar = value / night.limit * (foot - top) / 2, bx = playing || page < 300 ? 14 : x(current() * EPOCH) + 12;
-    c.fillStyle = "rgba(233,238,247,.86)"; c.fillRect(bx - 6, h - bar - 14, 66, bar + 12);
-    c.strokeStyle = "#17204A"; c.lineWidth = 2; c.beginPath(); c.moveTo(bx, h - 8); c.lineTo(bx, h - 8 - bar); c.stroke();
-    text(c, `${value} µV`, bx + 7, h - 8 - bar / 2 + 5, { size: 13, weight: 640, color: "#17204A" });
-    if (hover && !playing && !inside) {
-      const s = paper.from + hover.x / w * paper.span, n = Math.round(s * RATE);
-      if (n >= 0 && n < night.signal.length && paper.span < 60) {
-        c.fillStyle = "#C2364F"; c.fillRect(x(n / RATE) - 0.75, top, 1.5, h - top); c.beginPath(); c.arc(x(n / RATE), y(night.signal[n]), 4, 0, 7); c.fill();
-        tip(hover.px, hover.py - 38, `${vn(night.signal[n], 1)} µV tại ${vn((n % 3000) / RATE, 2)} giây`);
+    for (const hz of big ? [4, 8, 12, 16, 30] : [4, 12, 30]) { const at = y(hz); c.fillStyle = "#8D98BD"; c.fillRect(g.left - 6, at - 0.5, 5, 1); text(c, `${hz} Hz`, g.left - 10, at + (hz === 30 ? 10 : 4.5), { size: size - 1, align: "right", color: SOFT }); }
+    c.strokeStyle = "#B4BEDA"; c.lineWidth = 1; c.strokeRect(g.left + 0.5, L.st + 0.5, plot - 1, L.sh - 1);
+    if (big && g.right > 170) {
+      const a = g.left + plot + 18, wide = Math.min(150, g.right - 50), top = L.st + 26;
+      text(c, "Công suất EEG", a, L.st + 14, { size: 14, weight: 620 });
+      for (let i = 0; i < wide; i++) { c.fillStyle = css(shade(i / wide)); c.fillRect(a + i, top, 1.2, 12); }
+      c.strokeRect(a - 0.5, top - 0.5, wide + 1, 13);
+      text(c, `${vn(night.low, 0)}`.replace("-", "−"), a, top + 29, { size: 13, color: SOFT }); text(c, `${vn(night.high, 0)} dB`, a + wide, top + 29, { size: 13, align: "right", color: SOFT });
+    }
+  }
+  function drawOdds(c, g, plot, h, L, x, shown, ratio) {
+    const m = models[focus], top = h - 26 - L.oddsH - 2, columns = Math.round(plot * ratio); c.globalAlpha = L.odds;
+    /* All five probabilities, averaged where several epochs share a pixel. */
+    if (!m.band || m.band.width !== columns) {
+      m.band = document.createElement("canvas"); m.band.width = columns; m.band.height = 60; const b = m.band.getContext("2d");
+      for (let p = 0; p < columns; p++) {
+        const a = Math.floor(p / columns * night.count), z = Math.max(a + 1, Math.floor((p + 1) / columns * night.count)), mean = [0, 0, 0, 0, 0]; let used = 0, yy = 0;
+        for (let i = a; i < z; i++) if (m.stage[i] >= 0) { used++; for (let s = 0; s < 5; s++) mean[s] += m.odds[i * 5 + s]; }
+        if (used) for (const s of ORDER) { const hh = mean[s] / used * 60; b.fillStyle = colors[s]; b.fillRect(p, yy, 1, hh); yy += hh; }
       }
     }
+    const wide = (x(shown) - g.left) / plot; if (wide > 0) c.drawImage(m.band, 0, 0, columns * wide, 60, g.left, top, plot * wide, L.oddsH);
+    text(c, "Xác suất", g.left - 10, top + L.oddsH / 2 + 5, { size: 13.5, align: "right", color: SOFT });
+    /* Time in each stage, up to the playhead while the night is being drawn. */
+    const row = L.rows[focus], size = row[1] / 5, stop = Math.min(night.count, Math.floor(shown)), counts = stop >= night.count ? m.counts : [0, 0, 0, 0, 0];
+    if (stop < night.count) for (let i = 0; i < stop; i++) if (m.stage[i] >= 0) counts[m.stage[i]]++;
+    const total = counts.reduce((a, b) => a + b, 0), letter = clamp(size * 0.6, 12, 19), a = g.left + plot + 18;
+    if (g.right > 170) ORDER.forEach((s) => {
+      const y = row[0] + (LEVEL[s] + 0.5) * size + letter * 0.35; text(c, duration(counts[s]), a, y, { size: letter, weight: 660 });
+      text(c, total ? vn(counts[s] / total * 100, 1) + "%" : "0%", a + g.right - 46, y, { size: letter, color: SOFT, align: "right" });
+    });
+    c.globalAlpha = 1;
+  }
+  function rowTitles(c, L, g, w) {
+    const put = (row, name, on, note) => {
+      if (row[2] < 0.02 || g.left < 170) return; c.globalAlpha = row[2];
+      const size = mix(clamp(g.left * 0.075, 16, 24), 14, L.flat), y = mix(row[0] + size * 0.95, row[0] + row[1] / 2 + 5, L.flat);
+      text(c, name, 28, y, { size, weight: on ? 720 : 560 });
+      if (note && L.flat < 0.5 && row[1] > 62) { c.globalAlpha = row[2] * (1 - L.flat * 2); note.split(", ").forEach((v, i) => { if (row[1] > 62 + i * 18) text(c, v, 28, y + 20 + i * 18, { size: 14, color: SOFT }); }); }
+      c.globalAlpha = 1;
+    };
+    if (labels) put(L.expert, "Chuyên gia", true, "nhãn tham chiếu");
+    models.forEach((m, k) => put(L.rows[k], m.name, k === focus, m.summary));
+    if (L.sh > 60 && g.left > 170) { text(c, "Phổ đồ", 28, L.st + 17, { size: clamp(g.left * 0.075, 16, 24), weight: 720 }); if (L.sh > 70) text(c, "tính từ EEG gốc", 28, L.st + 38, { size: 14, color: SOFT }); }
   }
   function tip(x, y, value) {
     const e = $("tip"); e.hidden = !value; if (!value) return;
     e.textContent = value; e.style.left = clamp(x + 12, 4, innerWidth - e.offsetWidth - 4) + "px"; e.style.top = Math.max(4, y) + "px";
   }
 
-  /* ---------- Hypnogram ---------- */
-  function layout(w, h) {
-    const m = margins(w), odds = clamp(h * 0.19, 26, 48), axis = 24, wrong = compare ? 10 : 0;
-    return { ...m, top: 12, row: (h - 12 - axis - odds - wrong - 12) / 5, odds, axis, wrong, plot: w - m.left - m.right, oddsTop: h - axis - odds };
-  }
-  function buildBase(w, h, ratio) {
-    const g = layout(w, h), c0 = document.createElement("canvas"); c0.width = Math.round(w * ratio); c0.height = Math.round(h * ratio);
-    const c = c0.getContext("2d"); c.scale(ratio, ratio);
-    const n = night.count, x = (i) => g.left + g.plot * i / n, rowOf = (s) => ORDER.indexOf(s), y = (s) => g.top + (rowOf(s) + 0.5) * g.row;
-    const size = clamp(g.row * 0.62, 12, 17);
-    const counts = [0, 0, 0, 0, 0]; let valid = 0;
-    for (const s of result.stage) if (s >= 0) { counts[s]++; valid++; }
-    ORDER.forEach((s) => {
-      c.strokeStyle = "#222D5E"; c.lineWidth = 1; c.beginPath(); c.moveTo(g.left, Math.round(y(s)) + 0.5); c.lineTo(g.left + g.plot, Math.round(y(s)) + 0.5); c.stroke();
-      text(c, CODES[s], g.left - 12, y(s) + size * 0.35, { size, weight: 680, align: "right" });
-      const minutes = counts[s] / 2, time = minutes >= 60 ? `${Math.floor(minutes / 60)} giờ ${String(Math.floor(minutes % 60)).padStart(2, "0")}` : `${vn(minutes, minutes % 1 ? 1 : 0)} phút`;
-      const a = g.left + g.plot + 14;
-      c.fillStyle = colors[s]; c.fillRect(a, y(s) - 5, 10, 10);
-      text(c, valid ? vn(counts[s] / valid * 100, 1) + "%" : "0%", a + 72, y(s) + size * 0.35, { size, weight: 680, align: "right" });
-      if (g.right > 176) text(c, time, a + 84, y(s) + size * 0.35, { size: size - 1, color: "#B7C2E4" });
+  /* ---------- Words and numbers around the drawing ---------- */
+  const make = (tag, value, name) => { const e = document.createElement(tag); if (value !== undefined) e.textContent = value; if (name) e.className = name; return e; };
+  const pairText = (p, count) => `${CODES[p.l]} chấm thành ${CODES[p.p]}: ${count} đoạn`;
+  function buildStatic() {
+    if (!models.length) return;
+    $("tabs").replaceChildren(...TABS.map((name, i) => {
+      const b = make("button", name); b.type = "button"; b.setAttribute("role", "tab"); b.setAttribute("aria-selected", i === view);
+      if (i === 1 && !labels) { b.disabled = true; b.title = "Cần tệp nhãn chuyên gia để đối chiếu"; }
+      b.addEventListener("click", () => { if (view !== 2) ids.back = view; showView(i); }); return b;
+    }));
+    const answer = $("answer"); answer.replaceChildren();
+    if (view === 0) answer.textContent = `Từ một kênh EEG dài ${duration(night.count)}${night.count >= 120 ? " phút" : ""}, mô hình chấm ${vn(night.count, 0)} đoạn, mỗi đoạn 30 giây.`;
+    else if (view === 1) answer.append(make("i"), "Mô hình chấm khác chuyên gia. Vạch đậm là mức chuyên gia chấm.");
+    else answer.textContent = "Màu càng đậm, kích hoạt càng mạnh. Mỗi lớp có thang màu riêng.";
+    const list = finds();
+    $("finds").hidden = $("place").hidden = !list; find = list ? Math.min(find, list.length - 1) : 0;
+    $("finds").replaceChildren(...(list || []).map(([name], i) => {
+      const b = make("button", name); b.type = "button"; b.setAttribute("aria-pressed", i === find);
+      b.addEventListener("click", () => { find = i; pair = null; if (i < models.length && i !== focus) { focus = i; rearrange(); } buildStatic(); }); return b;
+    }));
+    [$("now"), $("odds")].forEach((e) => e.classList.toggle("off", view !== 0)); [$("verdict"), $("pair")].forEach((e) => e.classList.toggle("off", view !== 1));
+    $("score-1").hidden = models.length < 2; $("score-expert").hidden = !labels;
+    if (labels) $("score-expert").replaceChildren(make("p", `${vn(cum[night.count], 0)} đoạn có nhãn hợp lệ.`), make("p", "Một đêm chỉ để minh họa. Kết luận của khóa luận dựa trên toàn bộ tập kiểm tra."));
+    models.forEach((m, k) => {
+      if (!labels) return;
+      const line = make("p"); line.append(make("strong", "", "rate"), make("span", "", "until"));
+      $("score-" + k).replaceChildren(line, ...m.pairs.slice(0, 3).map((p) => {
+        const b = make("button", pairText(p, p.count)); b.pair = p; b.type = "button"; b.setAttribute("aria-pressed", !!pair && focus === k && pair.l === p.l && pair.p === p.p);
+        b.title = `Chuyên gia chấm ${full(p.l)}, ${m.name} chấm ${full(p.p)}. Bấm để xem từng đoạn.`; b.addEventListener("click", () => choosePair(k, p)); return b;
+      }));
     });
-    /* Predicted stages: one bar per run, joined by thin risers. */
-    const steps = (stage, thick, paint, riser) => {
-      for (let i = 0; i < n;) {
-        let j = i; while (j < n && stage[j] === stage[i]) j++;
-        if (stage[i] >= 0) {
-          if (i && stage[i - 1] >= 0) { c.strokeStyle = riser; c.lineWidth = 1.2; c.beginPath(); c.moveTo(x(i), y(stage[i - 1])); c.lineTo(x(i), y(stage[i])); c.stroke(); }
-          c.fillStyle = paint(stage[i]); c.fillRect(x(i), y(stage[i]) - thick / 2, Math.max(1.2, x(j) - x(i)), thick);
-        }
-        i = j;
-      }
-    };
-    steps(result.stage, g.row * 0.52, color, "#6673A6");
-    if (compare) {
-      steps(result.labels, 2, () => "#FFFFFF", "rgba(255,255,255,.55)");
-      c.fillStyle = "#FF8F7A"; const at = g.oddsTop - 13;
-      for (let i = 0; i < n; i++) if (result.labels[i] >= 0 && result.stage[i] >= 0 && result.labels[i] !== result.stage[i]) c.fillRect(x(i), at, Math.max(1, g.plot / n), 7);
-      text(c, "Khác nhau", g.left - 12, at + 8, { size: 13, align: "right", color: "#FF8F7A", weight: 620 });
-      if (result.agreement !== null) text(c, `Khớp ${vn(result.agreement * 100, 1)}%`, g.left + g.plot + 14, at + 8, { size: 14, weight: 680, color: "#F3F6FF" });
-    }
-    /* All five probabilities over the night, averaged where several epochs share a pixel. */
-    const columns = Math.round(g.plot * ratio);
-    for (let p = 0; p < columns; p++) {
-      const a = Math.floor(p / columns * n), b = Math.max(a + 1, Math.floor((p + 1) / columns * n)), mean = [0, 0, 0, 0, 0]; let used = 0;
-      for (let i = a; i < b; i++) if (result.stage[i] >= 0) { used++; for (let s = 0; s < 5; s++) mean[s] += result.odds[i * 5 + s]; }
-      if (!used) continue;
-      let yy = g.oddsTop;
-      for (const s of ORDER) { const hh = mean[s] / used * g.odds; c.fillStyle = colors[s]; c.fillRect(g.left + p / ratio, yy, 1 / ratio + 0.05, hh); yy += hh; }
-    }
-    text(c, "Xác suất", g.left - 12, g.oddsTop + g.odds / 2 + 5, { size: 13, align: "right", color: "#B7C2E4" });
-    text(c, result.model, g.left + g.plot + 14, g.oddsTop + g.odds / 2 + 5, { size: 14.5, weight: 650 });
-    let hour = Math.ceil(clockAt(0) / 3600 - 1e-6);
-    for (let i = 0; i < n; i++) if (clockAt(i * EPOCH) >= hour * 3600) { text(c, night.clock === null ? `${hour} giờ` : `${hour % 24}:00`, x(i), h - 7, { size: 13, align: "center", color: "#B7C2E4" }); hour = Math.floor(clockAt(i * EPOCH) / 3600) + 1; }
-    return c0;
+    $("odds").replaceChildren(...ORDER.flatMap((s) => {
+      const bar = make("span", undefined, "bar"), fill = make("i"); bar.append(fill); fill.dataset.s = s;
+      const name = make("span", CODES[s]), value = make("span", "", "value"); name.dataset.s = value.dataset.s = s; return [name, bar, value];
+    }));
+    drawWords.key = null; dirty = true;
   }
-  function drawHypnogram(now) {
-    const { context: c, w, h } = fit(canvas.hypnogram), ratio = canvas.hypnogram.width / w, key = [w, h, ratio, compare, ids.prediction].join();
-    if (!base || base.key !== key) {
-      const keep = base && before && wave.v < night.count ? base.image : base && base.old; base = { key, image: buildBase(w, h, ratio), old: keep };
-    }
-    const g = layout(w, h), x = (i) => g.left + g.plot * i / night.count;
-    c.clearRect(0, 0, w, h);
-    const f = inside ? 0 : ease(flight.v), intro = introAt < 0 ? 1 : clamp((now - introAt) / 2600, 0, 1);
-    const shown = Math.min(intro < 1 ? intro * 1.02 * night.count : night.count, f > 0.02 ? mix(night.count, time / EPOCH, ease(f * 2.2)) : night.count);
-    const part = (image, a, b) => { if (b > a) c.drawImage(image, a * ratio, 0, (b - a) * ratio, h * ratio, a, 0, b - a, h); };
-    if (base.old && base.old.width === base.image.width && wave.v < night.count) {
-      const at = clamp(x(wave.v), g.left, g.left + g.plot);
-      part(base.image, 0, at); part(base.old, at, g.left + g.plot); part(base.image, g.left + g.plot, w); c.fillStyle = "#FFFFFF"; c.fillRect(at - 1, g.top, 2, h - g.top - g.axis);
-    } else part(base.image, 0, w);
-    if (shown < night.count) { c.fillStyle = "rgba(15,22,54,.93)"; c.fillRect(x(shown), 0, g.left + g.plot - x(shown), h - g.axis); }
-    if (intro >= 1) {
-      const a = x(time / EPOCH + (playing ? 0 : 0.5));
-      c.fillStyle = "#FFFFFF"; c.fillRect(a - 1, 2, 2, h - g.axis); c.beginPath(); c.arc(a, 6, 5.5, 0, 7); c.fill();
+  function drawWords() {
+    const i = held.epoch, m = models[focus], s = m.stage[i], partly = cover.v > 0.5 || cover.to === 1;
+    if (view === 0) $("clock").textContent = (night.clock === null ? "Sau " : "") + clockText(playing ? time : i * EPOCH, !playing || speed === 0);
+    $("whole").hidden = !(partly && !playing);
+    const key = [ids.result, i, view, focus, find, pair && pair.l * 5 + pair.p, partly].join(); if (drawWords.key === key) return; drawWords.key = key;
+    canvas.setAttribute("aria-valuemin", 1); canvas.setAttribute("aria-valuemax", night.count); canvas.setAttribute("aria-valuenow", i + 1); canvas.setAttribute("aria-valuetext", `${clockText(i * EPOCH)}, ${full(s)}`);
+    if (view === 0) {
+      $("word").innerHTML = ""; (s < 0 ? "Không\ncó nhãn" : TWO_LINES[s]).split("\n").forEach((v, k) => { if (k) $("word").append(document.createElement("br")); $("word").append(v); });
+      $("word").style.fontStretch = s < 0 ? "100%" : WIDTHS[s];
+      $("detail").textContent = s < 0 ? `Đoạn ${i + 1}/${night.count}` : `${CODES[s] === NAMES[s] ? "" : CODES[s] + ", "}đoạn ${i + 1}/${night.count}`;
+      for (const e of $("odds").querySelectorAll("[data-s]")) { const k = +e.dataset.s, v = s < 0 ? 0 : m.odds[i * 5 + k]; if (e.tagName === "I") e.style.width = v * 100 + "%"; else if (e.className.includes("value")) e.textContent = s < 0 ? "" : percent(v); e.classList.toggle("top", k === s); }
+    } else if (view === 1) {
+      const entry = (name, stage, note, bad) => { const d = make("div", undefined, bad ? "bad" : ""), b = make("b", stage < 0 ? "Không có nhãn" : NAMES[stage]); d.append(make("span", name), b); if (note) d.append(make("em", note)); return d; };
+      $("verdict").replaceChildren(entry(`Chuyên gia, ${clockText(i * EPOCH, true)}`, labels[i], CODES[labels[i]] === NAMES[labels[i]] ? "" : CODES[labels[i]]), ...models.map((q, k) => entry(q.name, q.stage[i], wrong(k, i) ? "lệch" : labels[i] < 0 ? "" : "khớp", wrong(k, i))));
+      const head = make("tr"); head.append(make("th", gutters(canvas.clientWidth).right < 225 ? "" : "Xác suất"), ...models.map((q) => make("th", q.name)));
+      $("pair").replaceChildren(head, ...ORDER.map((k) => { const r = make("tr", undefined, labels[i] === k ? "truth" : ""); r.append(make("td", CODES[k]), ...models.map((q) => make("td", q.stage[i] < 0 ? "" : percent(q.odds[i * 5 + k]), q.stage[i] === k ? "chosen" : ""))); return r; }));
+      const stop = partly ? i + 1 : night.count;
+      models.forEach((q, k) => { const e = $("score-" + k); e.querySelector(".rate").textContent = cum[stop] ? percent(q.right[stop] / cum[stop]) : "–"; e.querySelector(".until").textContent = gutters(canvas.clientWidth).right < 225 ? "khớp" : partly ? "khớp đến lúc này" : "khớp chuyên gia";
+        for (const b of e.querySelectorAll("button")) b.textContent = pairText(b.pair, partly ? q.errors.reduce((sum, r) => sum + (r.l === b.pair.l && r.p === b.pair.p ? clamp(stop - r.a, 0, r.b - r.a) : 0), 0) : b.pair.count);
+      });
+      const test = finds()[find][1]; let at = 0, total = 0; for (let k = 0; k < night.count; k++) if (test(k)) { total++; if (k <= i) at++; }
+      $("place").textContent = `${test(i) ? at : "–"} / ${total}`;
     }
   }
 
   /* ---------- Loop ---------- */
   function frame(now) {
     requestAnimationFrame(frame);
-    if (!night || !result) return;
+    if (!night || !models.length) return;
     const dt = Math.min(0.1, (now - last) / 1000 || 0); last = now;
     let busy = dirty; dirty = false;
-    if (introAt > 0) { busy = true; if (now - introAt > 2700) introAt = -1; }
-    if (flight.v !== flight.to) { const s = calm ? 1 : dt / 2.4; flight.v = flight.v < flight.to ? Math.min(flight.to, flight.v + s) : Math.max(flight.to, flight.v - s); busy = true; }
-    if (wave.v < wave.to) { wave.v = Math.min(wave.to, wave.v + dt * night.count / 1.5); busy = true; if (wave.v >= wave.to) { before = null; base = base && { ...base, old: null }; } }
+    if (intro > 0) { busy = true; if (now - intro > 3000) intro = -1; }
+    if (slide.t < 1) { slide.t = Math.min(1, slide.t + dt / 0.9); busy = true; if (slide.t === 1) slide.from = null; }
+    if (cover.v !== cover.to) { const s = calm ? 1 : dt / 0.8; cover.v = cover.v < cover.to ? Math.min(cover.to, cover.v + s) : Math.max(cover.to, cover.v - s); busy = true; }
     if (playing) {
-      time += dt * SPEEDS[speed][1] * (flight.v < 1 ? ease(flight.v) : 1); busy = true;
-      if (time >= night.count * EPOCH) { time = night.count * EPOCH - 0.01; play(false); flight.to = 0; }
+      time += dt * SPEEDS[speed][1] * (cover.v < 1 ? ease(cover.v) : 1); busy = true;
+      if (time >= night.count * EPOCH) { time = night.count * EPOCH - 0.01; play(false); reveal(); }
     }
-    /* The paper feeds past a fixed pen; when stopped it settles on the current page. */
-    const span = playing ? SPEEDS[speed][2] : 36, from = playing ? time - span * 0.8 : current() * EPOCH - 3, pull = calm ? 1 : 1 - Math.exp(-dt * 7);
-    if (Math.abs(paper.span - span) > 0.02 || Math.abs(paper.from - from) > 0.005) {
-      const edge = playing ? (time - paper.from) / paper.span : null;
-      paper.span = Math.abs(paper.span - span) < 0.05 ? span : Math.exp(mix(Math.log(paper.span), Math.log(span), pull));
-      if (playing) { const e = mix(clamp(edge, -1, 2), 0.8, pull); paper.from = time - paper.span * (Math.abs(e - 0.8) < 0.001 ? 0.8 : e); }
-      else paper.from = Math.abs(paper.from - from) < 0.01 || Math.abs(paper.from - from) > 4000 ? from : mix(paper.from, from, pull);
+    /* The page feeds past the right edge; when stopped it settles on exactly one epoch. */
+    const span = playing ? SPEEDS[speed][2] : EPOCH, from = playing ? time - span : current() * EPOCH, pull = calm ? 1 : 1 - Math.exp(-dt * 8);
+    if (page.span !== span || Math.abs(page.from - from) > 1e-6) {
+      const far = !playing && Math.abs(page.from - from) > 900;
+      page.span = far || Math.abs(page.span - span) < 0.05 ? span : Math.exp(mix(Math.log(page.span), Math.log(span), pull));
+      const lag = playing ? (page.from + page.lastSpan - time) * (1 - pull) : 0;
+      page.from = playing ? time - page.span + (Math.abs(lag) < 0.05 ? 0 : lag) : far || Math.abs(page.from - from) < 0.01 ? from : mix(page.from, from, pull);
       busy = true;
     }
-    if (inside && model.trace) { if (model.draw(now, calm)) dirty = true; }
+    page.lastSpan = page.span;
+    /* Words change at most five times a second, always to a true value of that moment. */
+    if (!playing || now - held.at > 200) { if (held.epoch !== current()) busy = true; held.epoch = current(); held.at = now; }
+    const aim = tone(models[focus].stage[held.epoch]);
+    if (flood && flood.some((v, i) => Math.abs(v - aim[i]) > 0.5)) { flood = blend(flood, aim, calm ? 1 : 1 - Math.exp(-dt * (playing ? 7 : 14))); busy = true; } else flood = aim.slice();
+    if (view === 2 && inside.traces.length && inside.draw(now, calm, gutters(canvas.clientWidth).left)) dirty = true;
     if (!busy) return;
-    if (!inside) { drawScene(now); drawPaper(); drawNow(); }
-    drawHypnogram(now);
-    $("legend").classList.toggle("aside", flight.to === 1); $("legend").innerHTML = flight.to ? "<span>Mỗi đường núi là phổ của 30 giây EEG gốc, càng cao càng mạnh.</span> Đây là bản phát lại dự đoán đã tính trên cả đêm." : "Mỗi lát dọc là phổ của 30 giây EEG gốc, càng cao càng mạnh. Màu là giai đoạn mô hình dự đoán.";
+    if (draw(now)) dirty = true;
+    drawWords();
   }
 
   /* ---------- Input ---------- */
   $("play").addEventListener("click", () => play(!playing));
   $("restart").addEventListener("click", () => { time = 0; play(true); });
-  $("look").addEventListener("click", () => inside ? closeInside() : openInside());
-  $("compare").addEventListener("change", (e) => { compare = e.target.checked; showCompare(); dirty = true; });
-  $("wrong-prev").addEventListener("click", () => findWrong(-1)); $("wrong-next").addEventListener("click", () => findWrong(1));
+  $("whole").addEventListener("click", () => { reveal(); dirty = true; });
+  $("before").addEventListener("click", () => walk(-1)); $("after").addEventListener("click", () => walk(1));
   SPEEDS.forEach(([name], i) => {
-    const b = document.createElement("button"); b.type = "button"; b.textContent = name; b.setAttribute("aria-pressed", i === speed);
+    const b = make("button", name); b.type = "button"; b.setAttribute("aria-pressed", i === speed);
     b.addEventListener("click", () => { speed = i; [...$("speeds").children].forEach((e, k) => e.setAttribute("aria-pressed", k === i)); dirty = true; });
     $("speeds").append(b);
   });
-  const view = document.createElement("button"); view.type = "button"; view.id = "view"; view.textContent = "Xem cả đêm";
-  view.addEventListener("click", () => { closeInside(); if (flight.to) { play(false); flight.to = 0; } else flight.to = 1; dirty = true; });
-  $("speeds").after(view);
-  setInterval(() => { view.textContent = flight.to ? "Xem cả đêm" : "Bay dọc đêm"; }, 150);
-
-  const pick = (e) => { const g = layout(canvas.hypnogram.clientWidth, canvas.hypnogram.clientHeight); return clamp(Math.floor((e.offsetX - g.left) / g.plot * night.count), 0, night.count - 1); };
+  const pick = (e) => { const w = canvas.clientWidth, g = gutters(w), v = Math.floor((e.offsetX - g.left) / (w - g.left - g.right) * night.count); return { epoch: clamp(v, 0, night.count - 1), inside: v >= 0 && v < night.count }; };
+  const rowAt = (y) => view === 0 ? focus : lay.rows.findIndex((r) => r[2] > 0.5 && y >= r[0] - 4 && y <= r[0] + r[1] + 4);
   let drag = false;
-  canvas.hypnogram.addEventListener("pointerdown", (e) => { if (!night) return; drag = true; canvas.hypnogram.setPointerCapture(e.pointerId); if (!playing) play(false); seek(pick(e)); });
-  canvas.hypnogram.addEventListener("pointermove", (e) => {
-    if (!night) return;
-    const i = pick(e), s = result.stage[i];
-    if (drag) seek(i);
-    tip(e.clientX, e.clientY - 40, `${clockText(i * EPOCH)}  ${s < 0 ? "không có nhãn" : NAMES[s] + " " + percent(result.odds[i * 5 + s])}`);
+  canvas.addEventListener("pointerdown", (e) => {
+    if (!night || !lay || e.offsetY < lay.panel) return;
+    const k = rowAt(e.offsetY), p = pick(e); if (view === 1 && k >= 0 && k !== focus) { focus = find = k; pair = null; rearrange(); buildStatic(); }
+    if (!p.inside) return; drag = true; canvas.setPointerCapture(e.pointerId); if (playing) play(false); seek(p.epoch);
   });
-  for (const type of ["pointerup", "pointercancel"]) canvas.hypnogram.addEventListener(type, () => { drag = false; });
-  canvas.hypnogram.addEventListener("pointerleave", () => tip());
-  canvas.strip.addEventListener("pointermove", (e) => { hover = { x: e.offsetX, px: e.clientX, py: e.clientY }; dirty = true; });
-  canvas.strip.addEventListener("pointerleave", () => { hover = null; tip(); dirty = true; });
+  canvas.addEventListener("pointermove", (e) => {
+    if (!night || !lay) return;
+    hover = { x: e.offsetX, y: e.offsetY, px: e.clientX, py: e.clientY };
+    if (drag) seek(pick(e).epoch);
+    if (e.offsetY < lay.panel) { canvas.style.cursor = "crosshair"; dirty = true; if (playing) tip(); return; }
+    const p = pick(e), k = rowAt(e.offsetY); canvas.style.cursor = p.inside ? "ew-resize" : "default"; if (!p.inside) return tip();
+    const i = p.epoch, m = k >= 0 ? models[k] : null, expert = labels && e.offsetY >= lay.expert[0] && e.offsetY <= lay.expert[0] + lay.expert[1] && view !== 0;
+    tip(e.clientX, e.clientY - 42, `${clockText(i * EPOCH)}  ${m ? `${m.name}: ${full(m.stage[i])}${m.stage[i] < 0 ? "" : " " + percent(m.odds[i * 5 + m.stage[i]])}` : expert ? `Chuyên gia: ${full(labels[i])}` : ""}`);
+  });
+  for (const type of ["pointerup", "pointercancel"]) canvas.addEventListener(type, () => { drag = false; });
+  canvas.addEventListener("pointerleave", () => { hover = null; tip(); dirty = true; });
   addEventListener("keydown", (e) => {
     if (!night || e.ctrlKey || e.metaKey || e.altKey) return;
-    if (e.key === " " && e.target.tagName !== "BUTTON" && e.target.tagName !== "INPUT") { e.preventDefault(); play(!playing); }
+    if (e.key === " " && e.target.tagName !== "BUTTON") { e.preventDefault(); play(!playing); }
     else if (e.key === "ArrowRight" || e.key === "ArrowLeft") { e.preventDefault(); if (playing) play(false); seek(current() + (e.key === "ArrowRight" ? 1 : -1) * (e.shiftKey ? 20 : 1)); }
-    else if (e.key === "Escape" && inside) closeInside();
+    else if (e.key === "ArrowDown" || e.key === "ArrowUp") { e.preventDefault(); walk(e.key === "ArrowDown" ? 1 : -1); }
+    else if ("123".includes(e.key) && !$("tabs").children[+e.key - 1].disabled) $("tabs").children[+e.key - 1].click();
+    else if (e.key === "Escape" && view === 2) showView(ids.back || 0);
   });
-  addEventListener("resize", () => { base = null; dirty = true; });
+  function measure() { const g = gutters(canvas.clientWidth); document.documentElement.style.setProperty("--left", g.left + "px"); document.documentElement.style.setProperty("--right", g.right + "px"); slide.t = 1; slide.from = null; dirty = true; }
+  addEventListener("resize", measure);
   addEventListener("message", (e) => { if (e.source === window.parent && e.data && e.data.type === "streamlit:render") receive(e.data.args || {}); });
   /* Read-only state for automated checks of what is on screen. */
-  window.nightState = () => ({ night, result, time, playing, flight: flight.v, inside, waiting, paper: { ...paper }, step: model.step, trace: model.trace, epoch: night && current() });
+  window.nightState = () => ({ night, models, labels, focus, view, time, playing, waiting, pair, find, page: { ...page }, layout: lay, traces: inside.traces, epoch: night && current() });
 
   Promise.all(["500 16px Archivo", "700 16px Archivo"].map((f) => document.fonts.load(f, "Đêm ngủ ổn định"))).finally(() => {
-    send("streamlit:componentReady", { apiVersion: 1 }); send("streamlit:setFrameHeight", { height: 720 });
+    measure(); send("streamlit:componentReady", { apiVersion: 1 }); send("streamlit:setFrameHeight", { height: 720 });
     requestAnimationFrame(frame);
   });
 })();
