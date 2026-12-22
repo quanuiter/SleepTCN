@@ -4,6 +4,12 @@ This is a LaTeX source bundle, not a complete experimental-data archive. It cont
 standalone supplement, bibliography, figure assets, vector plot source and editable highlights text.
 No raw data, participant identifiers, predictions or internal audit documents are included.
 
+Revision, 22 December 2026: every main-text figure and the amplitude figure of the supplement were redrawn
+in one style, and two figures were added: preprocessing (Fig. 2) and the ResNet-1D-TCN architecture (Fig. 3).
+Captions follow the new drawings. The builders are in `Reports/figure_sources/` of the project repository. The
+example signal is Sleep-EDF recording SC4001E; no SHHS recording is shown. No reported value changed. Main
+text 20 pages, supplement 32 pages.
+
 Revision, 10 December 2026: the abstract specifies the confirmatory configuration E3, Section 3.1 accounts
 for the 20 reserve SHHS1 participants, Table 3 includes amendment A5, Table 5 marks unmeasured E1 cells,
 Section 3.6 and Section 4.6 clarify the EM prior estimates from five versus 500 recordings and the target
@@ -157,17 +163,9 @@ requirements against the current BSPC Guide for Authors.
 Run these commands from the bundle root. Build the supplement first because `main.tex` imports its
 table labels with `xr-hyper`:
 
-The study-design schematic and the result plots are supplied as vector PDFs. The schematic
-also has an editable SVG and a Matplotlib builder; the plots retain their PGFPlots sources.
-From `figure_sources/`, run the following commands to rebuild them (the quoted output-directory
-argument also works in PowerShell). The schematic builder requires Python, Matplotlib and Arial
-(or a locally selected substitute font). No experimental results are recalculated.
-
-```powershell
-python study_design.py
-python results_figures.py
-pdflatex -interaction=nonstopmode -halt-on-error seeds_en.tex   # then copy to ../figures/results_seeds_en.pdf
-```
+All figures are supplied as vector PDFs. They are drawn with Matplotlib by `python make_figures.py paper`
+in `Reports/figure_sources/` of the project repository, which reads the plotted values from
+`figure_sources/results_figures.py`. No experimental results are recalculated.
 
 ```powershell
 pdflatex -interaction=nonstopmode -halt-on-error supplement.tex
@@ -192,7 +190,7 @@ Standard TeX Live/MiKTeX packages are used, including `newtxtext`, `newtxmath`, 
 assets are required by the active documents.
 The local `ieeetr-doi.bst` is included and must remain beside `main.tex`; it preserves numeric
 first-citation order, adds available DOI or URL links, and distinguishes article identifiers
-from page ranges. TikZ/PGFPlots is needed only to rebuild the speed-plot source.
+from page ranges.
 
 ## Final checks
 

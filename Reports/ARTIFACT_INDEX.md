@@ -38,6 +38,9 @@ recomputed. These development results are separate from the historical SHHS
 ten-fold ensembles and do not supply new SHHS test scores. The EN manuscript,
 Vietnamese translation and Supplementary Tables S24–S27 include these results.
 
+Revision addendum, 22 December 2026: the active figures of the English paper are
+`Reports/paper_en/figures/fig_*.pdf`, built by `Reports/figure_sources/make_figures.py`.
+
 Revision addendum, 4 October 2026: verified weighted and ADAST ten-fold matched
 comparisons are reported in `Reports/COLAB_SOURCE_TRAINING_20261004_VI.md` and
 `Reports/COLAB_ADAST_RESULTS_20261004_VI.md`, with public cohort aggregates in
