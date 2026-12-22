@@ -186,8 +186,8 @@ tượng, với bộ mã hóa ResNet-1D kết hợp mạng tích chập thời g
 chuyển giao được kiểm tra trên Sleep Heart Health Study (SHHS) theo một giao thức xác nhận với ba giả thuyết
 được cam kết trước khi xử lý 500 người tham gia giữ lại, và trên đoàn hệ Sleep-EDF telemetry (22 đối tượng).
 
-Trên Sleep-EDF, cấu hình ResNet-1D-TCN lọc thông dải (E3) ngang bằng mô hình đối chứng (\mf\ gộp 0.790 so
-với 0.775) và huấn luyện nhanh hơn khoảng mười lần. Trên mẫu SHHS giữ lại, E3 vượt mô hình đối chứng 0.047
+Trên Sleep-EDF, cấu hình ResNet-1D-TCN lọc thông dải và cắt (\Elc{}) ngang bằng mô hình đối chứng (\mf\ gộp 0.790 so
+với 0.775) và huấn luyện nhanh hơn khoảng mười lần. Trên mẫu SHHS giữ lại, \Elc{} vượt mô hình đối chứng 0.047
 (\ci\ [0.040, 0.053]) và cả ba giả thuyết đều được xác nhận. Lợi ích này đi cùng bước lọc thông dải chứ không
 phải kiến trúc: chênh lệch giữa có lọc và không lọc giữ nguyên chiều ở năm seed huấn luyện ghép cặp và không
 giải thích được bằng bộ lọc lấy mẫu lại của SHHS. Trên telemetry, mô hình đối chứng lại đạt điểm cao hơn và

@@ -4,7 +4,7 @@
 
 Bảng~\ref{tab:lich-su} liệt kê các mốc cam kết giao thức trên kho mã. Thời điểm commit do máy của tác giả ghi; dấu thời gian
 của máy chủ GitHub (qua lượt kiểm thử tự động GitHub Actions hoặc thời điểm đẩy mã) là một bản ghi độc lập, cho phép kiểm tra
-rằng giao thức có trước dữ liệu mà nó điều chỉnh.
+rằng giao thức có trước dữ liệu mà nó điều chỉnh. Bảng dùng mã gốc như trong kho mã: A1--A6 là sáu bản sửa đổi (thứ nhất đến thứ sáu), H1--H3 là ba giả thuyết xác nhận, S1--S7 là bảy phân tích phụ, và mã cấu hình E0--E6 ứng với tên ở Bảng~\ref{tab:configs}.
 
 \begin{table}[!htbp]
 \centering
@@ -38,46 +38,46 @@ một số đơn vị được tính lại giống hệt, và bốn tiến trìn
 ghi. Cả 60\,000 tệp dự đoán fold đều có mặt, không còn tệp tạm, và mỗi tệp được kiểm tra theo giá trị băm đầu vào, nhánh, fold
 và giá trị băm giao thức khi tạo tổ hợp.
 
-\leadin{Bản sửa đổi A1} Cả 50 đơn vị điều kiện--fold được tính trên GPU (Tesla T4) thay vì CPU như bản sửa đổi ghi, để rút
-ngắn thời gian. Trước khi chạy, mã GPU tái tạo xác suất CPU đã lưu của E4 trong lượt xác nhận cho hai bản ghi ở fold 0 và 9 với
+\leadin{Bản sửa đổi thứ nhất} Cả 50 đơn vị điều kiện--fold được tính trên GPU (Tesla T4) thay vì CPU như bản sửa đổi ghi, để rút
+ngắn thời gian. Trước khi chạy, mã GPU tái tạo xác suất CPU đã lưu của \El{} trong lượt xác nhận cho hai bản ghi ở fold 0 và 9 với
 sai khác tối đa $1.6\times10^{-6}$, trong dung sai $10^{-5}$ đã khóa, và giai đoạn dự đoán giống hệt. Một lượt CPU của cùng các
 điều kiện dừng không báo lỗi sau 833 tệp fold; các tệp này chỉ được dùng để so sánh thiết bị: trên 764\,196 epoch, xác suất CPU
 và GPU chênh nhau tối đa $1.4\times10^{-5}$, với giai đoạn dự đoán giống hệt.
 
 %==============================================================================
-\chapter{TÍNH BẤT BIẾN GẦN ĐÚNG THEO THANG CỦA E3 VÀ E4}
+\chapter{TÍNH BẤT BIẾN GẦN ĐÚNG THEO THANG CỦA \Elc{} VÀ \El{}}
 \label{app:e3e4}
 
 Phân tích hậu kiểm này chỉ dùng checkpoint Sleep-EDF, không đọc dữ liệu người tham gia nào.
 
 \leadin{Lập luận} Gọi $z=w*x$ là đầu ra của tích chập đầu không có bias và $\mathrm{BN}_\varepsilon(z)$ là phép chuẩn hóa
 batch (Phương trình~\ref{eq:bn}). Với hằng số $c>0$, $\mathrm{BN}_\varepsilon(cz)=\mathrm{BN}_{\varepsilon/c^2}(z)$, nên với
-$c=1/100$, đầu ra chuẩn hóa của E3 bằng đầu ra của E4 khi $\varepsilon$ nhân với $10^4$, với cùng trọng số tích chập và batch.
+$c=1/100$, đầu ra chuẩn hóa của \Elc{} bằng đầu ra của \El{} khi $\varepsilon$ nhân với $10^4$, với cùng trọng số tích chập và batch.
 Trong giới hạn lý tưởng $\varepsilon\to0$, đầu ra không phụ thuộc vào thang của $z$, nên gradient theo $w$ như nhau với hai đầu
 vào, và mọi lớp sau nhận đầu vào và gradient giống hệt. Ở chế độ đánh giá, thống kê chạy còn cần co theo $1/100$ và $1/10^4$,
 nhưng hai lượt khởi tạo phương sai chạy cùng một giá trị. Với cùng seed, khởi tạo, thứ tự batch và cài đặt AdamW, lập luận vì
 vậy dự đoán hai lượt huấn luyện \emph{gần giống} chứ không giống hệt: $\varepsilon$ hữu hạn, khởi tạo thống kê chạy và số học dấu
 phẩy động hữu hạn có thể làm chúng tách nhau, và dừng sớm khi đó có thể chọn epoch khác nhau.
 
-\leadin{Trọng số đã huấn luyện} Bảng~\ref{tab:e3e4} so sánh checkpoint bộ mã hóa và TCN đã chọn của E3 và E4 theo từng seed và
-fold. Qua 20 cặp seed--fold, nhân tích chập đầu của E3 và E4 có độ tương đồng cosine 0.909--0.974, trung vị độ tương đồng bộ mã
+\leadin{Trọng số đã huấn luyện} Bảng~\ref{tab:e3e4} so sánh checkpoint bộ mã hóa và TCN đã chọn của \Elc{} và \El{} theo từng seed và
+fold. Qua 20 cặp seed--fold, nhân tích chập đầu của \Elc{} và \El{} có độ tương đồng cosine 0.909--0.974, trung vị độ tương đồng bộ mã
 hóa là 0.696--0.863 và của TCN là 0.920--0.993. Hai seed của cùng một cấu hình cho trung vị độ tương đồng bộ mã hóa chỉ từ
-$-0.005$ đến 0.012. Khi hai lượt chọn cùng epoch, phương sai chạy của lớp đầu ở E4 gấp 9\,208--10\,666 lần E3, khớp với giá trị
-kỳ vọng $10^4$. Như vậy, E3 và E4 gần như là cùng một mô hình; chênh lệch giữa chúng trên dữ liệu đích
+$-0.005$ đến 0.012. Khi hai lượt chọn cùng epoch, phương sai chạy của lớp đầu ở \El{} gấp 9\,208--10\,666 lần \Elc{}, khớp với giá trị
+kỳ vọng $10^4$. Như vậy, \Elc{} và \El{} gần như là cùng một mô hình; chênh lệch giữa chúng trên dữ liệu đích
 (Mục~\ref{sec:holdout}, \ref{sec:telemetry}) là thước đo hữu ích cho nhiễu huấn luyện.
 
 \begin{table}[!htbp]
 \centering
-\caption[{Checkpoint E3 so với E4 cùng seed và fold. Gốc: nhân tích chập đầu. Bộ mã hóa và TCN: trung vị độ tương đồng cosine qua
-các tensor trọng số. Tỷ số BN: phương sai chạy trung bình của lớp đầu ở E4 chia cho E3 (kỳ vọng $10^4$ khi cùng epoch). Giữa
-seed: trung vị độ tương đồng bộ mã hóa của E3 seed 42 và seed 123 cùng fold.}]{Checkpoint E3 so với E4 cùng seed và fold. Gốc: nhân tích chập đầu. Bộ mã hóa và TCN: trung vị độ tương đồng cosine qua
-các tensor trọng số. Tỷ số BN: phương sai chạy trung bình của lớp đầu ở E4 chia cho E3 (kỳ vọng $10^4$ khi cùng epoch). Giữa
-seed: trung vị độ tương đồng bộ mã hóa của E3 seed 42 và seed 123 cùng fold. \nguon{nhóm thực hiện}}
+\caption[{Checkpoint \Elc{} so với \El{} cùng seed và fold. Gốc: nhân tích chập đầu. Bộ mã hóa và TCN: trung vị độ tương đồng cosine qua
+các tensor trọng số. Tỷ số BN: phương sai chạy trung bình của lớp đầu ở \El{} chia cho \Elc{} (kỳ vọng $10^4$ khi cùng epoch). Giữa
+seed: trung vị độ tương đồng bộ mã hóa của \Elc{} seed 42 và seed 123 cùng fold.}]{Checkpoint \Elc{} so với \El{} cùng seed và fold. Gốc: nhân tích chập đầu. Bộ mã hóa và TCN: trung vị độ tương đồng cosine qua
+các tensor trọng số. Tỷ số BN: phương sai chạy trung bình của lớp đầu ở \El{} chia cho \Elc{} (kỳ vọng $10^4$ khi cùng epoch). Giữa
+seed: trung vị độ tương đồng bộ mã hóa của \Elc{} seed 42 và seed 123 cùng fold. \nguon{nhóm thực hiện}}
 \label{tab:e3e4}
 \small
-\begin{tabular}{rrrrrrrr}
+\resizebox{\textwidth}{!}{\begin{tabular}{rrrrrrrr}
 \toprule
-\textbf{Seed} & \textbf{Fold} & \textbf{Epoch E3/E4} & \textbf{Gốc} & \textbf{Bộ mã hóa} & \textbf{TCN} & \textbf{Tỷ số BN} & \textbf{Giữa seed} \\
+\textbf{Seed} & \textbf{Fold} & \textbf{Epoch \Elc{}/\El{}} & \textbf{Gốc} & \textbf{Bộ mã hóa} & \textbf{TCN} & \textbf{Tỷ số BN} & \textbf{Giữa seed} \\
 \midrule
 42 & 0 & 3/3 & 0.970 & 0.848 & 0.993 & 9\,776 & 0.002 \\
 42 & 1 & 10/11 & 0.931 & 0.741 & 0.920 & 9\,502 & 0.009 \\
@@ -101,7 +101,7 @@ seed: trung vị độ tương đồng bộ mã hóa của E3 seed 42 và seed 1
 123 & 8 & 8/8 & 0.951 & 0.769 & 0.965 & 10\,411 & 0.008 \\
 123 & 9 & 14/11 & 0.913 & 0.699 & 0.965 & 6\,501 & 0.006 \\
 \bottomrule
-\end{tabular}
+\end{tabular}}
 \end{table}
 
 %==============================================================================
@@ -125,13 +125,13 @@ temazepam, nên mỗi điều kiện có 22 bản ghi.
 \cmidrule(lr){2-3}\cmidrule(lr){4-5}
 \textbf{Đối chiếu} & \textbf{Seed 42} & \textbf{Seed 123} & \textbf{Seed 42} & \textbf{Seed 123} \\
 \midrule
-E3$-$E0 & $-$0.0338 [$-$0.0538, $-$0.0157] & $-$0.0349 [$-$0.0610, $-$0.0124] & $-$0.0249 [$-$0.0575, 0.0010] & $-$0.0404 [$-$0.0739, $-$0.0154] \\
-E4$-$E0 & $-$0.0490 [$-$0.0736, $-$0.0275] & $-$0.0314 [$-$0.0582, $-$0.0093] & $-$0.0356 [$-$0.0692, $-$0.0081] & $-$0.0335 [$-$0.0669, $-$0.0092] \\
-E4$-$E2 & 0.0056 [$-$0.0194, 0.0276] & 0.0288 [0.0000, 0.0578] & 0.0028 [$-$0.0191, 0.0237] & 0.0054 [$-$0.0195, 0.0299] \\
-E4HP$-$E2 & 0.0383 [0.0154, 0.0644] & 0.0463 [0.0197, 0.0780] & 0.0350 [0.0114, 0.0616] & 0.0374 [0.0165, 0.0624] \\
-E4LP$-$E2 & $-$0.0351 [$-$0.0616, $-$0.0149] & $-$0.0063 [$-$0.0292, 0.0118] & $-$0.0206 [$-$0.0355, $-$0.0085] & $-$0.0071 [$-$0.0297, 0.0116] \\
-E4$-$E4HP & $-$0.0328 [$-$0.0611, $-$0.0119] & $-$0.0175 [$-$0.0465, 0.0035] & $-$0.0322 [$-$0.0663, $-$0.0071] & $-$0.0321 [$-$0.0684, $-$0.0057] \\
-E4$-$E4LP & 0.0406 [0.0158, 0.0671] & 0.0351 [0.0151, 0.0573] & 0.0234 [0.0043, 0.0438] & 0.0125 [$-$0.0018, 0.0270] \\
+\Elc{}$-$\Edc{} & $-$0.0338 [$-$0.0538, $-$0.0157] & $-$0.0349 [$-$0.0610, $-$0.0124] & $-$0.0249 [$-$0.0575, 0.0010] & $-$0.0404 [$-$0.0739, $-$0.0154] \\
+\El{}$-$\Edc{} & $-$0.0490 [$-$0.0736, $-$0.0275] & $-$0.0314 [$-$0.0582, $-$0.0093] & $-$0.0356 [$-$0.0692, $-$0.0081] & $-$0.0335 [$-$0.0669, $-$0.0092] \\
+\El{}$-$\Ekl{} & 0.0056 [$-$0.0194, 0.0276] & 0.0288 [0.0000, 0.0578] & 0.0028 [$-$0.0191, 0.0237] & 0.0054 [$-$0.0195, 0.0299] \\
+\Ehp{}$-$\Ekl{} & 0.0383 [0.0154, 0.0644] & 0.0463 [0.0197, 0.0780] & 0.0350 [0.0114, 0.0616] & 0.0374 [0.0165, 0.0624] \\
+\Elp{}$-$\Ekl{} & $-$0.0351 [$-$0.0616, $-$0.0149] & $-$0.0063 [$-$0.0292, 0.0118] & $-$0.0206 [$-$0.0355, $-$0.0085] & $-$0.0071 [$-$0.0297, 0.0116] \\
+\El{}$-$\Ehp{} & $-$0.0328 [$-$0.0611, $-$0.0119] & $-$0.0175 [$-$0.0465, 0.0035] & $-$0.0322 [$-$0.0663, $-$0.0071] & $-$0.0321 [$-$0.0684, $-$0.0057] \\
+\El{}$-$\Elp{} & 0.0406 [0.0158, 0.0671] & 0.0351 [0.0151, 0.0573] & 0.0234 [0.0043, 0.0438] & 0.0125 [$-$0.0018, 0.0270] \\
 \bottomrule
 \end{tabular}}
 \end{table}
@@ -216,9 +216,9 @@ Gói Python \texttt{src/sleeptcn} được tổ chức theo lớp:
 \texttt{shhs\_preprocessing.py} & Đọc và lấy mẫu lại bản ghi SHHS1 \\
 \texttt{models.py} & Các kiến trúc CNN, ResNet-1D, BiLSTM và TCN \\
 \texttt{engine.py}, \texttt{training.py} & Vòng lặp huấn luyện, kiểm định và checkpoint \\
-\texttt{experiment.py} & Điều phối các cấu hình E0--E6 \\
+\texttt{experiment.py} & Điều phối các cấu hình (E0--E6) \\
 \texttt{metrics.py}, \texttt{statistics.py} & Chỉ số, bootstrap theo cụm đối tượng, Wilcoxon, Holm \\
-\texttt{amendment\_a*.py} & Thực thi các bản sửa đổi A2, A4, A6 \\
+\texttt{amendment\_a*.py} & Thực thi các bản sửa đổi thứ hai, bản sửa đổi thứ tư, bản sửa đổi thứ sáu \\
 \texttt{demo.py} & Logic của ứng dụng minh họa \\
 \bottomrule
 \end{tabularx}
@@ -235,7 +235,7 @@ Chiến dịch Sleep-EDF được tổ chức thành tám cổng; mỗi cổng p
 \begin{enumerate}
 \item Dữ liệu, tiền xử lý và phân hoạch theo đối tượng.
 \item Chạy thử trên CPU/GPU, cơ chế tiếp tục và checkpoint.
-\item 60 lượt chỉ kiểm định của E0, E1, E2, E3, E4 và E6.
+\item 60 lượt chỉ kiểm định của \Edc{}, \Ecnn{}, \Ekl{}, \Elc{}, \El{} và \Ezb{}.
 \item Mở tập kiểm thử một lần cho 60 checkpoint.
 \item Phân tích ghép cặp theo đối tượng.
 \item Đo hiệu năng và phân tích không gian đặc trưng.

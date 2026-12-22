@@ -9,11 +9,11 @@ sang SHHS1 và đoàn hệ telemetry. Các kết quả chính như sau.
 \begin{enumerate}
 \item \leadin{Tái lập} Mô hình đối chứng tái lập đạt \mf\ gộp 0.7754 trên Sleep-EDF, thấp hơn giá trị công bố 0.0072, một
 mức chênh phù hợp với cách chọn mô hình theo đối tượng chặt chẽ hơn.
-\item \leadin{Hiệu năng và chi phí trên dữ liệu phát triển} ResNet-1D-TCN lọc thông dải (E3) đạt \mf\ gộp 0.7904 trên Sleep-EDF,
+\item \leadin{Hiệu năng và chi phí trên dữ liệu phát triển} ResNet-1D-TCN lọc thông dải và cắt (\Elc{}) đạt \mf\ gộp 0.7904 trên Sleep-EDF,
 ngang bằng hoặc vượt mô hình đối chứng, với khoảng một phần mười thời gian huấn luyện (3 giờ 17 phút so với 33 giờ 36 phút)
 và một phần ba thời gian suy luận trên CPU. Trên dữ liệu phát triển, các thay đổi kiến trúc không cho lợi ích phát hiện được.
 \item \leadin{Chuyển giao sang SHHS1} Ưu thế của quy trình lọc thông dải so với mô hình đối chứng, với $z$-score theo bản ghi và
-với đầu vào không lọc được xác nhận trên 500 người giữ lại theo một giao thức cam kết trước (H1--H3, chênh lệch 0.0467,
+với đầu vào không lọc được xác nhận trên 500 người giữ lại theo một giao thức cam kết trước (ba giả thuyết xác nhận, chênh lệch 0.0467,
 0.0293 và 0.0515). Ưu thế này chủ yếu đi cùng lọc thông dải chứ không phải kiến trúc, đến phần lớn từ cạnh thông thấp, không
 giải thích được bằng bước lấy mẫu lại, và vượt biến thiên giữa năm seed huấn luyện.
 \item \leadin{Chuyển giao sang telemetry} Trên telemetry, mô hình đối chứng đạt điểm cao hơn các quy trình lọc thông dải; mức
@@ -24,7 +24,7 @@ còn, làm thời lượng N3 bị ước lượng thiếu hơn 40 phút mỗi �
 các phương pháp thích nghi đã thử hoặc thất bại hoặc đánh đổi lỗi này với các giai đoạn khác, còn một thống kê biên độ không
 cần nhãn nhận ra được chúng trong phân tích thăm dò.
 \item \leadin{Ứng dụng} Một ứng dụng Streamlit cho phép xem hypnogram, thống kê giai đoạn và tín hiệu từng epoch của một đêm
-ngủ, với dự đoán của E3 hoặc E0, trên bản ghi mẫu hoặc tệp EDF tải lên.
+ngủ, với dự đoán của \Elc{} hoặc \Edc{}, trên bản ghi mẫu hoặc tệp EDF tải lên.
 \end{enumerate}
 
 Bài học chung của khóa luận là thứ hạng của các quy trình trên đoàn hệ phát triển, và cả trên một đoàn hệ đích, không chuyển
