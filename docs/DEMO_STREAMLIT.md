@@ -1,19 +1,23 @@
 # SleepTCN Explorer — demo bảo vệ khóa luận
 
-Demo này được cố ý giữ gọn. Nó không thay thế báo cáo và không trình bày toàn bộ so sánh E0/E3/E6, kiểm định hay Gate 1–8. Mục tiêu là để hội đồng nhìn trực tiếp một đêm ngủ EEG và hiểu mối liên hệ giữa **giai đoạn ngủ**, **epoch 30 giây** và **đường sóng EEG**.
+Demo để hội đồng nhìn trực tiếp một đêm ngủ EEG và hiểu mối liên hệ giữa **giai đoạn ngủ**, **epoch 30 giây** và **đường sóng EEG**. Nó không thay thế báo cáo và không trình bày các so sánh, kiểm định. Trên giao diện, E3 mang tên **Lọc+cắt** và E0 mang tên **Đối chứng**.
 
-## Demo làm ba việc
+## Màn hình chính: một đêm ngủ
 
-1. Thống kê số epoch, thời lượng và tỷ lệ của W/N1/N2/N3/REM.
-2. Hiển thị hypnogram bậc thang có vùng tô của toàn bộ đêm ngủ; trục trái là W/REM/N1/N2/N3.
-3. Cho chọn một epoch để xem 30 giây EEG và giai đoạn ngủ tương ứng.
+1. **Dãy núi** dựng từ phổ công suất của từng đoạn 30 giây, tính bằng Welch trên EEG gốc. Trục tần số theo căn bậc hai, độ cao tăng theo dB. Màu là giai đoạn mô hình dự đoán, màu trời theo giờ ghi trong tiêu đề EDF.
+2. **Giấy ghi sóng** vẽ EEG gốc (µV). Khi xem gần, mọi mẫu đều được vẽ; khi thu nhỏ, mỗi cột giữ đúng cực tiểu và cực đại. Mẫu vượt thang đo có vạch đỏ ở mép, không bị ép cho vừa.
+3. **Hypnogram** kèm tỷ lệ, thời lượng từng giai đoạn và năm xác suất theo thời gian. Kéo để tới một đoạn. Bật **Nhãn chuyên gia** để thấy chỗ khác nhau và nhảy giữa các đoạn sai.
+4. **Phát** bay dọc theo đêm. Đây là bản phát lại dự đoán đã tính trên cả đêm, không phải chấm giai đoạn theo thời gian thực: TCN và BiLSTM đều dùng cả các đoạn phía sau.
+5. **Vào trong mô hình** chạy mô hình cho đoạn đang chọn và lần lượt cho thấy tín hiệu vào, kích hoạt của bộ mã hóa, phần ngữ cảnh và năm xác suất. Màu kích hoạt được co giãn theo từng lớp nên không so sánh độ sáng giữa các lớp.
 
-Sóng EEG luôn được vẽ từ cùng tín hiệu gốc của bản ghi. Khi đổi E3/E0, chỉ prediction, thống kê và hypnogram thay đổi; không đổi đoạn sóng đang quan sát.
+Phím tắt: phím cách để phát hoặc dừng, mũi tên trái/phải để đi từng đoạn (giữ Shift để đi 20 đoạn), Esc để ra khỏi mô hình.
+
+Cuộn xuống dưới có phần **Tra cứu từng đoạn**: bảng thống kê, hypnogram và EEG phóng to được, bộ lọc theo giai đoạn và theo đúng/sai.
 
 ## Hai nguồn bản ghi
 
 - **Bản ghi mẫu:** dùng bốn bản ghi Sleep-EDF và prediction artifact test đã khóa. Chọn một trong hai model E3/E0; mọi giai đoạn trên màn hình là **dự đoán của model đã chọn**.
-- **Tải EDF:** nhận EDF có `EEG Fpz-Cz`, 100 Hz và đơn vị µV; chọn E3 hoặc E0 trước khi chạy. Có thể tải thêm tệp Hypnogram EDF để đối chiếu. Các biểu đồ chính vẫn hiển thị **dự đoán**; nhãn chuyên gia được ghi riêng trong phần đối chiếu, không phải kết quả chẩn đoán.
+- **Tải EDF:** nhận EDF có `EEG Fpz-Cz`, 100 Hz và đơn vị µV; chọn E3 hoặc E0 trước khi chạy. Có thể tải thêm tệp Hypnogram EDF để đối chiếu. Các biểu đồ chính hiển thị **dự đoán**; nhãn chuyên gia được ghi riêng trong phần đối chiếu, không phải kết quả chẩn đoán.
 
 ## Tải nhãn chuyên gia
 
@@ -56,17 +60,18 @@ python scripts/prepare_demo_assets.py --ref run-in-docker --fold 0 --seed 123
 
 ## Kịch bản trình bày 2 đến 3 phút
 
-1. Chọn một bản ghi mẫu và một model (mặc định E3).
-2. Chỉ vào biểu đồ cột và bảng: mỗi giai đoạn chiếm bao nhiêu epoch và bao nhiêu phút.
-3. Chỉ vào hypnogram: vùng bậc thang thay đổi theo thời gian cho thấy cấu trúc của cả đêm ngủ.
-4. Bật đối chiếu với chuyên gia. Chọn một đoạn dự đoán đúng, rồi một đoạn dự đoán sai; giải thích giới hạn của mô hình trên ví dụ cụ thể.
-5. Chuyển sang Tải EDF, chọn tệp hợp lệ đã chuẩn bị và bấm Phân tích bản ghi. Nêu rõ đây là suy luận trực tiếp, khác với kết quả lưu sẵn của bản ghi mẫu. Thời gian hiển thị chỉ tính suy luận, không gồm nạp mô hình và tiền xử lý.
-6. Chốt rằng đánh giá và so sánh đầy đủ được trình bày trong báo cáo.
+1. Mở demo, để cảnh cả đêm tự dựng. Chỉ vào hypnogram và tỷ lệ các giai đoạn.
+2. Bấm vào khoảng giữa đêm, chọn **Cả đêm trong 1 phút** rồi **Phát**. Chỉ vào vùng Delta: núi cao lên khi ngủ sâu và thấp xuống ở REM.
+3. Bấm **Dừng**, rồi **Vào trong mô hình** để đi qua bốn bước từ sóng tới xác suất.
+4. Đổi sang **Đối chứng**: cùng một đêm được tô lại bằng dự đoán của mô hình kia, sóng giữ nguyên.
+5. Bật **Nhãn chuyên gia**, bấm **Đoạn sai sau** và giải thích giới hạn của mô hình trên ví dụ đó.
+6. Nếu còn thời gian, chuyển sang **Tải EDF** và chạy trực tiếp. Thời gian hiển thị chỉ tính suy luận, không gồm nạp mô hình và tiền xử lý.
 
 ## Kiểm tra trước buổi bảo vệ
 
 - Chạy thử trên đúng máy trình diễn, không phụ thuộc Internet sau khi đã chuẩn bị môi trường, mô hình và dữ liệu.
 - Chuẩn bị một EDF được phép sử dụng, đúng kênh, tần số và đơn vị; không đưa dữ liệu người tham gia lên dịch vụ công khai.
+- Mở thử trên trình duyệt có WebGL 2 (Chrome, Edge) và bật tăng tốc phần cứng.
 - Kiểm tra cả E3 và E0, bộ lọc đúng/sai, giai đoạn không có đoạn phù hợp và tệp hỏng.
 - Khi chưa tải nhãn chuyên gia, ứng dụng không hiển thị độ chính xác đối chiếu. Có hoặc không có nhãn đều không áp dụng cắt biên theo nhãn như giao thức thực nghiệm.
 - Đoạn cuối chưa đủ 30 giây bị bỏ và ứng dụng thông báo số mẫu tín hiệu bị bỏ.
