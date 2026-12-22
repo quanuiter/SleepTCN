@@ -5,26 +5,15 @@
 Chương này mô tả dữ liệu (Mục~\ref{sec:m-data}), tiền xử lý và các cấu hình mô hình (Mục~\ref{sec:m-configs}),
 kiến trúc chi tiết (Mục~\ref{sec:m-arch}), quy trình huấn luyện (Mục~\ref{sec:m-train}), giao thức đánh giá và
 thống kê (Mục~\ref{sec:protocols}), cách đo chi phí (Mục~\ref{sec:m-cost}) và các phân tích bổ sung
-(Mục~\ref{sec:m-n3}--\ref{sec:m-hauKiem}). Hình~\ref{fig:pipeline} tóm tắt toàn bộ thiết kế nghiên cứu.
+(Mục~\ref{sec:m-n3}--\ref{sec:m-hauKiem}). Hình~\ref{fig:pipeline} tóm tắt các cấu hình mô hình và
+Hình~\ref{fig:protocol} tóm tắt cách huấn luyện và đánh giá chúng.
 
 \begin{figure}[!htbp]
     \centering
-    \includegraphics[width=\textwidth]{study_design_vi.pdf}
-    \caption[{\textbf{Cấu hình mô hình và giao thức đánh giá.} (a) \Edc{} và \Ecnn{} dùng chung bộ mã hóa 15 CNN: năm
-    nhánh cho mỗi epoch hiện tại, trước và sau tạo ra 75 đặc trưng cho BiLSTM hoặc TCN. \Ekl{}, \Elc{}, \El{} và \Ezb{} dùng
-    các bộ mã hóa ResNet-1D theo epoch hiện tại và TCN được huấn luyện riêng. Số trong ResNet là số kênh đầu ra;
-    GAP là gộp trung bình toàn cục. (b) Sleep-EDF dùng mười fold chung theo đối tượng, mỗi vòng có tám fold
-    huấn luyện, một fold kiểm định và một fold kiểm thử. Các đoàn hệ đích được chấm bằng trung bình xác suất lớp
-    của mười mô hình fold, không khớp mô hình trên miền đích. \Ecnn{} được đánh giá trên mẫu SHHS1 thứ nhất và trong
-    phân tích hậu kiểm trên telemetry. \Ers{}, \Ezc{} và các cấu hình một cạnh \Ehp{}, \Elp{} dùng chung kiến trúc
-    ResNet-1D-TCN.}]{\textbf{Cấu hình mô hình và giao thức đánh giá.} (a) \Edc{} và \Ecnn{} dùng chung bộ mã hóa 15 CNN: năm
-    nhánh cho mỗi epoch hiện tại, trước và sau tạo ra 75 đặc trưng cho BiLSTM hoặc TCN. \Ekl{}, \Elc{}, \El{} và \Ezb{} dùng
-    các bộ mã hóa ResNet-1D theo epoch hiện tại và TCN được huấn luyện riêng. Số trong ResNet là số kênh đầu ra;
-    GAP là gộp trung bình toàn cục. (b) Sleep-EDF dùng mười fold chung theo đối tượng, mỗi vòng có tám fold
-    huấn luyện, một fold kiểm định và một fold kiểm thử. Các đoàn hệ đích được chấm bằng trung bình xác suất lớp
-    của mười mô hình fold, không khớp mô hình trên miền đích. \Ecnn{} được đánh giá trên mẫu SHHS1 thứ nhất và trong
-    phân tích hậu kiểm trên telemetry. \Ers{}, \Ezc{} và các cấu hình một cạnh \Ehp{}, \Elp{} dùng chung kiến trúc
-    ResNet-1D-TCN. \nguon{nhóm thực hiện}}
+    \includegraphics[width=\textwidth]{fig_overview.pdf}
+    \caption[{Các cấu hình mô hình}]{\textbf{Các cấu hình mô hình.} \Edc{} và \Ecnn{} dùng chung bộ mã hóa 15 CNN trên tín hiệu không lọc: năm nhánh cho mỗi epoch
+    trước, hiện tại và sau tạo ra 75 đặc trưng cho BiLSTM hoặc TCN. Các cấu hình còn lại dùng bộ mã hóa ResNet-1D chỉ nhìn epoch hiện
+    tại (128 đặc trưng) và TCN, được huấn luyện riêng cho từng điều kiện tín hiệu. Số trong ResNet-1D là số kênh đầu ra. \nguon{nhóm thực hiện}}
     \label{fig:pipeline}
 \end{figure}
 
@@ -113,6 +102,7 @@ Tín hiệu được đọc theo đơn vị vật lý microvolt. Mọi điều k
 sau bước đọc và lấy mẫu lại riêng của từng đoàn hệ và trước khi chia epoch. Phép lọc dùng bộ lọc Butterworth bậc 4,
 cài đặt dưới dạng các khâu bậc hai và lọc xuôi--ngược (pha không). Các phép tính lọc và chuẩn hóa dùng số thực 64 bit,
 còn đầu vào mô hình được lưu ở 32 bit.
+Hình~\ref{fig:preprocessing} tóm tắt các bước theo từng cấu hình và minh họa chúng trên một epoch thật.
 \begin{itemize}
 \item \leadin{Không lọc (\Edc{}, \Ecnn{} và \Ekl{})} không lọc, không cắt, không đổi thang.
 \item \leadin{Chỉ lọc thông dải (\El{})} lọc thông dải 0.5--30\,Hz.
@@ -136,6 +126,17 @@ Với \Ezb{}, thống kê tính trên toàn bản ghi. Ở Sleep-EDF, bản ghi 
 theo bản ghi của đầu vào \Ezb{} là 0.77 trên Sleep-EDF và khoảng 0.99 trên SHHS1. \Ezc{} được thêm (bản sửa đổi thứ hai) để loại sự
 lệch thang này. \Ezb{} dùng thống kê của bản ghi đích không nhãn; nó không cần nhãn nhưng phụ thuộc vào toàn bộ bản ghi
 đích, nên không hoàn toàn là suy luận độc lập từng epoch.
+
+\begin{figure}[!htbp]
+    \centering
+    \includegraphics[width=\textwidth]{fig_preprocessing.pdf}
+    \caption[{Tiền xử lý}]{\textbf{Tiền xử lý.} (a) Các bước áp cho từng cấu hình; chấm nghĩa là bước đó được dùng, ``$z$'' là chuẩn hóa $z$-score theo cả
+    bản ghi hoặc theo cửa sổ trượt 90 phút. SHHS1 được lấy mẫu lại từ 125\,Hz về 100\,Hz ở bước đọc. Bước cắt có trong quy trình nhưng
+    không mẫu nào vượt $\pm800\,\mu$V sau khi lọc. (b) Một epoch N2 của bản ghi SC4001E (Sleep-EDF) qua từng bước; dạng sóng sau bước lọc
+    giữ nguyên, chỉ thang đo thay đổi. (c) Đáp ứng biên độ của bộ lọc Butterworth bậc 4 sau khi lọc xuôi--ngược; vùng tô là dải
+    0.5--30\,Hz. \nguon{nhóm thực hiện, dữ liệu từ Sleep-EDF~\cite{kemp2000sleepEDF,physionetSleepEDF}}}
+    \label{fig:preprocessing}
+\end{figure}
 
 \subsection{Bảng cấu hình}
 
@@ -186,7 +187,8 @@ chữ gần nhất phía trên.
 \section{Kiến trúc chi tiết}
 \label{sec:m-arch}
 
-Mỗi bộ mã hóa nhận một epoch 30\,s gồm 3\,000 mẫu. Bảng~\ref{tab:architecture} cho kích thước từng lớp.
+Mỗi bộ mã hóa nhận một epoch 30\,s gồm 3\,000 mẫu. Bảng~\ref{tab:architecture} cho kích thước từng lớp;
+Hình~\ref{fig:arch-baseline} và~\ref{fig:arch-resnet} vẽ hai kiến trúc.
 
 \leadin{Bộ mã hóa của \Edc{} và \Ecnn{}} Bộ mã hóa gồm 15 CNN huấn luyện riêng: ba nhóm ngữ cảnh (epoch hiện tại, trước và sau;
 viết tắt C/P/N) nhân với năm hàm mất mát chuyên biệt theo lớp. Mỗi CNN có đầu ra năm lớp, không phải đầu ra nhị phân.
@@ -202,6 +204,25 @@ luận và đặc trưng được lưu đệm không kèm gradient.
 trường tiếp nhận 253 epoch theo Phương trình~\eqref{eq:rf}. Bản ghi đầy đủ là đơn vị chuỗi cho cả huấn luyện và suy
 luận; vị trí đệm của lô được che sau mỗi lớp con, và nhãn Unknown/Movement bị loại khỏi hàm mất mát nhưng giữ vị trí
 trong chuỗi.
+
+\begin{figure}[!htbp]
+    \centering
+    \includegraphics[width=\textwidth]{fig_baseline.pdf}
+    \caption[{Kiến trúc của \Edc{} (15-CNN-BiLSTM)}]{\textbf{Kiến trúc của \Edc{} (15-CNN-BiLSTM).} (a) Mỗi epoch trước, hiện tại và sau (P, C, N) đi qua năm CNN chuyên biệt theo lớp;
+    15 đầu ra softmax (mỗi chấm màu là xác suất của một giai đoạn) được nối thành 75 đặc trưng mỗi epoch cho mô hình chuỗi. \Ecnn{} thay BiLSTM bằng TCN ở Hình~\ref{fig:arch-resnet}d. (b) Các lớp
+    của một CNN và kích thước đầu ra (kênh $\times$ độ dài). ``Conv $k$, $C$'' là tích chập nhân $k$ với $C$ kênh ra; ``/$s$'' là bước $s$. Hypnogram minh họa vẽ từ nhãn chuyên gia. \nguon{nhóm thực hiện, theo thiết kế của~\cite{jadhav2024zleepanlystnet}; tín hiệu từ Sleep-EDF~\cite{kemp2000sleepEDF}}}
+    \label{fig:arch-baseline}
+\end{figure}
+
+\begin{figure}[!htbp]
+    \centering
+    \includegraphics[width=\textwidth]{fig_resnet_tcn.pdf}
+    \caption[{Kiến trúc ResNet-1D-TCN}]{\textbf{Kiến trúc ResNet-1D-TCN.} (a) Bộ mã hóa xử lý từng epoch riêng rẽ; TCN đọc chuỗi đặc trưng của cả bản ghi. (b) Bộ mã hóa
+    và kích thước đầu ra của từng lớp (kênh $\times$ độ dài). ``Conv $k$, $C$, /$s$'' là tích chập nhân $k$ với $C$ kênh ra, bước $s$. (c) Khối dư với bước $s$ ở
+    tích chập đầu và ở kết nối tắt. (d) TCN gồm sáu khối dư với độ giãn $d$ từ 1 đến 32. Khung xanh lá theo một epoch từ tín hiệu đến giai đoạn ngủ; hypnogram minh họa vẽ từ nhãn chuyên gia, không phải dự đoán.
+    BatchNorm (BN): chuẩn hóa theo lô; LayerNorm: chuẩn hóa theo lớp. \nguon{nhóm thực hiện, dữ liệu từ Sleep-EDF~\cite{kemp2000sleepEDF,physionetSleepEDF}}}
+    \label{fig:arch-resnet}
+\end{figure}
 
 \begin{table}[!htbp]
 \centering
@@ -313,6 +334,16 @@ Trên Sleep-EDF, dự đoán ngoài fold được gộp lại: mỗi đối tư�
 đoàn hệ đích được chấm bằng tổ hợp mười mô hình fold: xác suất lớp của mười mô hình được lấy trung bình ở độ chính xác
 64 bit trước khi chọn lớp. Không mô hình nào được khớp hay chọn trên dữ liệu đích. Vì Sleep-EDF dùng dự đoán ngoài fold
 còn đích dùng tổ hợp, chênh lệch điểm giữa hai loại đoàn hệ không phải là tác động riêng của dịch chuyển miền.
+
+\begin{figure}[!htbp]
+    \centering
+    \includegraphics[width=\textwidth]{fig_protocol.pdf}
+    \caption[{Giao thức đánh giá}]{\textbf{Giao thức đánh giá.} Sleep-EDF được chia mười fold theo người; mỗi vòng dùng tám fold để huấn luyện, một fold để kiểm định và
+    một fold để kiểm thử. Trên Sleep-EDF, mỗi người được chấm bởi mô hình không huấn luyện trên người đó. Các đoàn hệ đích được chấm
+    bằng trung bình xác suất lớp của mười mô hình, không khớp mô hình trên miền đích. \Ecnn{} chỉ được đánh giá trên mẫu SHHS1 thứ nhất và, trong
+    phân tích hậu kiểm, trên telemetry. \nguon{nhóm thực hiện}}
+    \label{fig:protocol}
+\end{figure}
 
 \subsection{Chỉ số và thống kê}
 

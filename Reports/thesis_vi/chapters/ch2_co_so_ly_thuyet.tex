@@ -74,6 +74,17 @@ thấp nhất \\
 \end{tabularx}
 \end{table}
 
+Hình~\ref{fig:stages} cho thấy các đặc điểm này trên tín hiệu thật của Sleep-EDF: biên độ sóng chậm của N3 lớn hơn hẳn N1, N2
+và REM, còn N1 và REM khó phân biệt nếu chỉ nhìn EEG. Các dao động lớn ở epoch W có thể do chớp mắt, vì Fpz nằm gần mắt.
+
+\begin{figure}[!htbp]
+    \centering
+    \includegraphics[width=\textwidth]{fig_stage_examples.pdf}
+    \caption[{Một epoch 30 giây của mỗi giai đoạn trên kênh Fpz-Cz}]{\textbf{Một epoch 30 giây của mỗi giai đoạn trên kênh Fpz-Cz.} Bản ghi SC4001E của Sleep-EDF, tín hiệu chưa lọc, cùng một
+    thang biên độ. Mỗi epoch nằm giữa đoạn liên tục dài nhất của giai đoạn đó trong bản ghi. \nguon{nhóm thực hiện, dữ liệu từ Sleep-EDF~\cite{kemp2000sleepEDF,physionetSleepEDF}}}
+    \label{fig:stages}
+\end{figure}
+
 \subsection{Các chỉ số giấc ngủ}
 
 Từ hypnogram có thể tính các chỉ số mô tả cấu trúc giấc ngủ, được dùng ở Mục~\ref{sec:kq-n3} để đánh giá mô hình
@@ -250,28 +261,12 @@ TCN của khóa luận có $k=3$ và sáu khối với $d_b\in\{1,2,4,8,16,32\}$
 rõ và ổn định hơn khi huấn luyện.
 
 \begin{figure}[!htbp]
-\centering
-\begin{tikzpicture}[x=0.62cm,y=1.05cm,
-  node/.style={circle,draw,minimum size=0.22cm,inner sep=0pt,fill=white},
-  act/.style={circle,draw,minimum size=0.22cm,inner sep=0pt,fill=blue!45}]
-\foreach \l/\name in {0/Đầu vào, 1/$d=1$, 2/$d=2$, 3/$d=4$}{
-  \node[anchor=east,font=\small] at (-0.6,\l) {\name};
-  \foreach \i in {0,...,16}{\node[node] (n\l-\i) at (\i,\l) {};}
-}
-\node[act] at (8,3) {};
-\foreach \j in {4,8,12}{\draw[-{Latex[length=1.5mm]},blue!60] (\j,2) -- (8,3);}
-\foreach \j in {2,4,6,8,10,12,14}{\node[act] at (\j,2){};}
-\foreach \c in {4,8,12}{\foreach \o in {-2,0,2}{\draw[blue!40] (\c+\o,1) -- (\c,2);}}
-\foreach \j in {1,...,15}{\node[act] at (\j,1){};}
-\foreach \c in {2,...,14}{\foreach \o in {-1,0,1}{\draw[blue!25] (\c+\o,0) -- (\c,1);}}
-\foreach \j in {1,...,15}{\node[act] at (\j,0){};}
-\end{tikzpicture}
-\caption[{Tích chập giãn không nhân quả với nhân $k=3$ và độ giãn $1,2,4$ (mỗi tầng vẽ một lớp). Một vị trí ở tầng
-trên cùng nhận thông tin từ 15 vị trí đầu vào. TCN của khóa luận dùng hai lớp mỗi khối và sáu độ giãn từ 1 đến 32,
-cho trường tiếp nhận 253 epoch theo Phương trình~\eqref{eq:rf}.}]{Tích chập giãn không nhân quả với nhân $k=3$ và độ giãn $1,2,4$ (mỗi tầng vẽ một lớp). Một vị trí ở tầng
-trên cùng nhận thông tin từ 15 vị trí đầu vào. TCN của khóa luận dùng hai lớp mỗi khối và sáu độ giãn từ 1 đến 32,
-cho trường tiếp nhận 253 epoch theo Phương trình~\eqref{eq:rf}. \nguon{nhóm thực hiện, vẽ theo mô tả TCN của~\cite{bai2018tcn}}}
-\label{fig:tcn}
+    \centering
+    \includegraphics[width=\textwidth]{fig_dilation.pdf}
+    \caption[{Tích chập giãn không nhân quả với nhân $k=3$ và độ giãn $d=1,2,4$}]{\textbf{Tích chập giãn không nhân quả với nhân $k=3$ và độ giãn $d=1,2,4$.} Mỗi tầng vẽ một lớp. Vị trí màu cam ở tầng trên cùng
+    nhận thông tin từ 15 vị trí đầu vào. TCN của khóa luận dùng hai lớp mỗi khối và sáu độ giãn từ 1 đến 32, cho trường tiếp nhận
+    253 epoch theo Phương trình~\eqref{eq:rf}. \nguon{nhóm thực hiện, vẽ theo mô tả TCN của~\cite{bai2018tcn}}}
+    \label{fig:tcn}
 \end{figure}
 
 \subsection{Huấn luyện mạng nơ-ron}

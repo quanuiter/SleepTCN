@@ -110,6 +110,17 @@ REM & 483 & 1\,542 & 1\,984 & 90 & 21\,736 \\
 \end{tabular}
 \end{table}
 
+Hình~\ref{fig:hypnogram} đặt dự đoán cạnh nhãn tham chiếu trên một bản ghi điển hình. Cả hai mô hình bám sát cấu trúc của đêm ngủ;
+lỗi tập trung ở chỗ chuyển giai đoạn và ở đoạn thức xen N1 cuối bản ghi.
+
+\begin{figure}[!htbp]
+    \centering
+    \includegraphics[width=\textwidth]{fig_hypnograms.pdf}
+    \caption[{Hypnogram của một bản ghi Sleep-EDF}]{\textbf{Hypnogram của một bản ghi Sleep-EDF.} (a) Nhãn tham chiếu; dự đoán ngoài fold của (b) \Edc{} và (c) \Elc{}, seed 42. Vạch đen dưới mỗi
+    hypnogram đánh dấu epoch dự đoán sai. Bản ghi SC4461F được chọn vì có \mf\ của \Elc{} đúng bằng trung vị của 153 bản ghi. \nguon{nhóm thực hiện, dữ liệu từ Sleep-EDF~\cite{kemp2000sleepEDF,physionetSleepEDF}}}
+    \label{fig:hypnogram}
+\end{figure}
+
 \subsection{Các đối chiếu từng bước xác định trước}
 
 Bảng~\ref{tab:edf-contrasts} trình bày bốn đối chiếu xác định trước ở hai seed. Thay BiLSTM bằng TCN (\Ecnn{}$-$\Edc{}, 0.0048)
@@ -235,11 +246,9 @@ xuôi cho một chuỗi 100 epoch. ---: không đo hoặc không tổng hợp.
 
 \begin{figure}[!htbp]
     \centering
-    \includegraphics[width=0.9\textwidth]{speedup_kl.pdf}
-    \caption[{\textbf{Tốc độ và hiệu năng của \Edc{}, \Elc{} và \Ezb{}.} Trục ngang: hệ số tăng tốc lan truyền xuôi trên GPU so với
-    \Edc{}. (Trái) \mf\ gộp ngoài fold trên Sleep-EDF; (phải) \mf\ trung bình theo đối tượng trên mẫu SHHS1 thứ nhất
-    (180 người), seed 42.}]{\textbf{Tốc độ và hiệu năng của \Edc{}, \Elc{} và \Ezb{}.} Trục ngang: hệ số tăng tốc lan truyền xuôi trên GPU so với
-    \Edc{}. (Trái) \mf\ gộp ngoài fold trên Sleep-EDF; (phải) \mf\ trung bình theo đối tượng trên mẫu SHHS1 thứ nhất
+    \includegraphics[width=\textwidth]{fig_speedup.pdf}
+    \caption[{Tốc độ và hiệu năng của \Edc{}, \Elc{} và \Ezb{}}]{\textbf{Tốc độ và hiệu năng của \Edc{}, \Elc{} và \Ezb{}.} Trục ngang: hệ số tăng tốc lan truyền xuôi trên GPU so với
+    \Edc{}. (a) \mf\ gộp ngoài fold trên Sleep-EDF; (b) \mf\ trung bình theo đối tượng trên mẫu SHHS1 thứ nhất
     (180 người), seed 42. \nguon{nhóm thực hiện}}
     \label{fig:speedup}
 \end{figure}
@@ -509,13 +518,8 @@ $1.8\times10^{-18}$).
 
 \begin{figure}[!htbp]
     \centering
-    \includegraphics[width=0.81\textwidth]{holdout_kl.pdf}
-    \caption[{\textbf{Các đối chiếu xác nhận so với biến thiên huấn luyện.} (a) Chênh lệch \mf\ trung bình theo
-    đối tượng của ba giả thuyết xác nhận trên mẫu SHHS1 thứ nhất (seed 42) và trên mẫu giữ lại (seed 42 và 123). (b) Chênh lệch
-    giữa hai seed huấn luyện của cùng cấu hình và \El{}$-$\Elc{} ở mỗi seed trên mẫu giữ lại. Vùng tô trong, $[-0.0189,
-    +0.0189]$, là chênh lệch tuyệt đối lớn nhất giữa năm seed \El{}; vùng ngoài, $[-0.0279, +0.0279]$, là chênh lệch đó
-    giữa năm seed \Ekl{}. Đó là khoảng quan sát được, không phải khoảng tin cậy hay biên tương đương. Thanh: khoảng bootstrap
-    95\% theo cụm đối tượng, không gồm biến thiên huấn luyện.}]{\textbf{Các đối chiếu xác nhận so với biến thiên huấn luyện.} (a) Chênh lệch \mf\ trung bình theo
+    \includegraphics[width=\textwidth]{fig_holdout.pdf}
+    \caption[{Các đối chiếu xác nhận so với biến thiên huấn luyện}]{\textbf{Các đối chiếu xác nhận so với biến thiên huấn luyện.} (a) Chênh lệch \mf\ trung bình theo
     đối tượng của ba giả thuyết xác nhận trên mẫu SHHS1 thứ nhất (seed 42) và trên mẫu giữ lại (seed 42 và 123). (b) Chênh lệch
     giữa hai seed huấn luyện của cùng cấu hình và \El{}$-$\Elc{} ở mỗi seed trên mẫu giữ lại. Vùng tô trong, $[-0.0189,
     +0.0189]$, là chênh lệch tuyệt đối lớn nhất giữa năm seed \El{}; vùng ngoài, $[-0.0279, +0.0279]$, là chênh lệch đó
@@ -629,12 +633,10 @@ dạng khóa luận khuyến nghị dùng thay cho \Elc{}.
 
 \begin{figure}[!htbp]
     \centering
-    \includegraphics[width=\textwidth]{seeds_kl.pdf}
-    \caption[{\textbf{Điểm của mọi cấu hình và seed huấn luyện.} (a) \mf\ gộp ngoài fold trên Sleep-EDF. (b) \mf\
+    \includegraphics[width=\textwidth]{fig_seeds.pdf}
+    \caption[{Điểm của mọi cấu hình và seed huấn luyện}]{\textbf{Điểm của mọi cấu hình và seed huấn luyện.} (a) \mf\ gộp ngoài fold trên Sleep-EDF. (b) \mf\
     trung bình theo đối tượng của tổ hợp mười mô hình trên mẫu SHHS1 giữ lại; \Ecnn{} không được đánh giá trên mẫu giữ lại.
-    Mỗi điểm là một lần huấn luyện đủ mười fold; \Ekl{} và \El{} có năm seed. Cả hai trục ngang trải 0.09.}]{\textbf{Điểm của mọi cấu hình và seed huấn luyện.} (a) \mf\ gộp ngoài fold trên Sleep-EDF. (b) \mf\
-    trung bình theo đối tượng của tổ hợp mười mô hình trên mẫu SHHS1 giữ lại; \Ecnn{} không được đánh giá trên mẫu giữ lại.
-    Mỗi điểm là một lần huấn luyện đủ mười fold; \Ekl{} và \El{} có năm seed. Cả hai trục ngang trải 0.09. \nguon{nhóm thực hiện}}
+    Mỗi điểm là một lần huấn luyện đủ mười fold; \Ekl{} và \El{} có năm seed. Thanh xám nối điểm thấp nhất và cao nhất. Cả hai trục ngang trải 0.09. \nguon{nhóm thực hiện}}
     \label{fig:seeds}
 \end{figure}
 
@@ -850,12 +852,10 @@ cho thấy với đầu vào không lọc, phần công suất dưới 0.5\,Hz c
 
 \begin{figure}[!htbp]
     \centering
-    \includegraphics[width=\textwidth]{psd_vi.pdf}
-    \caption[{\textbf{Phổ công suất của đầu vào mô hình.} Trung vị qua các bản ghi (đường) và khoảng tứ phân vị (vùng tô)
+    \includegraphics[width=\textwidth]{fig_psd.pdf}
+    \caption[{Phổ công suất của đầu vào mô hình}]{\textbf{Phổ công suất của đầu vào mô hình.} Trung vị qua các bản ghi (đường) và khoảng tứ phân vị (vùng tô)
     của mật độ phổ công suất Welch trong cửa sổ đánh giá, cho (a) đầu vào không lọc của \Edc{}, \Ecnn{} và \Ekl{} và (b) đầu vào thông dải
-    của \El{}. Đường đứt nét đánh dấu dải thông 0.5--30\,Hz. Mang tính mô tả; không dùng mô hình nào.}]{\textbf{Phổ công suất của đầu vào mô hình.} Trung vị qua các bản ghi (đường) và khoảng tứ phân vị (vùng tô)
-    của mật độ phổ công suất Welch trong cửa sổ đánh giá, cho (a) đầu vào không lọc của \Edc{}, \Ecnn{} và \Ekl{} và (b) đầu vào thông dải
-    của \El{}. Đường đứt nét đánh dấu dải thông 0.5--30\,Hz. Mang tính mô tả; không dùng mô hình nào. \nguon{nhóm thực hiện}}
+    của \El{}. Vùng nền xám đánh dấu dải thông 0.5--30\,Hz. Mang tính mô tả; không dùng mô hình nào. \nguon{nhóm thực hiện}}
     \label{fig:psd}
 \end{figure}
 
@@ -1052,10 +1052,9 @@ giao thức (phân tích phụ về lỗi N3), kỳ vọng tỷ lệ này vượ
 
 \begin{figure}[!htbp]
     \centering
-    \includegraphics[width=0.92\textwidth]{confusion_vi.pdf}
-    \caption[{\textbf{Ma trận nhầm lẫn của \Elc{} (seed 42) trên Sleep-EDF (ngoài fold) và 500 người SHHS1 giữ lại (tổ hợp mười
-    mô hình).} Mỗi ô là phần trăm epoch của một giai đoạn tham chiếu (hàng) được dự đoán là từng giai đoạn; mỗi hàng cộng lại
-    bằng 100\%. Viền cam đánh dấu N3$\rightarrow$N2.}]{\textbf{Ma trận nhầm lẫn của \Elc{} (seed 42) trên Sleep-EDF (ngoài fold) và 500 người SHHS1 giữ lại (tổ hợp mười
+    \includegraphics[width=\textwidth]{fig_confusion.pdf}
+    \caption[{Ma trận nhầm lẫn của \Elc{} (seed 42) trên Sleep-EDF (ngoài fold) và 500 người SHHS1 giữ lại (tổ hợp mười
+    mô hình)}]{\textbf{Ma trận nhầm lẫn của \Elc{} (seed 42) trên Sleep-EDF (ngoài fold) và 500 người SHHS1 giữ lại (tổ hợp mười
     mô hình).} Mỗi ô là phần trăm epoch của một giai đoạn tham chiếu (hàng) được dự đoán là từng giai đoạn; mỗi hàng cộng lại
     bằng 100\%. Viền cam đánh dấu N3$\rightarrow$N2. \nguon{nhóm thực hiện}}
     \label{fig:confusion}
@@ -1196,11 +1195,8 @@ lỗi.
 
 \begin{figure}[!htbp]
     \centering
-    \includegraphics[width=0.9\textwidth]{amplitude_vi.pdf}
-    \caption[{\textbf{Độ nhạy biên độ và AdaBN của \El{} (seed 42) trên mẫu SHHS1 giữ lại ($n=500$).} Đầu vào đã lọc được nhân
-    với 0.5--2 trong khi bộ mã hóa giữ thống kê BN đã lưu; $\times$1 là \El{} không đổi. AdaBN thay thống kê BN bằng thống kê
-    của epoch SHHS1 không nhãn. (a) Tỷ lệ N3$\rightarrow$N2 giảm đơn điệu khi biên độ tăng, nhưng độ thu hồi N3 chỉ tăng đến
-    $\times$1.5. (b) \mf\ trung bình theo đối tượng không vượt \El{} ở hệ số nào.}]{\textbf{Độ nhạy biên độ và AdaBN của \El{} (seed 42) trên mẫu SHHS1 giữ lại ($n=500$).} Đầu vào đã lọc được nhân
+    \includegraphics[width=\textwidth]{fig_amplitude.pdf}
+    \caption[{Độ nhạy biên độ và AdaBN của \El{} (seed 42) trên mẫu SHHS1 giữ lại ($n=500$)}]{\textbf{Độ nhạy biên độ và AdaBN của \El{} (seed 42) trên mẫu SHHS1 giữ lại ($n=500$).} Đầu vào đã lọc được nhân
     với 0.5--2 trong khi bộ mã hóa giữ thống kê BN đã lưu; $\times$1 là \El{} không đổi. AdaBN thay thống kê BN bằng thống kê
     của epoch SHHS1 không nhãn. (a) Tỷ lệ N3$\rightarrow$N2 giảm đơn điệu khi biên độ tăng, nhưng độ thu hồi N3 chỉ tăng đến
     $\times$1.5. (b) \mf\ trung bình theo đối tượng không vượt \El{} ở hệ số nào. \nguon{nhóm thực hiện}}
