@@ -63,9 +63,9 @@ def main():
         a, b = max((r for r in runs if labels[r[0]] == c), key=lambda r: r[1] - r[0])
         e = int(index[a + (b - a) // 2])
         part = slice(e * SPE, (e + 1) * SPE)
-        epochs[stage] = dict(epoch=e, raw=np.round(signal[part], 1).tolist(), bandpass=np.round(filtered[part], 1).tolist())
+        epochs[stage] = dict(epoch=e, raw=np.round(signal[part], 4).tolist(), bandpass=np.round(filtered[part], 4).tolist())
     n2 = epochs['N2']['epoch']
-    near = {k: np.round(signal[(n2 + d) * SPE:(n2 + d + 1) * SPE], 1).tolist() for k, d in (('n2_previous', -1), ('n2_next', 1))}
+    near = {k: np.round(signal[(n2 + d) * SPE:(n2 + d + 1) * SPE], 4).tolist() for k, d in (('n2_previous', -1), ('n2_next', 1))}
     # whole evaluation window as a min/max envelope, for thumbnails
     window = signal[index[0] * SPE:(index[-1] + 1) * SPE]
     chunk = window[:window.size // 600 * 600].reshape(600, -1)

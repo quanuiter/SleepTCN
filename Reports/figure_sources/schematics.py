@@ -290,6 +290,8 @@ def preprocessing(L, data, names):
                 ax.plot(x, y, 'o', ms=4.2, color=INK if k in (0, 5) else BLUE, zorder=3)
         if scale:
             S.text(ax, xs[4], y, scale, SMALL, zorder=4, bbox=dict(boxstyle='square,pad=0.15', fc=ROWS_MUTED if i % 2 == 0 else 'white', ec='none'))
+        if hp and lp:  # one band-pass filter, not two in series
+            ax.plot(xs[1:3], [y, y], color=BLUE, lw=2.2, zorder=2)
         if resample:
             ax.plot(xs[0], y, 'o', ms=4.2, color=INK, zorder=3)
             S.text(ax, 79, y, L('100 → 125 → 100 Hz, SHHS1 resampling filter', '100 → 125 → 100 Hz, bộ lọc lấy mẫu lại của SHHS1'), SMALL, zorder=4,
