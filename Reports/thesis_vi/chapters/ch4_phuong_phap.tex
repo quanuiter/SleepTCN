@@ -188,7 +188,7 @@ chữ gần nhất phía trên.
 \label{sec:m-arch}
 
 Mỗi bộ mã hóa nhận một epoch 30\,s gồm 3\,000 mẫu. Bảng~\ref{tab:architecture} cho kích thước từng lớp;
-Hình~\ref{fig:arch-baseline} và~\ref{fig:arch-resnet} vẽ hai kiến trúc.
+Hình~\ref{fig:arch-baseline} vẽ kiến trúc đối chứng; Hình~\ref{fig:arch-resnet} vẽ tổng quan ResNet-1D-TCN, còn Hình~\ref{fig:arch-encoder} và~\ref{fig:arch-tcn} vẽ chi tiết hai phần của nó.
 
 \leadin{Bộ mã hóa của \Edc{} và \Ecnn{}} Bộ mã hóa gồm 15 CNN huấn luyện riêng: ba nhóm ngữ cảnh (epoch hiện tại, trước và sau;
 viết tắt C/P/N) nhân với năm hàm mất mát chuyên biệt theo lớp. Mỗi CNN có đầu ra năm lớp, không phải đầu ra nhị phân.
@@ -209,19 +209,33 @@ trong chuỗi.
     \centering
     \includegraphics[width=\textwidth]{fig_baseline.pdf}
     \caption[{Kiến trúc của \Edc{} (15-CNN-BiLSTM)}]{\textbf{Kiến trúc của \Edc{} (15-CNN-BiLSTM).} (a) Mỗi epoch trước, hiện tại và sau (P, C, N) đi qua năm CNN chuyên biệt theo lớp;
-    15 đầu ra softmax (mỗi chấm màu là xác suất của một giai đoạn) được nối thành 75 đặc trưng mỗi epoch cho mô hình chuỗi. \Ecnn{} thay BiLSTM bằng TCN ở Hình~\ref{fig:arch-resnet}d. (b) Các lớp
-    của một CNN và kích thước đầu ra (kênh $\times$ độ dài). ``Conv $k$, $C$'' là tích chập nhân $k$ với $C$ kênh ra; ``/$s$'' là bước $s$. Hypnogram minh họa vẽ từ nhãn chuyên gia. \nguon{nhóm thực hiện, theo thiết kế của~\cite{jadhav2024zleepanlystnet}; tín hiệu từ Sleep-EDF~\cite{kemp2000sleepEDF}}}
+    15 đầu ra softmax (mỗi chấm màu là xác suất của một giai đoạn) được nối thành 75 đặc trưng mỗi epoch cho mô hình chuỗi. \Ecnn{} thay BiLSTM bằng TCN ở Hình~\ref{fig:arch-tcn}. (b) Các lớp
+    của một CNN và kích thước đầu ra (kênh $\times$ độ dài). ``Conv $k$, $C$'' là tích chập nhân $k$ với $C$ kênh ra; ``/$s$'' là bước $s$; các lớp trong một cột áp từ trên xuống. Hypnogram minh họa vẽ từ nhãn chuyên gia. \nguon{nhóm thực hiện, theo thiết kế của~\cite{jadhav2024zleepanlystnet}; tín hiệu từ Sleep-EDF~\cite{kemp2000sleepEDF}}}
     \label{fig:arch-baseline}
 \end{figure}
 
 \begin{figure}[!htbp]
     \centering
     \includegraphics[width=\textwidth]{fig_resnet_tcn.pdf}
-    \caption[{Kiến trúc ResNet-1D-TCN}]{\textbf{Kiến trúc ResNet-1D-TCN.} (a) Bộ mã hóa xử lý từng epoch riêng rẽ; TCN đọc chuỗi đặc trưng của cả bản ghi. (b) Bộ mã hóa
-    và kích thước đầu ra của từng lớp (kênh $\times$ độ dài). ``Conv $k$, $C$, /$s$'' là tích chập nhân $k$ với $C$ kênh ra, bước $s$. (c) Khối dư với bước $s$ ở
-    tích chập đầu và ở kết nối tắt. (d) TCN gồm sáu khối dư với độ giãn $d$ từ 1 đến 32. Khung xanh lá theo một epoch từ tín hiệu đến giai đoạn ngủ; hypnogram minh họa vẽ từ nhãn chuyên gia, không phải dự đoán.
-    BatchNorm (BN): chuẩn hóa theo lô; LayerNorm: chuẩn hóa theo lớp. \nguon{nhóm thực hiện, dữ liệu từ Sleep-EDF~\cite{kemp2000sleepEDF,physionetSleepEDF}}}
+    \caption[{Tổng quan ResNet-1D-TCN}]{\textbf{Tổng quan ResNet-1D-TCN.} Bộ mã hóa biến từng epoch thành một vectơ 128 chiều; TCN đọc chuỗi vectơ của cả bản ghi rồi
+    gán giai đoạn cho từng epoch. $T$ là số epoch. Hypnogram minh họa vẽ từ nhãn chuyên gia, không phải dự đoán. \nguon{nhóm thực hiện, dữ liệu từ Sleep-EDF~\cite{kemp2000sleepEDF,physionetSleepEDF}}}
     \label{fig:arch-resnet}
+\end{figure}
+
+\begin{figure}[!htbp]
+    \centering
+    \includegraphics[width=\textwidth]{fig_encoder.pdf}
+    \caption[{Bộ mã hóa ResNet-1D}]{\textbf{Bộ mã hóa ResNet-1D.} (a) Các lớp và kích thước đầu ra (kênh $\times$ độ dài). ``Conv $k$, /$s$'' là tích chập nhân $k$, bước $s$; các lớp
+    trong một cột áp từ trên xuống. (b) Khối dư, dùng chung cấu trúc cho cả ba khối; kết nối tắt là tích chập nhân 1. BatchNorm: chuẩn hóa theo lô. \nguon{nhóm thực hiện, dữ liệu từ Sleep-EDF~\cite{kemp2000sleepEDF,physionetSleepEDF}}}
+    \label{fig:arch-encoder}
+\end{figure}
+
+\begin{figure}[!htbp]
+    \centering
+    \includegraphics[width=\textwidth]{fig_tcn.pdf}
+    \caption[{Mô hình chuỗi TCN}]{\textbf{Mô hình chuỗi TCN.} (a) Sáu khối nối tiếp với độ giãn $d$ từ 1 đến 32, mỗi dự đoán nhìn 253 epoch. (b) Một khối TCN; ``Conv 3, $d$'' là tích chập
+    nhân 3 với độ giãn $d$. LayerNorm: chuẩn hóa theo lớp. \nguon{nhóm thực hiện}}
+    \label{fig:arch-tcn}
 \end{figure}
 
 \begin{table}[!htbp]

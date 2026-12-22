@@ -34,147 +34,180 @@ def night_strip(ax, data, x, y, w, h):
     S.trace(ax, x, y, w, h, env, '#27408B', 0.3, abs(env).max())
 
 
-# --------------------------------------------------------------------------- ResNet-1D-TCN
+# --------------------------------------------------------------------------- architecture drawings
 CURRENT = '#1E9E5A'  # the epoch being scored, in every architecture drawing
+SIGNAL = '#27408B'
+
+
+def row(ax, x, y, items, w, h=8, size=SMALL):
+    """Layers applied left to right, drawn as adjoining cells centred on y; returns the right edge."""
+    for kind, label in items:
+        ax.add_patch(S.Rectangle((x, y - h / 2), w, h, fc=S.LAYER[kind], ec=INK, lw=0.6, zorder=3))
+        S.text(ax, x + w / 2, y, label, size, zorder=4)
+        x += w
+    return x
+
+
+def chain(ax, y, items, gap, shape_y, x=1.0):
+    """Blocks joined by arrows. Each item: (width, draw(x), output shape). Returns the x range of every block."""
+    spans = []
+    for i, (w, draw, shape) in enumerate(items):
+        if i:
+            S.arrow(ax, (x - gap + 0.4, y), (x - 0.4, y))
+        draw(x)
+        if shape:
+            S.text(ax, x + w / 2, shape_y, shape, SMALL, color=MUTED)
+        spans.append((x, x + w))
+        x += w + gap
+    return spans
+
+
+def simple(ax, y, w, h, label, fill, edge=INK, size=SMALL):
+    return w, lambda x: S.box(ax, x, y - h / 2, w, h, label, fill, edge, size, r=0.5, z=3)
+
+
+def stack(ax, y, w, h, *items):
+    """Layers applied from top to bottom inside one block of the chain."""
+    return w, lambda x: S.layers(ax, x, y + h / 2, w, items, h=h / len(items))
+
+
+def simple_lines(ax, y, w, h, lines, fill, edge=INK):
+    def draw(x):
+        S.box(ax, x, y - h / 2, w, h, '', fill, edge, r=0.5, z=3)
+        for i, s in enumerate(lines):
+            S.text(ax, x + w / 2, y + (len(lines) / 2 - 0.5 - i) * 3.6, s, SMALL, zorder=4)
+    return w, draw
+
+
+def vector(ax, y, w, h, color=INK, n=7):
+    """One feature vector standing upright."""
+    def draw(x):
+        S.frame(ax, x, y - h / 2, w, h, color, lw=1.1 if color != INK else 0.6, z=4, fill='white')
+        for k in range(n):
+            ax.plot(x + w / 2, y - h / 2 + h * (k + 1) / (n + 1), 'o', ms=1.6, color=INK, mew=0, zorder=5)
+    return draw
 
 
 def resnet_tcn(L, data):
-    n, H = shapes(), 152
-    fig, ax = S.canvas(H)
-    epoch = data['epochs']['N2']['raw']
-    # (a) one recording from signal to stages
-    S.panel(ax, 1, H - 3, 'a', L('Whole model', 'Toàn bộ mô hình'))
-    cx, at = 21, 1 + 40 * data['n2_position']
-    S.text(ax, 1, 142.5, L('EEG, $T$ epochs of 30 s', 'EEG, $T$ epoch 30 s'), SMALL, ha='left')
-    night_strip(ax, data, 1, 127, 40, 13)
-    S.frame(ax, at - 1.1, 126, 2.2, 15, CURRENT)
-    S.dashed(ax, ((at - 1.1, 126), (9, 121)), ((at + 1.1, 126), (33, 121)))
-    S.frame(ax, 9, 110, 24, 11, CURRENT, fill='white', z=2)
-    S.trace(ax, 9.8, 110.8, 22.4, 9.4, epoch, '#27408B', 0.35)
-    S.text(ax, cx + 1.8, 107.7, '1 × 3000', SMALL, ha='left')
-    S.arrow(ax, (cx, 110), (cx, 105))
-    S.container(ax, 5, 94, 32, 11, fill=S.ENCODER)
-    S.text(ax, cx, 99.5, L('ResNet-1D\nencoder', 'Bộ mã hóa\nResNet-1D'), BASE)
-    S.arrow(ax, (cx, 94), (cx, 89.5))
-    S.dots(ax, 6, 84.7, 30, 4.8, edge=CURRENT, lw=1.1)
-    S.text(ax, cx + 1.8, 92, '1 × 128', SMALL, ha='left')
-    S.dashed(ax, ((6, 84.7), (18.7, 81)), ((36, 84.7), (23.3, 81)))
-    for i in range(-3, 4):
-        x = cx + i * 5.0 - 1.9
-        S.frame(ax, x, 68, 3.8, 13, CURRENT if i == 0 else INK, lw=1.3 if i == 0 else 0.6, z=3 if i else 4, fill='white')
-        for k in range(6):
-            if k != 3:
-                ax.plot(x + 1.9, 69.6 + k * 1.95, 'o', ms=1.4, color=INK, mew=0, zorder=5)
-            else:
-                ax.plot([x + 1.9] * 3, [69 + k * 1.95, 69.6 + k * 1.95, 70.2 + k * 1.95], 'o', ms=0.7, color=INK, mew=0, zorder=5)
-    S.text(ax, cx + 1.8, 66, '$T$ × 128', SMALL, ha='left')
-    S.arrow(ax, (cx, 68), (cx, 63.5))
-    S.container(ax, 5, 52.5, 32, 11, fill=S.SEQUENCE)
-    S.text(ax, cx, 58, L('TCN, 6 blocks\n253-epoch view', 'TCN, 6 khối,\nnhìn 253 epoch'), BASE)
-    S.arrow(ax, (cx, 52.5), (cx, 48.2))
-    mid, low = S.layers(ax, 9, 48.2, 24, [('dense', 'Linear 5'), ('soft', 'Softmax')])
-    S.text(ax, 35, mid[1], '$T$ × 5', SMALL, ha='left')
-    S.arrow(ax, (cx, low), (cx, low - 4.4))
-    S.hypnogram(ax, 1, 21.5, 40, 11, data['night_labels'], 0.6, '#27408B')
-    S.frame(ax, at - 1.1, 20.3, 2.2, 13.4, CURRENT)
-    S.dashed(ax, ((at - 1.1, 20.3), (9, 14.5)), ((at + 1.1, 20.3), (33, 14.5)))
-    S.box(ax, 7, 5, 28, 9.5, L('stage of the\nepoch: N2', 'giai đoạn của\nepoch: N2'), '#FFFFFF', CURRENT, SMALL, lw=1.1)
+    """Overview: one recording from signal to stages."""
+    fig, ax = S.canvas(47)
+    y, h, at = 25, 20, data['n2_position']
 
-    # (b) encoder
-    x, w, top = 54, 37, H - 1
-    S.container(ax, x, 2, w, top - 2, fill=S.ENCODER)
-    S.container(ax, x + w + 1, 2, 15.5, top - 2, fill=S.SHAPES)
-    S.panel(ax, x + 1.5, top - 4, 'b', L('Epoch encoder', 'Bộ mã hóa epoch'))
-    S.text(ax, x + w + 8.7, top - 4, L('Output', 'Đầu ra'), SMALL)
-    S.dashed(ax, ((37, 105), (x, top)), ((37, 94), (x, 2)))
-    bx, out = x + w / 2, x + w + 8.7
-    S.frame(ax, x + 7, 135.5, 23, 8, CURRENT, fill='white', z=2)
-    S.trace(ax, x + 7.6, 136, 21.8, 7, epoch, '#27408B', 0.35)
-    S.text(ax, out, 139.5, '1 × 3000', SMALL)
-    S.arrow(ax, (bx, 135.5), (bx, 132))
-    S.container(ax, x + 3, 105.5, w - 6, 26.5, L('Stem', 'Khối đầu vào'))
-    mid, low = S.layers(ax, x + 5, 126, w - 10, [('conv', 'Conv 50, /5, 32'), ('norm', 'BatchNorm'), ('act', 'ReLU'), ('pool', 'Max-pool 3, /2')])
-    for y, t in zip(mid, [n['stem']] * 3 + [n['pooled']]):
-        S.text(ax, out, y, f'32 × {t}', SMALL)
-    S.arrow(ax, (bx, 105.5), (bx, 101))
-    low = S.feature_map(ax, bx, 101, 32, n['pooled'])
-    S.arrow(ax, (bx, low), (bx, low - 4.6))
-    y = low - 4.6
-    S.container(ax, x + 3, y - 31, w - 6, 31, L('Residual blocks', 'Các khối dư'))
-    b = y - 6
-    for i, (label, size) in enumerate((('64', f'64 × {n["r1"]}'), ('128, /2', f'128 × {n["r2"]}'), ('128, /2', f'128 × {n["r3"]}'))):
-        S.box(ax, x + 5, b - 6, w - 10, 6, L(f'Block {i + 1}: ', f'Khối {i + 1}: ') + label, '#FFFFFF', '#2F6DA8', SMALL, lw=1.1, r=0.3, z=3)
-        S.text(ax, out, b - 3, size, SMALL)
-        if i == 1:
-            second = b
-        if i < 2:
-            S.arrow(ax, (bx, b - 6), (bx, b - 8.6))
-        b -= 8.6
-    y -= 31
-    S.arrow(ax, (bx, y), (bx, y - 4.4))
-    low = S.feature_map(ax, bx, y - 4.4, 128, n['r3'], w=11, n=9)
-    S.arrow(ax, (bx, low), (bx, low - 4))
-    mid, low = S.layers(ax, x + 5, low - 4, w - 10, [('pool', L('Global average pool', 'Gộp trung bình'))])
-    S.arrow(ax, (bx, low), (bx, low - 3))
-    S.dots(ax, x + 5, low - 7.4, w - 10, 4.4, edge=CURRENT, lw=1.1)
-    S.text(ax, out, low - 5.2, '128', SMALL)
-    low -= 7.4
-    S.arrow(ax, (bx, low), (bx, low - 2.8), color=GREY)
-    S.box(ax, x + 3, low - 12.4, w - 6, 9.6, fill=S.INNER, edge=GREY, ls=(0, (3, 2)), r=0.3, z=0.9)
-    S.text(ax, bx, low - 4.8, L('training only', 'chỉ khi huấn luyện'), 6.5, color=MUTED)
-    mid, _ = S.layers(ax, x + 5, low - 6.5, w - 10, [('dense', 'Dropout 0.5, Linear 5')], h=4.4)
-    S.text(ax, out, mid[0], '5', SMALL)
+    def eeg(x):
+        night_strip(ax, data, x, y - 8, 29, 16)
+        S.frame(ax, x + 29 * at - 0.9, y - h / 2, 1.8, h, CURRENT)
 
-    ax.add_patch(S.Rectangle((x + 3.2, second - 7), w + 13.3, 8, fc='#B4D0EA', ec='none', zorder=0.9))
-    # (c) residual block of the encoder
-    x, w, y0 = 113, 41, 81
-    S.container(ax, x, y0, w, top - y0, fill=S.INNER)
-    S.panel(ax, x + 1.5, top - 4, 'c', L('Residual block', 'Khối dư'))
-    S.dashed(ax, ((107.5, second + 1), (x, top)), ((107.5, second - 7), (x, y0)))
-    lx, lw, c = x + 3, 20, x + 13
-    S.arrow(ax, (c, top - 7), (c, top - 14))
-    mid, low = S.layers(ax, lx, top - 14, lw, [('conv', 'Conv 7, /$s$'), ('norm', 'BatchNorm'), ('act', 'ReLU')], h=5.2)
-    S.arrow(ax, (c, low), (c, low - 4.4))
-    mid2, low = S.layers(ax, lx, low - 4.4, lw, [('conv', 'Conv 7'), ('norm', 'BatchNorm')], h=5.2)
-    S.arrow(ax, (c, low), (c, low - 4))
-    S.plus(ax, c, low - 5.7)
-    sx = x + 32.5
-    S.arrow(ax, (c, top - 10), (sx, top - 10), (sx, mid[2]))
-    _, sb = S.layers(ax, sx - 7, mid[2], 14, [('conv', 'Conv 1, /$s$'), ('norm', 'BN')], h=5.2)
-    S.arrow(ax, (sx, sb), (sx, low - 5.7), (c + 1.7, low - 5.7))
-    S.arrow(ax, (c, low - 7.4), (c, low - 11.4))
-    _, low = S.layers(ax, lx, low - 11.4, lw, [('act', 'ReLU')], h=5.2)
-    S.arrow(ax, (c, low), (c, low - 5))
+    def features(x):
+        for i in range(5):
+            vector(ax, y, 2.6, h, CURRENT if i == 2 else INK)(x + i * 3.6)
 
-    # (d) TCN
-    top = 78
-    S.container(ax, x, 2, w, top - 2, fill=S.SEQUENCE)
-    S.panel(ax, x + 1.5, top - 4, 'd', L('TCN', 'TCN'))
-    lx, lw, c = x + 1.6, 13.5, x + 8.35
-    _, low = S.layers(ax, lx, top - 8, lw, [('dense', 'Linear 128'), ('norm', 'LayerNorm'), ('act', 'GELU')], h=4.4, size=6.5)
-    edge = []
-    for d in (1, 2, 4, 8, 16, 32):
-        S.arrow(ax, (c, low), (c, low - 2.6))
-        S.box(ax, lx, low - 7.6, lw, 5, f'$d$ = {d}', '#FFFFFF', ORANGE, SMALL, lw=1.1, r=0.3, z=3)
-        edge.append(low - 2.6)
-        low -= 7.6
-    S.arrow(ax, (c, low), (c, low - 2.8))
-    S.text(ax, c, low - 4.2, '$T$ × 128', 6.5)
-    gx, gw, gt, gb = x + 18.5, 21, top - 13, 7.5
-    S.container(ax, gx, gb, gw, gt - gb, fill=S.INNER)
-    S.dashed(ax, ((lx + lw, edge[2]), (gx, gt)), ((lx + lw, edge[2] - 5), (gx, gb)), z=1.2)
-    bx, bw = gx + 1.4, 15
-    c = bx + bw / 2
-    S.arrow(ax, (c, gt + 4.5), (c, gt - 5.6))
+    def stages(x):
+        S.hypnogram(ax, x, y - 6.5, 29, 13, data['night_labels'], 0.6, SIGNAL)
+        S.frame(ax, x + 29 * at - 0.9, y - h / 2, 1.8, h, CURRENT)
+    items = [(29, eeg, '$T$ × 3000'),
+             (*simple(ax, y, 23, h, L('ResNet-1D\nencoder', 'Bộ mã hóa\nResNet-1D'), S.ENCODER, size=BASE), None),
+             (17, features, '$T$ × 128'), (*simple(ax, y, 15, h, 'TCN', S.SEQUENCE, size=BASE), None),
+             (*stack(ax, y, 15, h, ('dense', 'Linear 5'), ('soft', 'Softmax')), None), (29, stages, '$T$ × 5')]
+    spans = chain(ax, y, items, 5, 10.5)
+    heads = [L('EEG recording,\n$T$ epochs of 30 s', 'Bản ghi EEG,\n$T$ epoch 30 s'), L('each epoch\nseparately', 'từng epoch\nriêng rẽ'),
+             L('one vector\nper epoch', 'mỗi epoch\nmột vectơ'), L('whole\nsequence', 'cả chuỗi\nepoch'), L('each\nepoch', 'từng\nepoch'),
+             L('sleep stages', 'giai đoạn ngủ')]
+    for (a, b), s in zip(spans, heads):
+        S.text(ax, (a + b) / 2, 40.5, s, SMALL)
+    ax.plot([1, 4], [4, 4], color=CURRENT, lw=1.6)
+    S.text(ax, 5.5, 4, L('the same epoch at each step', 'cùng một epoch qua các bước'), SMALL, ha='left')
+    return fig
+
+
+def bracket(ax, a, b, top, box):
+    """Shade between the repeated blocks a-b and the panel that shows one of them."""
+    x0, x1, y = box
+    ax.add_patch(S.plt.Polygon([(a, top), (b, top), (x1, y), (x0, y)], closed=True, fc='#EDF1F5', ec='none', zorder=0.3))
+
+
+def draw_encoder(ax, L, data, y0, letters='ab'):
+    n, y, h = shapes(), y0 + 56, 19
+    S.panel(ax, 1, y0 + 76, letters[0], L('Epoch encoder', 'Bộ mã hóa epoch'))
+
+    def epoch(x):
+        S.frame(ax, x, y - 5.5, 19, 11, CURRENT, fill='white', z=2)
+        S.trace(ax, x + 0.8, y - 4.7, 17.4, 9.4, data['epochs']['N2']['raw'], SIGNAL, 0.35)
+    block = lambda i, c, s: simple_lines(ax, y, 17.5, h, (L(f'Block {i}', f'Khối {i}'), L(f'{c} channels', f'{c} kênh'), f'$s$ = {s}'), S.ENCODER, BLUE)
+    items = [(19, epoch, '1 × 3000'),
+             (*stack(ax, y, 22, h, ('conv', 'Conv 50, /5'), ('norm', 'BatchNorm'), ('act', 'ReLU'), ('pool', 'Max-pool 3, /2')), f'32 × {n["pooled"]}'),
+             (*block(1, 64, 1), f'64 × {n["r1"]}'), (*block(2, 128, 2), f'128 × {n["r2"]}'), (*block(3, 128, 2), f'128 × {n["r3"]}'),
+             (*simple_lines(ax, y, 18, h, L(('Global', 'average', 'pool'), ('Gộp', 'trung bình', 'toàn cục')), S.LAYER['pool']), None),
+             (3, vector(ax, y, 3, h, CURRENT), '128')]
+    spans = chain(ax, y, items, 6, y + 13)
+    a, b = spans[2][0], spans[4][1]
+    bracket(ax, a, b, y - h / 2 - 0.8, (1, 154, y0 + 37))
+    # one residual block
+    ax.add_patch(S.Rectangle((1, y0 + 1), 153, 36, fc='#EDF1F5', ec='none', zorder=0.3))
+    S.panel(ax, 4, y0 + 32.5, letters[1], L('Residual block (blocks 1 to 3)', 'Khối dư (khối 1 đến 3)'))
+    y = y0 + 20.5
+    S.arrow(ax, (6, y), (18, y))
+    x = row(ax, 18, y, [('conv', 'Conv 7, /$s$'), ('norm', 'BatchNorm'), ('act', 'ReLU')], 17)
+    S.arrow(ax, (x, y), (x + 7, y))
+    x = row(ax, x + 7, y, [('conv', 'Conv 7'), ('norm', 'BatchNorm')], 17)
+    S.arrow(ax, (x, y), (x + 8, y))
+    c = x + 9.7
+    S.plus(ax, c, y)
+    low = y - 13
+    S.arrow(ax, (11, y), (11, low), (51, low))
+    r = row(ax, 51, low, [('conv', 'Conv 1, /$s$'), ('norm', 'BatchNorm')], 17)
+    S.arrow(ax, (r, low), (c, low), (c, y - 1.7))
+    S.arrow(ax, (c + 1.7, y), (c + 9, y))
+    x = row(ax, c + 9, y, [('act', 'ReLU')], 14)
+    S.arrow(ax, (x, y), (x + 9, y))
+
+
+def draw_tcn(ax, L, y0, letters='ab'):
+    y, h = y0 + 56, 19
+    S.panel(ax, 1, y0 + 76, letters[0], L('TCN and classifier', 'TCN và lớp phân loại'))
+
+    def features(x):
+        for i in range(3):
+            vector(ax, y, 2.4, h, CURRENT if i == 1 else INK)(x + i * 3.3)
+    items = [(9, features, '$T$ × 128'), (*stack(ax, y, 17, h, ('dense', 'Linear 128'), ('norm', 'LayerNorm'), ('act', 'GELU')), '$T$ × 128')]
+    items += [(*simple(ax, y, 10.5, h, f'$d$ = {d}', S.SEQUENCE, ORANGE), None) for d in (1, 2, 4, 8, 16, 32)]
+    items += [(*stack(ax, y, 19, h, ('drop', 'Dropout 0.2'), ('dense', 'Linear 5'), ('soft', 'Softmax')), '$T$ × 5')]
+    spans = chain(ax, y, items, 5.6, y + 13)
+    a, b = spans[2][0], spans[7][1]
+    S.text(ax, (a + b) / 2, y + 13, L('six blocks, each $T$ × 128', 'sáu khối, mỗi khối ra $T$ × 128'), SMALL, color=MUTED)
+    bracket(ax, a, b, y - h / 2 - 0.8, (1, 154, y0 + 37))
+    ax.add_patch(S.Rectangle((1, y0 + 1), 153, 36, fc='#EDF1F5', ec='none', zorder=0.3))
+    S.panel(ax, 4, y0 + 32.5, letters[1], L('TCN block with dilation $d$', 'Khối TCN với độ giãn $d$'))
+    y = y0 + 20.5
     unit = [('conv', 'Conv 3, $d$'), ('norm', 'LayerNorm'), ('act', 'GELU'), ('drop', 'Dropout 0.2')]
-    _, low = S.layers(ax, bx, gt - 5.6, bw, unit, h=4.3, size=6.5)
-    S.arrow(ax, (c, low), (c, low - 3))
-    _, low = S.layers(ax, bx, low - 3, bw, unit, h=4.3, size=6.5)
-    S.arrow(ax, (c, low), (c, low - 3))
-    S.plus(ax, c, low - 4.7)
-    sx = gx + gw - 1.8
-    S.arrow(ax, (c, gt - 2.6), (sx, gt - 2.6), (sx, low - 4.7), (c + 1.7, low - 4.7))
-    S.arrow(ax, (c, low - 6.4), (c, gb - 3.6))
+    S.arrow(ax, (4, y), (12, y))
+    x = row(ax, 12, y, unit, 14.6)
+    S.arrow(ax, (x, y), (x + 5, y))
+    x = row(ax, x + 5, y, unit, 14.6)
+    S.arrow(ax, (x, y), (x + 4.8, y))
+    c, low = x + 6.5, y - 12
+    S.plus(ax, c, y)
+    S.arrow(ax, (8, y), (8, low), (c, low), (c, y - 1.7))
+    S.text(ax, (8 + c) / 2, low + 2.2, L('identity', 'giữ nguyên'), SMALL, color=MUTED)
+    S.arrow(ax, (c + 1.7, y), (152, y))
+
+
+def encoder(L, data):
+    fig, ax = S.canvas(80)
+    draw_encoder(ax, L, data, 0)
+    return fig
+
+
+def tcn(L, data):
+    fig, ax = S.canvas(80)
+    draw_tcn(ax, L, 0)
+    return fig
+
+
+def layers_detail(L, data):
+    """Encoder and TCN on one page-wide figure, for the paper."""
+    fig, ax = S.canvas(166)
+    draw_encoder(ax, L, data, 86)
+    draw_tcn(ax, L, 0, 'cd')
     return fig
 
 
@@ -183,80 +216,53 @@ CONTEXT = dict(P='#D9762B', C=CURRENT, N='#B5485D')
 
 
 def baseline(L, data):
-    n, H = shapes(), 142
+    n, H = shapes(), 145
     fig, ax = S.canvas(H)
     five = [STAGE_COLOR[s] for s in STAGES]
     S.panel(ax, 1, H - 3, 'a', L('Whole model', 'Toàn bộ mô hình'))
-    night_strip(ax, data, 8, 119, 80, 13)
-    S.text(ax, 48, 134.5, L('EEG, $T$ epochs of 30 s', 'EEG, $T$ epoch 30 s'), SMALL)
-    at = 8 + 80 * data['n2_position']
-    groups = [('P', L('previous epoch', 'epoch trước'), 16, data['n2_previous'], -1), ('C', L('current epoch', 'epoch hiện tại'), 48, data['epochs']['N2']['raw'], 0),
-              ('N', L('next epoch', 'epoch sau'), 80, data['n2_next'], 1)]
-    for code, label, c, sig, k in groups:
-        color = CONTEXT[code]
-        rx = at + k * 2.9
-        S.frame(ax, rx - 1.2, 118, 2.4, 15, color)
-        S.dashed(ax, ((rx - 1.2, 118), (c - 12, 112)), ((rx + 1.2, 118), (c + 12, 112)), color=color)
-        S.frame(ax, c - 12, 101.5, 24, 10.5, color, fill='white', z=2)
-        S.trace(ax, c - 11.2, 102.2, 22.4, 9, sig, '#27408B', 0.35)
-        S.arrow(ax, (c, 101.5), (c, 97))
-        S.container(ax, c - 14.5, 61.5, 29, 35.5, f'{code}: {label}', S.ENCODER, SMALL)
+    groups = [('P', L('previous epoch', 'epoch trước'), 1, data['n2_previous']), ('C', L('current epoch', 'epoch hiện tại'), 53, data['epochs']['N2']['raw']),
+              ('N', L('next epoch', 'epoch sau'), 105, data['n2_next'])]
+    w, limit = 49, max(np.abs(sig).max() for _, _, _, sig in groups)
+    for code, label, x, sig in groups:
+        color, c = CONTEXT[code], x + w / 2
+        S.text(ax, c, 133, f'{code}: {label}', SMALL)
+        S.frame(ax, x, 116, w, 14, color, fill='white', z=2)
+        S.trace(ax, x + 0.8, 116.8, w - 1.6, 12.4, sig, SIGNAL, 0.4, limit)
+        S.arrow(ax, (c, 116), (c, 110))
+        S.container(ax, x, 95, w, 15, fill=S.ENCODER)
+        S.text(ax, c, 106.8, L('five CNNs', 'năm CNN'), SMALL)
         for j, stage in enumerate(STAGES):
-            y = 90.6 - j * 5.7
-            S.box(ax, c - 12.8, y - 4.6, 13.6, 4.6, f'CNN {stage}', '#FFFFFF', '#2F6DA8', SMALL, r=0.3, z=3, lw=0.8)
-            S.arrow(ax, (c + 0.8, y - 2.3), (c + 3, y - 2.3), lw=0.6)
-            S.dots(ax, c + 3, y - 3.9, 10.2, 3.2, five, frame='all', lw=0.5)
-        S.arrow(ax, (c, 61.5), (c, 57.5))
-        S.dots(ax, c - 13, 53, 26, 4.5, five, edge=color, lw=1.1)
-        S.text(ax, c + 1.2, 59.6, '25', SMALL, ha='left')
-        ax.plot([c, c], [53, 50], color=INK, lw=0.8)
-        S.dots(ax, c - 13, 40, 26, 3.9, five, edge=color, lw=0.8)
-    ax.plot([16, 80], [50, 50], color=INK, lw=0.8)
-    S.arrow(ax, (48, 50), (48, 45.5))
-    S.box(ax, 1.5, 38.4, 93, 7.1, fill='#FFFFFF', r=0.9, z=2, lw=0.9)
-    S.text(ax, 50, 48, L('75 features per epoch', '75 đặc trưng mỗi epoch'), SMALL, ha='left')
-    S.arrow(ax, (48, 38.4), (48, 34.6))
-    ax.add_patch(S.Rectangle((34, 27.9), 28, 6.7, fc=S.SEQUENCE, ec=INK, lw=0.6, zorder=3))
-    S.text(ax, 48, 31.2, 'BiLSTM 128 × 2', BASE, zorder=4)
-    mid, low = S.layers(ax, 34, 27.8, 28, [('dense', 'Linear 5'), ('soft', 'Softmax')], h=4.4)
-    S.text(ax, 63.5, 31.2, '$T$ × 256', SMALL, ha='left')
-    S.text(ax, 63.5, mid[1], '$T$ × 5', SMALL, ha='left')
-    S.text(ax, 32.5, 31.2, L('or the TCN', 'hoặc TCN'), SMALL, ha='right', color=MUTED)
-    S.arrow(ax, (48, low), (48, low - 3.8))
-    S.hypnogram(ax, 8, 3.5, 80, 10, data['night_labels'], 0.6, '#27408B')
-    S.frame(ax, at - 1.2, 2.3, 2.4, 12.4, CURRENT)
+            S.box(ax, x + 2 + j * 9.2, 97, 8.2, 6.5, stage, '#FFFFFF', BLUE, SMALL, r=0.3, z=3, lw=0.8)
+        S.arrow(ax, (c, 95), (c, 87.5))
+        S.text(ax, c + 1.5, 91.3, '25', SMALL, ha='left', color=MUTED)
+        S.dots(ax, x + 4, 80.5, w - 8, 5, five, edge=color, lw=1.1)
+    S.box(ax, 1, 78.5, 153, 9, fill='#FFFFFF', r=0.6, z=1.6)
+    # sequence model, left to right
+    y = 59.5
+    S.arrow(ax, (25.5, 78.5), (25.5, y + 6))
+    S.text(ax, 27, 72, L('75 features per epoch', '75 đặc trưng mỗi epoch'), SMALL, ha='left', color=MUTED)
+    S.box(ax, 5, y - 6, 41, 12, L('BiLSTM 128 × 2\n(or the TCN)', 'BiLSTM 128 × 2\n(hoặc TCN)'), S.SEQUENCE, INK, BASE, r=0.5, z=3)
+    S.arrow(ax, (46, y), (62, y))
+    S.text(ax, 54, y + 2.6, '$T$ × 256', SMALL, color=MUTED)
+    stack(ax, y, 26, 12, ('dense', 'Linear 5'), ('soft', 'Softmax'))[1](62)
+    S.arrow(ax, (88, y), (102, y))
+    S.text(ax, 95, y + 2.6, '$T$ × 5', SMALL, color=MUTED)
+    S.hypnogram(ax, 105, y - 6, 49, 12, data['night_labels'], 0.6, SIGNAL)
+    S.frame(ax, 105 + 49 * data['n2_position'] - 0.9, y - 7.5, 1.8, 15, CURRENT)
 
     # (b) one CNN
-    x, w, top = 100, 37.5, H - 1
-    S.container(ax, x, 1.5, w, top - 1.5, fill=S.ENCODER)
-    S.container(ax, x + w + 1, 1.5, 16, top - 1.5, fill=S.SHAPES)
-    S.dashed(ax, ((94.5, 97), (x, top)), ((94.5, 61.5), (x, 1.5)))
-    S.panel(ax, x + 1.5, top - 4, 'b', L('One CNN', 'Một CNN'))
-    out, bx = x + w + 9, x + w / 2
-    S.text(ax, out, top - 4, L('Output', 'Đầu ra'), SMALL)
-    S.frame(ax, x + 7, 125.5, 23.5, 8, CURRENT, fill='white', z=2)
-    S.trace(ax, x + 7.6, 126, 22.3, 7, data['epochs']['N2']['raw'], '#27408B', 0.35)
-    S.text(ax, out, 129.5, '1 × 3000', SMALL)
-    y = 125.5
-    for i, (k, c, before, after, last) in enumerate(((55, 10, 3000, n['c1'], n['c1']), (25, 5, n['c1'], n['c2'], n['c2']))):
-        S.arrow(ax, (bx, y), (bx, y - 3.2))
-        y -= 3.2
-        S.container(ax, x + 3, y - 25.6, w - 6, 25.6, L(f'Convolution stage {i + 1}', f'Tầng tích chập {i + 1}'))
-        mid, _ = S.layers(ax, x + 5, y - 5.6, w - 10, [('conv', f'Conv {k}, {c}'), ('act', 'ReLU'), ('norm', 'BatchNorm'), ('pool', 'Max-pool 16, /16')])
-        for m, length in zip(mid, (before, before, before, after)):
-            S.text(ax, out, m, f'{c} × {length}', SMALL)
-        y -= 25.6
-        S.arrow(ax, (bx, y), (bx, y - 3))
-        y = S.feature_map(ax, bx, y - 3, c, after, n=10 if i == 0 else 5, w=17 if i == 0 else 10, step=0.6, h=3.8)
-    S.arrow(ax, (bx, y), (bx, y - 3))
-    mid, y = S.layers(ax, x + 5, y - 3, w - 10, [('flat', L('Flatten', 'Làm phẳng'))])
-    S.text(ax, out, mid[0], str(5 * n['c2']), SMALL)
-    S.arrow(ax, (bx, y), (bx, y - 3))
-    mid, y = S.layers(ax, x + 5, y - 3, w - 10, [('dense', 'Linear 10'), ('act', 'ReLU'), ('dense', 'Linear 5'), ('soft', 'Softmax')])
-    for m, t in zip(mid, ('10', '10', '5', '5')):
-        S.text(ax, out, m, t, SMALL)
-    S.arrow(ax, (bx, y), (bx, y - 3))
-    S.dots(ax, bx - 8, y - 7.2, 16, 4.2, five, frame='all')
+    ax.add_patch(S.Rectangle((1, 1), 153, 42, fc='#EDF1F5', ec='none', zorder=0.3))
+    S.panel(ax, 4, 38.5, 'b', L('One of the 15 CNNs', 'Một trong 15 CNN'))
+    y, h = 14, 19
+
+    def epoch(x):
+        S.frame(ax, x, y - 5.5, 19, 11, CURRENT, fill='white', z=2)
+        S.trace(ax, x + 0.8, y - 4.7, 17.4, 9.4, data['epochs']['N2']['raw'], SIGNAL, 0.35)
+    conv = lambda k, c: stack(ax, y, 24, h, ('conv', f'Conv {k}, {c}'), ('act', 'ReLU'), ('norm', 'BatchNorm'), ('pool', 'Max-pool 16, /16'))
+    items = [(19, epoch, '1 × 3000'), (*conv(55, 10), f'10 × {n["c1"]}'), (*conv(25, 5), f'5 × {n["c2"]}'),
+             (*simple(ax, y, 17, h, L('Flatten', 'Làm phẳng'), S.LAYER['flat']), str(5 * n['c2'])),
+             (*stack(ax, y, 15, h, ('dense', 'Linear 10'), ('act', 'ReLU')), '10'), (*stack(ax, y, 15, h, ('dense', 'Linear 5'), ('soft', 'Softmax')), '5')]
+    chain(ax, y, items, 6, y + 13, x=5)
     return fig
 
 
