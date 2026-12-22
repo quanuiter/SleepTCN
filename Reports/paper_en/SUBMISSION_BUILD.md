@@ -5,7 +5,8 @@ standalone supplement, bibliography, figure assets, vector plot source and edita
 No raw data, participant identifiers, predictions or internal audit documents are included.
 
 Revision, 22 December 2026: every main-text figure and the amplitude figure of the supplement were redrawn
-in one style, and two figures were added: preprocessing (Fig. 2) and the ResNet-1D-TCN architecture (Fig. 3).
+in one style, and three figures were added: preprocessing (Fig. 2), an overview of the ResNet-1D-TCN (Fig. 3)
+and its layers (Fig. 4).
 Captions follow the new drawings. The builders are in `Reports/figure_sources/` of the project repository. The
 example signal is Sleep-EDF recording SC4001E; no SHHS recording is shown. No reported value changed. Main
 text 20 pages, supplement 32 pages.

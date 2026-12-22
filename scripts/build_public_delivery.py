@@ -19,7 +19,7 @@ VI = 'Reports/paper_vi_translation/'
 EN_ENTRIES = (
     'main.tex', 'supplement.tex', 'references.bib', 'ieeetr-doi.bst', 'highlights.txt',
     'figures/fig_study_design.pdf', 'figures/fig_preprocessing.pdf',
-    'figures/fig_resnet_tcn.pdf', 'figures/fig_holdout.pdf', 'figures/fig_seeds.pdf',
+    'figures/fig_resnet_tcn.pdf', 'figures/fig_layers.pdf', 'figures/fig_holdout.pdf', 'figures/fig_seeds.pdf',
     'figures/fig_psd.pdf', 'figures/fig_confusion.pdf', 'figures/fig_amplitude.pdf',
     'figures/gate8_feature_silhouette_en.pdf',
     'figures/gate8_context_ablation_effects_en.pdf',

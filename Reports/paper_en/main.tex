@@ -310,7 +310,7 @@ E0 is the reimplemented baseline: fifteen CNN branches, one per stage and per cu
 next epoch, produce 75 softmax features per epoch for a BiLSTM with 128 hidden units per direction.
 E1 replaces the BiLSTM by a non-causal six-block TCN with a 253-epoch receptive field. E2, E3, E4 and
 E6 use a ResNet-1D encoder that produces 128 features from the current epoch only, followed by the same TCN
-(Fig.~\ref{fig:architecture}).
+(Figs.~\ref{fig:architecture} and~\ref{fig:layers}).
 All models are offline: they use future context, and zero-phase filtering uses future samples.
 Layer dimensions and hyperparameters are given in Supplementary Methods S1.
 
@@ -342,14 +342,20 @@ Layer dimensions and hyperparameters are given in Supplementary Methods S1.
 \begin{figure}[!t]
     \centering
     \includegraphics[width=\textwidth]{./figures/fig_resnet_tcn.pdf}
-    \caption{\textbf{ResNet-1D-TCN architecture.} (a) The encoder processes each epoch separately and the TCN
-    reads the feature sequence of the whole recording. Green frames follow one epoch. The signal is Sleep-EDF
-    recording SC4001E~\cite{kemp2000sleepEDF,physionetSleepEDF}; the hypnogram shows its expert labels, not
-    predictions. (b) Encoder layers and output sizes (channels $\times$ length). ``Conv $k$, /$s$, $C$'' is a
-    convolution with kernel $k$, stride $s$ and $C$ output channels. (c) Residual block with stride $s$ in the
-    first convolution and in the shortcut. (d) TCN with six residual blocks of dilation $d$ from 1 to 32.
-    BN: batch normalisation.}
+    \caption{\textbf{ResNet-1D-TCN.} The encoder turns each epoch into a 128-dimensional vector; the TCN reads the
+    sequence of the whole recording and each of its $T$ epochs is assigned a stage. The signal is Sleep-EDF recording
+    SC4001E~\cite{kemp2000sleepEDF,physionetSleepEDF}; the hypnogram shows its expert labels, not predictions.}
     \label{fig:architecture}
+\end{figure}
+
+\begin{figure}[!t]
+    \centering
+    \includegraphics[width=\textwidth]{./figures/fig_layers.pdf}
+    \caption{\textbf{Layers of the ResNet-1D-TCN.} (a) Encoder with output sizes (channels $\times$ length). ``Conv $k$,
+    /$s$'' is a convolution with kernel $k$ and stride $s$; layers in a column apply from top to bottom. (b) Residual
+    block, the same for all three blocks. (c) TCN with six blocks of dilation $d$ and the classifier. (d) TCN block;
+    ``Conv 3, $d$'' is a convolution with kernel 3 and dilation $d$.}
+    \label{fig:layers}
 \end{figure}
 
 \begin{table}[t]

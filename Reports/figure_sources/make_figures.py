@@ -36,15 +36,16 @@ class Language:
 
 FIGURES = {
     'overview': M.overview, 'protocol': M.protocol, 'study_design': M.study_design,
-    'resnet_tcn': lambda L, d, n: M.resnet_tcn(L, d), 'baseline': lambda L, d, n: M.baseline(L, d),
+    'resnet_tcn': lambda L, d, n: M.resnet_tcn(L, d), 'encoder': lambda L, d, n: M.encoder(L, d), 'tcn': lambda L, d, n: M.tcn(L, d),
+    'layers': lambda L, d, n: M.layers_detail(L, d), 'baseline': lambda L, d, n: M.baseline(L, d),
     'preprocessing': M.preprocessing, 'dilation': lambda L, d, n: M.dilation(L), 'stage_examples': R.stage_examples,
     'speedup': R.speedup, 'holdout': R.holdout, 'seeds': R.seeds, 'psd': R.psd, 'confusion': R.confusion,
     'amplitude': R.amplitude, 'hypnograms': R.hypnograms,
 }
 SETS = {
-    'thesis': ('vi', HERE.parent / 'thesis_vi' / 'figures', [f for f in FIGURES if f != 'study_design']),
+    'thesis': ('vi', HERE.parent / 'thesis_vi' / 'figures', [f for f in FIGURES if f not in ('study_design', 'layers')]),
     'paper': ('en', HERE.parent / 'paper_en' / 'figures',
-              ['study_design', 'resnet_tcn', 'preprocessing', 'holdout', 'seeds', 'psd', 'confusion', 'amplitude']),
+              ['study_design', 'resnet_tcn', 'layers', 'preprocessing', 'holdout', 'seeds', 'psd', 'confusion', 'amplitude']),
 }
 
 
