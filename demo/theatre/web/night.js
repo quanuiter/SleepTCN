@@ -349,7 +349,7 @@
   function frequencies(c, g, plot, L) {
     const bins = night.hz.length, root = Math.sqrt, y = (hz) => L.st + L.sh * (1 - (root(hz) - root(night.hz[0])) / (root(night.hz[bins - 1]) - root(night.hz[0])));
     const big = L.sh > 105, size = big ? 14 : 12;
-    if (big) for (const [name, a, b] of [["Delta", 0.5, 4], ["Theta", 4, 8], ["Alpha", 8, 12], ["Sigma", 12, 16], ["Beta", 16, 30]]) {
+    if (big && g.left > 255) for (const [name, a, b] of [["Delta", 0.5, 4], ["Theta", 4, 8], ["Alpha", 8, 12], ["Sigma", 12, 16], ["Beta", 16, 30]]) {
       text(c, name, g.left - 58, (y(a) + y(b)) / 2 + 5, { size, align: "right", weight: 560 });
     }
     for (const hz of big ? [4, 8, 12, 16, 30] : [4, 12, 30]) { const at = y(hz); c.fillStyle = "#8D98BD"; c.fillRect(g.left - 6, at - 0.5, 5, 1); text(c, `${hz} Hz`, g.left - 10, at + (hz === 30 ? 10 : 4.5), { size: size - 1, align: "right", color: SOFT }); }
@@ -404,7 +404,7 @@
 
   /* ---------- Words and numbers around the drawing ---------- */
   const make = (tag, value, name) => { const e = document.createElement(tag); if (value !== undefined) e.textContent = value; if (name) e.className = name; return e; };
-  const pairText = (p, count) => `${CODES[p.l]} chấm thành ${CODES[p.p]}: ${count} đoạn`;
+  const pairText = (p, count) => `${CODES[p.l]} chấm thành ${CODES[p.p]}: ${count}${gutters(canvas.clientWidth).right < 225 ? "" : " đoạn"}`;
   function buildStatic() {
     if (!models.length) return;
     $("tabs").replaceChildren(...TABS.map((name, i) => {
@@ -534,7 +534,7 @@
     else if ("123".includes(e.key) && !$("tabs").children[+e.key - 1].disabled) $("tabs").children[+e.key - 1].click();
     else if (e.key === "Escape" && view === 2) showView(ids.back || 0);
   });
-  function measure() { const g = gutters(canvas.clientWidth); document.documentElement.style.setProperty("--left", g.left + "px"); document.documentElement.style.setProperty("--right", g.right + "px"); slide.t = 1; slide.from = null; dirty = true; }
+  function measure() { if (models.length) { buildStatic(); } const g = gutters(canvas.clientWidth); document.documentElement.style.setProperty("--left", g.left + "px"); document.documentElement.style.setProperty("--right", g.right + "px"); slide.t = 1; slide.from = null; dirty = true; }
   addEventListener("resize", measure);
   addEventListener("message", (e) => { if (e.source === window.parent && e.data && e.data.type === "streamlit:render") receive(e.data.args || {}); });
   /* Read-only state for automated checks of what is on screen. */

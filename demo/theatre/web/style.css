@@ -15,7 +15,7 @@ html, body { height: 100%; margin: 0; overflow: hidden; background: var(--page);
   font: 450 16px/1.35 Archivo, sans-serif; font-variant-numeric: tabular-nums; }
 canvas { display: block; }
 [hidden] { display: none !important; }
-#stage { height: 100%; display: grid; grid-template-rows: 62px minmax(0, 1fr) 58px; }
+#stage { height: 100%; display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: 62px minmax(0, 1fr) 58px; }
 
 #top { display: flex; align-items: center; justify-content: space-between; gap: 28px; padding: 0 28px; }
 #tabs { display: flex; gap: clamp(18px, 2.2vw, 40px); }
@@ -88,6 +88,7 @@ button.main { background: var(--ink); border-color: var(--ink); color: #FFFFFF; 
 #wait { position: absolute; inset: 0; margin: 0; display: grid; place-items: center; color: var(--soft); font-size: 18px; }
 #tip { position: fixed; z-index: 5; pointer-events: none; background: var(--ink); color: #FFFFFF; padding: 5px 9px; border-radius: 4px; font-size: 14px; font-weight: 540; white-space: nowrap; }
 
+@media (max-width: 1420px) { #controls { gap: 7px; padding: 0 20px; } #controls button { padding: 0 10px; font-size: 14px; } button.main { min-width: 78px; } #place { min-width: 4.4em; font-size: 14px; } #pair th { font-size: 12px; } }
 @media (max-width: 1180px) { #answer, #restart { display: none; } button { padding: 0 9px; font-size: 14px; } }
 @media (max-height: 700px) { #stage { grid-template-rows: 48px minmax(0, 1fr) 50px; } #tabs button { height: 48px; } #heads span { display: none; } #heads button { height: 40px; } #verdict span { font-size: 12.5px; } }
 @media (max-width: 760px) { #odds, #pair, #speeds, #place, .score { display: none; } #controls { padding: 0 10px; gap: 6px; } #top { padding: 0 10px; } #tabs button { font-size: 14px; } }
