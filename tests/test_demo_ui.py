@@ -11,7 +11,7 @@ ROOT = Path(__file__).resolve().parents[1]
 
 def run_ui(tail: str) -> AppTest:
     source = (ROOT / 'demo/app.py').read_text(encoding='utf-8')
-    source = source.rsplit('\nbrand()', 1)[0]
+    source = source.rsplit('\nrender_sleep_record_explorer()', 1)[0]
     source = source.replace(
         'WORKSPACE = Path(__file__).resolve().parents[1]',
         f'WORKSPACE = Path({str(ROOT)!r})',

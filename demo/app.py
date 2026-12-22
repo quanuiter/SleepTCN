@@ -1,4 +1,4 @@
-"""Minimal Streamlit demo for the SleepTCN graduation thesis."""
+"""Streamlit demo for the SleepTCN graduation thesis."""
 
 from __future__ import annotations
 
@@ -7,13 +7,16 @@ import html
 import sys
 import tempfile
 from dataclasses import replace
+from datetime import datetime
 from pathlib import Path
 
 
 WORKSPACE = Path(__file__).resolve().parents[1]
 SRC = WORKSPACE / "src"
-if str(SRC) not in sys.path:
-    sys.path.insert(0, str(SRC))
+DEMO = WORKSPACE / "demo"
+for folder in (SRC, DEMO):
+    if str(folder) not in sys.path:
+        sys.path.insert(0, str(folder))
 
 import altair as alt  # noqa: E402
 import numpy as np  # noqa: E402
@@ -35,18 +38,31 @@ from sleeptcn.demo import (  # noqa: E402
     predict_record,
     validate_asset_manifest,
 )
+from sleeptcn.demo_trace import NightTrace, trace_encoder, trace_night  # noqa: E402
+from theatre import (  # noqa: E402
+    night_view,
+    pack_night,
+    pack_prediction,
+    pack_trace,
+    recording_starts,
+)
 
 
 ASSET_ROOT = WORKSPACE / "demo/assets"
 PROCESSED_ROOT = WORKSPACE / "data/processed"
 REFERENCE_VARIANT_ROOT = PROCESSED_ROOT / "filtered_v2"
 SAMPLE_RECORDS = ("SC4412E", "SC4612E", "SC4601E", "SC4331F")
+MODEL_NAMES = {"E3": "Lọc+cắt", "E0": "Đối chứng"}
+MODEL_SUMMARIES = {
+    "E3": "ResNet-1D và TCN, tín hiệu lọc 0,5–30 Hz",
+    "E0": "15 CNN và BiLSTM, tín hiệu gốc",
+}
 STAGE_COLORS = {
-    "W": "#EAB308",
-    "N1": "#F97316",
-    "N2": "#38BDF8",
-    "N3": "#1D4ED8",
-    "REM": "#9333EA",
+    "W": "#F0AE3C",
+    "N1": "#A3CDEB",
+    "N2": "#4A90D6",
+    "N3": "#1E3F86",
+    "REM": "#B93C78",
 }
 STAGE_DESCRIPTIONS = {
     "W": "Thức",
@@ -60,7 +76,6 @@ STAGE_LEVELS = {"W": 5, "REM": 4, "N1": 3, "N2": 2, "N3": 1}
 
 st.set_page_config(
     page_title="SleepTCN Explorer",
-    page_icon="🌙",
     layout="wide",
     initial_sidebar_state="collapsed",
 )
@@ -68,58 +83,43 @@ st.set_page_config(
 st.markdown(
     """
     <style>
-    #MainMenu, footer, [data-testid="stToolbar"] { visibility: hidden; }
-    header[data-testid="stHeader"] { background: transparent; }
-    .block-container { max-width: 1180px; padding-top: 1.15rem; padding-bottom: 2.2rem; }
+    @font-face { font-family: Archivo; font-weight: 100 900; font-stretch: 62% 125%; font-display: block;
+      src: url(component/theatre.sleeptcn_night/fonts/archivo-latin-wdth-normal.woff2) format("woff2"); }
+    @font-face { font-family: Archivo; font-weight: 100 900; font-stretch: 62% 125%; font-display: block;
+      src: url(component/theatre.sleeptcn_night/fonts/archivo-latin-ext-wdth-normal.woff2) format("woff2");
+      unicode-range: U+0100-02BA, U+1E00-1E9F, U+1EF2-1EFF, U+2C60-2C7F; }
+    @font-face { font-family: Archivo; font-weight: 100 900; font-stretch: 62% 125%; font-display: block;
+      src: url(component/theatre.sleeptcn_night/fonts/archivo-vietnamese-wdth-normal.woff2) format("woff2");
+      unicode-range: U+0102-0103, U+0110-0111, U+0128-0129, U+0168-0169, U+01A0-01A1, U+01AF-01B0,
+        U+0300-0301, U+0303-0304, U+0308-0309, U+0323, U+0329, U+1EA0-1EF9, U+20AB; }
 
-    .brand-bar {
-      display: flex; align-items: center; justify-content: space-between;
-      padding-bottom: .75rem; margin-bottom: .9rem;
-      border-bottom: 1px solid #E2E8F0;
-    }
-    .brand-left { display: flex; align-items: center; gap: .6rem; }
-    .brand-mark {
-      width: 30px; height: 30px; border-radius: 8px; display: grid; place-items: center;
-      background: #0F766E; color: #FFFFFF; font-size: .92rem; font-weight: 700;
-    }
-    .brand-name { color: #0F2942; font-size: 1.08rem; font-weight: 800; letter-spacing: -.01em; }
-    .brand-pill {
-      color: #0F766E; background: #E6F4F1; border: 1px solid #BFE9DC;
-      padding: .2rem .58rem; border-radius: 999px; font-size: .75rem; font-weight: 650;
-    }
+    #MainMenu, footer, [data-testid="stToolbar"], [data-testid="stDecoration"] { display: none; }
+    header[data-testid="stHeader"] { display: none; }
+    .stApp, .stApp button, .stApp input, .stApp label, .stApp p, .stApp div:not([data-testid="stIconMaterial"]) {
+      font-family: Archivo, sans-serif; }
+    .block-container { max-width: none; padding: 0 0 3rem; }
+    [data-testid="stMainBlockContainer"] > [data-testid="stVerticalBlock"] { gap: 0; }
 
-    .sec-head {
-      display: flex; align-items: baseline; justify-content: space-between;
-      margin: 1.25rem 0 .45rem;
-    }
-    .sec-title { color: #0F2942; font-size: 1.05rem; font-weight: 760; }
-    .sec-badge {
-      color: #475569; background: #EEF2F6; padding: .14rem .52rem;
-      border-radius: 999px; font-size: .74rem; font-weight: 600;
-    }
+    button[data-testid="stBaseButton-primary"] p { color: #FFFFFF; font-weight: 680; }
+    .st-key-bar { min-height: 58px; padding: .55rem 1.5rem; background: #FFFFFF; border-bottom: 1px solid #CBD3E7; }
+    .wordmark { color: #121A3A; font-size: 1.3rem; font-weight: 640; font-stretch: 112%; line-height: 1.1; }
+    .wordmark-note { color: #55608A; font-size: .82rem; line-height: 1.3; }
 
-    .epoch-card {
-      background: #FFFFFF; border: 1px solid #E2E8F0; border-left: 5px solid #0F766E;
-      border-radius: 12px; padding: .82rem .95rem; margin-bottom: .6rem;
+    iframe[title="theatre.sleeptcn_night"] {
+      display: block; width: 100%; height: calc(100vh - 66px) !important; min-height: 560px; border: 0;
     }
-    .epoch-card-label {
-      color: #64748B; font-size: .71rem; font-weight: 750;
-      text-transform: uppercase; letter-spacing: .06em;
-    }
-    .epoch-card-value { color: #0F2942; font-size: 1.38rem; font-weight: 800; margin: .18rem 0 .1rem; }
-    .epoch-card-meta { color: #64748B; font-size: .82rem; }
+    .st-key-upload iframe[title="theatre.sleeptcn_night"] { width: 100vw; max-width: none; margin: 1.2rem 0 0 calc(50% - 50vw); }
+    .st-key-details, .st-key-upload { max-width: 1240px; margin: 0 auto; padding: 2.2rem 1.5rem 0; }
 
-    .demo-footer {
-      margin-top: 1.6rem; padding-top: .7rem; border-top: 1px solid #E2E8F0;
-      color: #64748B; font-size: .78rem; text-align: center;
-    }
+    .sec-head { display: flex; align-items: baseline; gap: .8rem; margin: 1.9rem 0 .5rem; }
+    .sec-title { color: #121A3A; font-size: 1.3rem; font-weight: 620; font-stretch: 108%; }
+    .sec-badge { color: #55608A; font-size: .92rem; }
 
-    div[data-testid="stMetric"] {
-      background: #FFFFFF; border: 1px solid #E2E8F0; border-radius: 12px;
-      padding: .65rem .85rem;
-    }
-    div[data-testid="stDataFrame"] { border: 1px solid #E2E8F0; border-radius: 10px; overflow: hidden; }
-    button[kind="primary"], button[kind="secondary"] { border-radius: 10px; font-weight: 650; }
+    .epoch-card { border-left: 6px solid #55608A; padding: .1rem 0 .1rem .95rem; margin: .2rem 0 1rem; }
+    .epoch-card-label, .epoch-card-meta { color: #55608A; font-size: .9rem; }
+    .epoch-card-value { color: #121A3A; font-size: 1.55rem; font-weight: 640; font-stretch: 108%; }
+    .demo-footer { margin-top: 2.2rem; color: #55608A; font-size: .88rem; }
+    @media (max-width: 900px) { .wordmark-note { display: none; } }
     </style>
     """,
     unsafe_allow_html=True,
@@ -202,8 +202,96 @@ def cached_models(experiment_id: str, device: str):
     )
 
 
+@st.cache_data(show_spinner=False)
+def cached_starts() -> dict[str, datetime]:
+    return recording_starts(WORKSPACE / "data/manifests/edf_metadata_audit.csv")
+
+
+@st.cache_data(show_spinner=False)
+def cached_night(record: DemoRecord, start: datetime | None) -> tuple[dict, bytes]:
+    return pack_night(record, start)
+
+
+@st.cache_data(show_spinner=False, max_entries=8)
+def cached_trace(experiment_id: str, record: DemoRecord, device: str) -> NightTrace:
+    return trace_night(record, cached_models(experiment_id, device))
+
+
+def show_night(
+    focus: str,
+    records: dict[str, DemoRecord],
+    predictions: dict[str, DemoPrediction],
+    display_record: DemoRecord,
+    *,
+    start: datetime | None,
+    identity: str,
+) -> None:
+    """The comparison view. Every number it draws comes from the arrays passed here.
+
+    ``predictions`` holds one or both models; all of them scored the same epochs.
+    """
+
+    order = [model for model in MODEL_NAMES if model in predictions]
+    labels = records[focus].labels
+    night_meta, night_bytes = cached_night(display_record, start)
+    packed = [pack_prediction(predictions[model], labels) for model in order]
+    asked = st.session_state.get("night") or {}
+    traces, trace_error = [], None
+    if asked.get("night") == identity and asked.get("inspect") is not None:
+        position = int(asked["inspect"])
+        try:
+            traces = [
+                pack_epoch_trace(model, records[model], predictions[model], position, index)
+                for index, model in enumerate(order)
+            ]
+        except (FileNotFoundError, OSError, RuntimeError, ValueError) as error:
+            traces, trace_error = [], str(error)
+    marks = "".join(hashlib.sha256(blob).hexdigest()[:12] for _, blob in packed)
+    night_view(
+        key="night",
+        night_id=identity,
+        result_id=f"{identity}:{'+'.join(order)}:{marks}",
+        focus=focus,
+        record_name=display_record.record_key,
+        stage_colors=list(STAGE_COLORS.values()),
+        night=night_meta,
+        # A request about this night proves the browser already holds its signal.
+        night_bytes=b"" if asked.get("night") == identity else night_bytes,
+        models=[
+            {"key": model, "name": MODEL_NAMES[model], "summary": MODEL_SUMMARIES[model], **meta}
+            for model, (meta, _) in zip(order, packed)
+        ],
+        traces=[meta for meta, _ in traces],
+        trace_error=trace_error,
+        **{f"result_bytes_{index}": blob for index, (_, blob) in enumerate(packed)},
+        **{f"trace_bytes_{index}": blob for index, (_, blob) in enumerate(traces)},
+    )
+
+
+def pack_epoch_trace(
+    model: str, record: DemoRecord, prediction: DemoPrediction, position: int, index: int
+) -> tuple[dict, bytes]:
+    """Real activations of one epoch, refused if they do not reproduce the shown prediction."""
+
+    device = "cuda" if torch.cuda.is_available() else "cpu"
+    trace = cached_trace(model, record, device)
+    if prediction.predicted[position] >= 0 and not np.allclose(
+        trace.probabilities[position], prediction.probabilities[position], atol=1e-3
+    ):
+        raise ValueError(f"Kích hoạt của {MODEL_NAMES[model]} không khớp dự đoán đang hiển thị.")
+    scale = 1.0 if record.data_variant == "paper_raw_v1" else 100.0
+    encoder = trace_encoder(record, cached_models(model, device), position)
+    meta, blob = pack_trace(trace, encoder, record.x[position], position, scale)
+    return {**meta, "index": index}, blob
+
+
 def stage_name(value: int) -> str:
     return STAGE_NAMES[value] if 0 <= value <= 4 else "Bỏ qua"
+
+
+def stage_label(stage: str) -> str:
+    description = STAGE_DESCRIPTIONS[stage]
+    return stage if description == stage else f"{description} ({stage})"
 
 
 def format_duration(epoch_count: int) -> str:
@@ -215,15 +303,8 @@ def format_duration(epoch_count: int) -> str:
 
 def brand() -> None:
     st.markdown(
-        """
-        <div class="brand-bar">
-          <div class="brand-left">
-            <div class="brand-mark">ST</div>
-            <div class="brand-name">SleepTCN Explorer</div>
-          </div>
-          <span class="brand-pill">EEG Fpz–Cz · 100 Hz</span>
-        </div>
-        """,
+        '<div class="wordmark">SleepTCN Explorer</div>'
+        '<div class="wordmark-note">Một đêm ngủ qua một kênh EEG Fpz-Cz</div>',
         unsafe_allow_html=True,
     )
 
@@ -266,8 +347,8 @@ def stage_distribution_chart(summary: pd.DataFrame) -> alt.Chart:
             alt.Tooltip("Tỷ lệ:Q", format=".1%"),
         ],
     )
-    labels = bars.mark_text(align="left", baseline="middle", dx=5, color="#1E293B").encode(
-        text=alt.Text("Số đoạn:Q", format=".0f")
+    labels = bars.mark_text(align="left", baseline="middle", dx=5, color="#121A3A").encode(
+        text=alt.Text("Số đoạn:Q", format=".0f"), color=alt.value("#121A3A")
     )
     return (bars + labels).properties(height=210).configure_view(stroke=None)
 
@@ -292,7 +373,7 @@ def sleep_timeline_chart(
         alt.Chart(frame)
         .mark_rect()
         .encode(
-            x=alt.X("minute:Q", title="Thời gian (phút)"),
+            x=alt.X("minute:Q", title="Thời gian (phút)", scale=alt.Scale(zero=False, nice=False)),
             x2="minute_end:Q",
             y=alt.Y(
                 "band_high:Q",
@@ -321,8 +402,8 @@ def sleep_timeline_chart(
     return (
         segments.add_params(zoom)
         .properties(height=230)
-        .configure_view(stroke="#E2E8F0", strokeWidth=1)
-        .configure_axis(gridColor="#F1F5F9", labelColor="#475569", titleColor="#475569")
+        .configure_view(stroke=None)
+        .configure_axis(gridColor="#D6DDEC", labelColor="#55608A", titleColor="#55608A")
     )
 
 
@@ -333,7 +414,7 @@ def eeg_chart(record: DemoRecord, position: int) -> alt.Chart:
     zoom = alt.selection_interval(bind="scales", encodings=["x"])
     return (
         alt.Chart(frame)
-        .mark_line(color="#0F766E", strokeWidth=1)
+        .mark_line(color="#121A3A", strokeWidth=1)
         .encode(
             x=alt.X("second:Q", title="Giây"),
             y=alt.Y("amplitude_uv:Q", title="Biên độ (µV)"),
@@ -358,7 +439,7 @@ def epoch_stage_html(
     stage = stage_name(int(stages[position]))
     if stage == "Bỏ qua":
         return (
-            '<div class="epoch-card" style="border-left-color:#94A3B8">'
+            '<div class="epoch-card" style="border-left-color:#55608A">'
             f'<div class="epoch-card-label">{html.escape(label_source)}</div>'
             '<div class="epoch-card-value">Không có nhãn</div>'
             '<div class="epoch-card-meta">Bỏ khỏi thống kê</div></div>'
@@ -366,11 +447,11 @@ def epoch_stage_html(
     minute = record.original_epoch_index[position] * 0.5
     meta = f"Phút {minute:g}–{minute + 0.5:g}"
     if confidence is not None:
-        meta += f" · Softmax {confidence:.0%}"
+        meta += f", xác suất {confidence:.0%}"
     return (
         f'<div class="epoch-card" style="border-left-color:{STAGE_COLORS[stage]}">'
         f'<div class="epoch-card-label">{html.escape(label_source)}</div>'
-        f'<div class="epoch-card-value">{stage} · {html.escape(STAGE_DESCRIPTIONS[stage])}</div>'
+        f'<div class="epoch-card-value">{stage_label(stage)}</div>'
         f'<div class="epoch-card-meta">{meta}</div></div>'
     )
 
@@ -437,7 +518,7 @@ def render_stage_record(
         stage_filter = st.selectbox(
             "Giai đoạn",
             ["Tất cả", *STAGE_NAMES],
-            format_func=lambda v: "Tất cả" if v == "Tất cả" else f"{v} · {STAGE_DESCRIPTIONS[v]}",
+            format_func=lambda v: v if v == "Tất cả" else stage_label(v),
             key=f"{slider_key}_stage_filter",
         )
     positions = (
@@ -485,7 +566,7 @@ def render_stage_record(
         else None
     )
     st.caption(
-        f"Đoạn {selection}/{len(positions)}{auto_note} · chỉ số đoạn gốc {int(record.original_epoch_index[position])}"
+        f"Đoạn {selection}/{len(positions)}{auto_note}, chỉ số đoạn gốc {int(record.original_epoch_index[position])}"
     )
 
     signal_col, stage_col = st.columns([1.45, 0.55])
@@ -511,7 +592,7 @@ def render_stage_record(
                     st.warning("Dự đoán khác nhãn chuyên gia.")
 
     st.markdown(
-        '<div class="demo-footer">Công cụ trực quan hóa nghiên cứu (EEG gốc Fpz–Cz, 100 Hz) · Không phải hệ thống chẩn đoán lâm sàng.</div>',
+        '<div class="demo-footer">Công cụ trực quan hóa nghiên cứu, EEG gốc Fpz-Cz 100 Hz. Không phải hệ thống chẩn đoán lâm sàng.</div>',
         unsafe_allow_html=True,
     )
 
@@ -522,7 +603,8 @@ def render_uploaded_record_explorer(selected_model: str | None = None) -> None:
         with model_col:
             model = st.segmented_control(
                 "Mô hình",
-                ["E3", "E0"],
+                list(MODEL_NAMES),
+                format_func=MODEL_NAMES.get,
                 default="E3",
                 key="uploaded_model",
                 width="stretch",
@@ -530,12 +612,12 @@ def render_uploaded_record_explorer(selected_model: str | None = None) -> None:
     else:
         model = selected_model
     if model is None:
-        st.info("Chọn E3 hoặc E0 để tiếp tục.")
+        st.info("Chọn một mô hình để tiếp tục.")
         return
 
     uploaded = st.file_uploader("Tải tệp EEG (.edf)", type=["edf", "rec"])
     if uploaded is None:
-        st.caption(f"Yêu cầu kênh EEG Fpz–Cz, 100 Hz, đơn vị µV ({model}).")
+        st.caption(f"Yêu cầu kênh EEG Fpz–Cz, 100 Hz, đơn vị µV. Mô hình: {MODEL_NAMES[model]}.")
         return
 
     payload = uploaded.getvalue()
@@ -551,7 +633,7 @@ def render_uploaded_record_explorer(selected_model: str | None = None) -> None:
     ann_col, run_col = st.columns([1.4, 0.6], vertical_alignment="bottom")
     with ann_col:
         annotation_file = st.file_uploader(
-            "Nhãn chuyên gia · tùy chọn (.edf)",
+            "Nhãn chuyên gia, tùy chọn (.edf)",
             type=["edf"],
             key="expert_hypnogram",
             help="Tệp Hypnogram.edf đi kèm; chỉ dùng để đối chiếu sau suy luận.",
@@ -581,7 +663,7 @@ def render_uploaded_record_explorer(selected_model: str | None = None) -> None:
     if run_clicked:
         st.session_state.pop("simple_edf_result", None)
         try:
-            with st.spinner(f"Đang chạy {model}…"):
+            with st.spinner(f"Đang chạy mô hình {MODEL_NAMES[model]}…"):
                 records = cached_uploaded_records(payload, uploaded.name)
                 record = records[model]
                 display_record = records["E0"]
@@ -593,18 +675,18 @@ def render_uploaded_record_explorer(selected_model: str | None = None) -> None:
                 prediction,
             )
         except (FileNotFoundError, OSError, RuntimeError, ValueError) as error:
-            st.error(f"Không thể hoàn tất suy luận {model}.")
+            st.error(f"Không thể hoàn tất suy luận với mô hình {MODEL_NAMES[model]}.")
             st.caption(str(error))
             return
 
     stored = st.session_state.get("simple_edf_result")
     if not stored or len(stored) != 4 or stored[0] != run_key:
-        st.caption(f"Sẵn sàng: {inspection['complete_epochs']:,} đoạn · {model} · {device.upper()}")
+        st.caption(f"Sẵn sàng: {inspection['complete_epochs']:,} đoạn, mô hình {MODEL_NAMES[model]}, chạy trên {device.upper()}")
         return
 
     _, record, display_record, prediction = stored
     st.caption(
-        f"Đã chạy trực tiếp {model} ({device.upper()}) · suy luận {prediction.elapsed_seconds:.2f} s"
+        f"Đã chạy trực tiếp mô hình {MODEL_NAMES[model]} trên {device.upper()}, suy luận {prediction.elapsed_seconds:.2f} s"
     )
 
     compare_labels = False
@@ -621,10 +703,39 @@ def render_uploaded_record_explorer(selected_model: str | None = None) -> None:
                 "Đối chiếu với nhãn chuyên gia", value=True, key="uploaded_compare_labels"
             )
 
+    records = {model: record}
+    predictions = {model: prediction}
+    other = next(key for key in MODEL_NAMES if key != model)
+    other_key = f"{digest}:{other}:{device}"
+    if st.session_state.get("second_edf_result", (None,))[0] != other_key:
+        if st.button(f"Chạy thêm {MODEL_NAMES[other]} để so hai mô hình"):
+            try:
+                with st.spinner(f"Đang chạy mô hình {MODEL_NAMES[other]}…"):
+                    second = cached_uploaded_records(payload, uploaded.name)[other]
+                    st.session_state["second_edf_result"] = (
+                        other_key,
+                        second,
+                        predict_record(second, cached_models(other, device)),
+                    )
+                st.rerun()
+            except (FileNotFoundError, OSError, RuntimeError, ValueError) as error:
+                st.error(f"Không thể hoàn tất suy luận với mô hình {MODEL_NAMES[other]}.")
+                st.caption(str(error))
+    else:
+        _, records[other], predictions[other] = st.session_state["second_edf_result"]
+
+    show_night(
+        model,
+        records,
+        predictions,
+        display_record,
+        start=datetime.fromisoformat(inspection["start_datetime"]),
+        identity=f"upload:{digest[:16]}",
+    )
     render_stage_record(
         record,
         prediction.predicted,
-        f"Dự đoán {model}",
+        f"Dự đoán của {MODEL_NAMES[model]}",
         slider_key=f"uploaded_{model}_{digest[:12]}",
         display_record=display_record,
         probabilities=prediction.probabilities,
@@ -633,82 +744,101 @@ def render_uploaded_record_explorer(selected_model: str | None = None) -> None:
 
 
 def render_sleep_record_explorer() -> None:
-    src_col, mod_col, rec_col = st.columns([1.05, 0.8, 1.15])
-    with src_col:
-        source = st.segmented_control(
-            "Nguồn",
-            ["Bản ghi mẫu", "Tải EDF"],
-            default="Bản ghi mẫu",
-            width="stretch",
-        )
-    with mod_col:
-        model = st.segmented_control(
-            "Mô hình",
-            ["E3", "E0"],
-            default="E3",
-            key="selected_model",
-            width="stretch",
-        )
-
-    if source == "Tải EDF":
-        if model is None:
-            st.info("Chọn E3 hoặc E0 để tiếp tục.")
-            return
-        render_uploaded_record_explorer(selected_model=model)
-        return
-
     paths = {path.stem: path for path in sorted(REFERENCE_VARIANT_ROOT.glob("*.npz"))}
-    if not paths:
+    suggested = [key for key in SAMPLE_RECORDS if key in paths]
+    with st.container(key="bar"):
+        name_col, src_col, rec_col, mod_col = st.columns(
+            [1.5, 1.0, 0.8, 1.0], vertical_alignment="center", gap="medium"
+        )
+        with name_col:
+            brand()
+        with src_col:
+            source = st.segmented_control(
+                "Nguồn",
+                ["Bản ghi mẫu", "Tải EDF"],
+                default="Bản ghi mẫu",
+                label_visibility="collapsed",
+                width="stretch",
+            )
+        with mod_col:
+            model = st.segmented_control(
+                "Mô hình",
+                list(MODEL_NAMES),
+                format_func=MODEL_NAMES.get,
+                default="E3",
+                key="selected_model",
+                label_visibility="collapsed",
+                width="stretch",
+            )
+        selected_key = None
+        if source != "Tải EDF" and paths:
+            with rec_col:
+                selected_key = st.selectbox(
+                    "Bản ghi Sleep-EDF",
+                    suggested or list(paths),
+                    format_func=lambda key: f"Bản ghi {key}",
+                    label_visibility="collapsed",
+                )
+
+    if model is None:
+        st.info("Chọn một mô hình để tiếp tục.")
+        return
+    if source == "Tải EDF":
+        with st.container(key="upload"):
+            render_uploaded_record_explorer(selected_model=model)
+        return
+    if selected_key is None:
         st.error("Không tìm thấy bản ghi trong data/processed/filtered_v2.")
         return
-    suggested = [key for key in SAMPLE_RECORDS if key in paths]
-    choices = suggested or list(paths)
 
-    with rec_col:
-        selected_key = st.selectbox("Bản ghi Sleep-EDF", choices)
-    if model is None:
-        st.info("Chọn E3 hoặc E0 để tiếp tục.")
-        return
-
-    variant = EXPERIMENT_VARIANTS[model]
-    model_path = PROCESSED_ROOT / variant / f"{selected_key}.npz"
-    if not model_path.is_file():
-        st.error(f"Không tìm thấy dữ liệu {variant} cho {selected_key}.")
-        return
     raw_path = PROCESSED_ROOT / "paper_raw_v1" / f"{selected_key}.npz"
     if not raw_path.is_file():
         st.error(f"Không tìm thấy EEG gốc cho {selected_key}.")
         return
-
-    record = cached_processed_record_variant(str(model_path), variant)
     display_record = cached_processed_record_variant(str(raw_path), "paper_raw_v1")
-    try:
-        prediction = cached_locked_prediction(model, record)
-    except (FileNotFoundError, ValueError) as error:
-        st.error("Không nạp được kết quả dự đoán mẫu.")
-        st.code(
-            "python scripts/prepare_demo_assets.py --ref run-in-docker --fold 0 --seed 123",
-            language="powershell",
-        )
-        st.caption(str(error))
-        return
+    records, predictions = {}, {}
+    for key in MODEL_NAMES:
+        variant = EXPERIMENT_VARIANTS[key]
+        path = PROCESSED_ROOT / variant / f"{selected_key}.npz"
+        try:
+            records[key] = cached_processed_record_variant(str(path), variant)
+            predictions[key] = cached_locked_prediction(key, records[key])
+        except (FileNotFoundError, ValueError) as error:
+            if key != model:
+                records.pop(key, None)
+                continue
+            st.error(f"Không nạp được dữ liệu hoặc dự đoán của {MODEL_NAMES[key]} cho {selected_key}.")
+            st.code(
+                "python scripts/prepare_demo_assets.py --ref run-in-docker --fold 0 --seed 123",
+                language="powershell",
+            )
+            st.caption(str(error))
+            return
+    record, prediction = records[model], predictions[model]
 
-    status_col, cmp_col = st.columns([1.6, 0.8], vertical_alignment="center")
-    with status_col:
-        st.caption(f"Dự đoán lưu sẵn · {model} · {selected_key}")
-    with cmp_col:
-        compare_labels = st.checkbox("Đối chiếu với nhãn chuyên gia", value=False)
-
-    render_stage_record(
-        record,
-        prediction.predicted,
-        f"Dự đoán {model}",
-        slider_key=f"sample_{model}_{record.record_key}",
-        display_record=display_record,
-        probabilities=prediction.probabilities,
-        compare_labels=compare_labels,
+    show_night(
+        model,
+        records,
+        predictions,
+        display_record,
+        start=cached_starts().get(selected_key),
+        identity=f"sample:{selected_key}",
     )
+    with st.container(key="details"):
+        section_header("Tra cứu từng đoạn", f"dự đoán lưu sẵn của {MODEL_NAMES[model]} trên {selected_key}")
+        compare_labels = st.checkbox("Đối chiếu với nhãn chuyên gia", value=False)
+        render_stage_record(
+            record,
+            prediction.predicted,
+            f"Dự đoán của {MODEL_NAMES[model]}",
+            slider_key=f"sample_{model}_{record.record_key}",
+            display_record=display_record,
+            probabilities=prediction.probabilities,
+            compare_labels=compare_labels,
+        )
+    # Warm the activations now, so the first look inside the models opens at once.
+    for key in predictions:
+        cached_trace(key, records[key], "cuda" if torch.cuda.is_available() else "cpu")
 
 
-brand()
 render_sleep_record_explorer()

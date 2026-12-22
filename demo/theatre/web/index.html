@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SleepTCN Explorer</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main id="stage" aria-label="Một đêm ngủ">
+  <nav id="top">
+    <div id="tabs" role="tablist"></div>
+    <p id="answer"></p>
+  </nav>
+  <section id="body">
+    <canvas id="board" tabindex="0" role="slider" aria-label="Vị trí trong đêm"></canvas>
+    <div id="now" class="over">
+      <div id="clock"></div>
+      <div id="word"></div>
+      <div id="detail"></div>
+    </div>
+    <div id="odds" class="over" role="img" aria-label="Xác suất từng giai đoạn"></div>
+    <div id="verdict" class="over"></div>
+    <table id="pair" class="over"></table>
+    <div id="score-expert" class="over score"></div>
+    <div id="score-0" class="over score"></div>
+    <div id="score-1" class="over score"></div>
+    <section id="inside" hidden>
+      <div id="heads"></div>
+      <canvas id="layers"></canvas>
+      <p id="wait" hidden></p>
+    </section>
+  </section>
+  <nav id="controls">
+    <button id="play" class="main" type="button">Phát</button>
+    <button id="restart" type="button">Từ đầu đêm</button>
+    <div class="group" id="speeds" role="group" aria-label="Tốc độ phát"></div>
+    <button id="whole" type="button" hidden>Hiện cả đêm</button>
+    <span class="gap"></span>
+    <div class="group" id="finds" role="group" aria-label="Tìm đoạn"></div>
+    <span id="place"></span>
+    <button id="before" type="button">Đoạn trước</button>
+    <button id="after" type="button">Đoạn sau</button>
+  </nav>
+</main>
+<div id="tip" hidden></div>
+<script src="draw.js"></script>
+<script src="inside.js"></script>
+<script src="night.js"></script>
+</body>
+</html>
