@@ -26,8 +26,11 @@ report in `Reports/paper`. Public evidence hashes are checked before packaging, 
 Use `python scripts/build_public_delivery.py --verify-only` for a read-only integrity check.
 See `docs/PUBLIC_REPRODUCIBILITY.md` for clean-checkout prerequisites and exact-byte Git policy.
 
-Figure 1 was replaced on 1 October 2026 after author approval of its preview. Its current assets
-are `figures/study_design_en.pdf`, `figures/study_design_en.svg` and
+On 22 December 2026 the figures were redrawn as `figures/fig_*.pdf` by `../figure_sources/make_figures.py`
+(see its README). The assets named in the next paragraph and `figures/results_*_en.pdf` are historical.
+
+Figure 1 was replaced on 1 October 2026 after author approval of its preview. Its assets at that time
+were `figures/study_design_en.pdf`, `figures/study_design_en.svg` and
 `figure_sources/study_design.py`. The source bundle describes how to rebuild it with Matplotlib.
 The earlier `gate8_pipeline_overview_en.*` assets are historical and no longer used by this paper.
 

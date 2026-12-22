@@ -18,15 +18,12 @@ EN = 'Reports/paper_en/'
 VI = 'Reports/paper_vi_translation/'
 EN_ENTRIES = (
     'main.tex', 'supplement.tex', 'references.bib', 'ieeetr-doi.bst', 'highlights.txt',
-    'figures/study_design_en.pdf', 'figures/study_design_en.svg',
-    'figures/results_seeds_en.pdf', 'figures/gate8_feature_silhouette_en.pdf',
+    'figures/fig_study_design.pdf', 'figures/fig_preprocessing.pdf',
+    'figures/fig_resnet_tcn.pdf', 'figures/fig_layers.pdf', 'figures/fig_holdout.pdf', 'figures/fig_seeds.pdf',
+    'figures/fig_psd.pdf', 'figures/fig_confusion.pdf', 'figures/fig_amplitude.pdf',
+    'figures/gate8_feature_silhouette_en.pdf',
     'figures/gate8_context_ablation_effects_en.pdf',
-    'figures/results_holdout_en.pdf', 'figures/results_confusion_en.pdf',
-    'figures/results_amplitude_en.pdf', 'figures/results_psd_en.pdf',
-    'figure_sources/seeds_en.tex', 'figure_sources/study_design.py',
-    'figure_sources/results_figures.py', 'figure_sources/holdout_en.tex',
-    'figure_sources/confusion_en.tex', 'figure_sources/amplitude_en.tex',
-    'figure_sources/psd_figure.py', 'figure_sources/psd_en.tex',
+    'figure_sources/results_figures.py',
     'SUBMISSION_BUILD.md',
 )
 VI_ENTRIES = ('main.tex', 'figures/study_design_vi.pdf', 'figures/study_design_vi.svg',
@@ -46,7 +43,10 @@ EVIDENCE = 'Reports/publication/evidence.sha256'
 MANIFEST = 'Reports/REPORT_MANIFEST.sha256'
 SUBMISSION = EN + 'SUBMISSION_MANIFEST.sha256'
 TOOLS = ('scripts/build_public_delivery.py', 'scripts/rebuild_bspc_delivery.ps1',
-         'docs/PUBLIC_REPRODUCIBILITY.md', EN + 'BUILD.md', '.gitattributes')
+         'docs/PUBLIC_REPRODUCIBILITY.md', EN + 'BUILD.md', '.gitattributes',
+         *('Reports/figure_sources/' + p for p in (
+             'README.md', 'extract_data.py', 'figure_data.json', 'make_figures.py',
+             'results.py', 'schematics.py', 'style.py')))
 
 
 def sha(path):
