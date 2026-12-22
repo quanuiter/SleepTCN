@@ -1,0 +1,263 @@
+%==============================================================================
+\chapter{LỊCH SỬ GIAO THỨC VÀ CÁC BẢN SỬA ĐỔI}
+\label{app:lich-su}
+
+Bảng~\ref{tab:lich-su} liệt kê các mốc cam kết giao thức trên kho mã. Thời điểm commit do máy của tác giả ghi; dấu thời gian
+của máy chủ GitHub (qua lượt kiểm thử tự động GitHub Actions hoặc thời điểm đẩy mã) là một bản ghi độc lập, cho phép kiểm tra
+rằng giao thức có trước dữ liệu mà nó điều chỉnh. Bảng dùng mã gốc như trong kho mã: A1--A6 là sáu bản sửa đổi (thứ nhất đến thứ sáu), H1--H3 là ba giả thuyết xác nhận, S1--S7 là bảy phân tích phụ, và mã cấu hình E0--E6 ứng với tên ở Bảng~\ref{tab:configs}.
+
+\begin{table}[!htbp]
+\centering
+\caption[{Các mốc cam kết giao thức và bản sửa đổi.}]{Các mốc cam kết giao thức và bản sửa đổi. \nguon{nhóm thực hiện}}
+\label{tab:lich-su}
+\footnotesize
+\begin{tabularx}{\textwidth}{lllY}
+\toprule
+\textbf{Mốc} & \textbf{Commit} & \textbf{Dấu thời gian máy chủ (UTC)} & \textbf{Nội dung} \\
+\midrule
+Giao thức xác nhận & \texttt{a275617} & 10/10/2026 11:18:09 (run 38047923110) & H1--H3, mười hai nhánh, S1--S7, quy tắc quyết định; trước khi xử lý bản ghi giữ lại nào \\
+Chương trình phân tích & \texttt{2019b51} & hai ngày sau giao thức & Mã phân tích xác nhận, chạy đúng một lần \\
+A1 & \texttt{ad61aa0} & --- & Quét biên độ, AdaBN; mã đóng gói GPU ở \texttt{e5a255a} \\
+A2 & \texttt{38eb6dc} & 26/10/2026 06:28:06 (run 40279983451) & E6R, năm seed E4, mô hình đơn, cỡ mẫu EM, chi phí; công cụ ở \texttt{0954b8c} \\
+A3 & \texttt{872d4ef} & 11/11/2026 02:48:32 (run 42948516050) & Telemetry, quy tắc biên độ R1 \\
+A4 & \texttt{73a2050} & 11/11/2026 06:40:09 & E4HP, E4LP \\
+A5 & \texttt{28067f0} & 11/11/2026 08:38:29 (run 42988646746) & Kiểm tra cổng trên ISRUC-Sleep (hủy trước suy luận) \\
+A6 & \texttt{381aedc} & 06/12/2026 12:10:10 & E2RS, E2 thêm ba seed \\
+Checkpoint E1 & \texttt{a005df3} & --- & Checkpoint dùng để chấm E1 trên telemetry (hậu kiểm) \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section*{Các sai lệch so với giao thức}
+
+\leadin{Giao thức xác nhận} Có hai sai lệch, không sai lệch nào làm thay đổi dự đoán. Thứ nhất, suy luận chạy trên sáu tiến
+trình CPU song song, mỗi tiến trình hai luồng, thay vì một tiến trình; thiết bị, thuật toán tất định, checkpoint, cách tổ hợp
+và đường mã không đổi, và trước khi chạy, mã mới tái tạo xác suất fold đã lưu của mẫu thứ nhất đến mức sai số làm tròn, với
+giai đoạn dự đoán giống hệt. Thứ hai, trình khởi chạy suy luận được khởi động lại hai lần khi các tiến trình trước vẫn đang chạy;
+một số đơn vị được tính lại giống hệt, và bốn tiến trình dừng vì lỗi quyền tệp khi ghi đè một kết quả đã được tiến trình khác
+ghi. Cả 60\,000 tệp dự đoán fold đều có mặt, không còn tệp tạm, và mỗi tệp được kiểm tra theo giá trị băm đầu vào, nhánh, fold
+và giá trị băm giao thức khi tạo tổ hợp.
+
+\leadin{Bản sửa đổi thứ nhất} Cả 50 đơn vị điều kiện--fold được tính trên GPU (Tesla T4) thay vì CPU như bản sửa đổi ghi, để rút
+ngắn thời gian. Trước khi chạy, mã GPU tái tạo xác suất CPU đã lưu của \El{} trong lượt xác nhận cho hai bản ghi ở fold 0 và 9 với
+sai khác tối đa $1.6\times10^{-6}$, trong dung sai $10^{-5}$ đã khóa, và giai đoạn dự đoán giống hệt. Một lượt CPU của cùng các
+điều kiện dừng không báo lỗi sau 833 tệp fold; các tệp này chỉ được dùng để so sánh thiết bị: trên 764\,196 epoch, xác suất CPU
+và GPU chênh nhau tối đa $1.4\times10^{-5}$, với giai đoạn dự đoán giống hệt.
+
+%==============================================================================
+\chapter{TÍNH BẤT BIẾN GẦN ĐÚNG THEO THANG CỦA \Elc{} VÀ \El{}}
+\label{app:e3e4}
+
+Phân tích hậu kiểm này chỉ dùng checkpoint Sleep-EDF, không đọc dữ liệu người tham gia nào.
+
+\leadin{Lập luận} Gọi $z=w*x$ là đầu ra của tích chập đầu không có bias và $\mathrm{BN}_\varepsilon(z)$ là phép chuẩn hóa
+batch (Phương trình~\ref{eq:bn}). Với hằng số $c>0$, $\mathrm{BN}_\varepsilon(cz)=\mathrm{BN}_{\varepsilon/c^2}(z)$, nên với
+$c=1/100$, đầu ra chuẩn hóa của \Elc{} bằng đầu ra của \El{} khi $\varepsilon$ nhân với $10^4$, với cùng trọng số tích chập và batch.
+Trong giới hạn lý tưởng $\varepsilon\to0$, đầu ra không phụ thuộc vào thang của $z$, nên gradient theo $w$ như nhau với hai đầu
+vào, và mọi lớp sau nhận đầu vào và gradient giống hệt. Ở chế độ đánh giá, thống kê chạy còn cần co theo $1/100$ và $1/10^4$,
+nhưng hai lượt khởi tạo phương sai chạy cùng một giá trị. Với cùng seed, khởi tạo, thứ tự batch và cài đặt AdamW, lập luận vì
+vậy dự đoán hai lượt huấn luyện \emph{gần giống} chứ không giống hệt: $\varepsilon$ hữu hạn, khởi tạo thống kê chạy và số học dấu
+phẩy động hữu hạn có thể làm chúng tách nhau, và dừng sớm khi đó có thể chọn epoch khác nhau.
+
+\leadin{Trọng số đã huấn luyện} Bảng~\ref{tab:e3e4} so sánh checkpoint bộ mã hóa và TCN đã chọn của \Elc{} và \El{} theo từng seed và
+fold. Qua 20 cặp seed--fold, nhân tích chập đầu của \Elc{} và \El{} có độ tương đồng cosine 0.909--0.974, trung vị độ tương đồng bộ mã
+hóa là 0.696--0.863 và của TCN là 0.920--0.993. Hai seed của cùng một cấu hình cho trung vị độ tương đồng bộ mã hóa chỉ từ
+$-0.005$ đến 0.012. Khi hai lượt chọn cùng epoch, phương sai chạy của lớp đầu ở \El{} gấp 9\,208--10\,666 lần \Elc{}, khớp với giá trị
+kỳ vọng $10^4$. Như vậy, \Elc{} và \El{} gần như là cùng một mô hình; chênh lệch giữa chúng trên dữ liệu đích
+(Mục~\ref{sec:holdout}, \ref{sec:telemetry}) là thước đo hữu ích cho nhiễu huấn luyện.
+
+\begin{table}[!htbp]
+\centering
+\caption[{Checkpoint \Elc{} so với \El{} cùng seed và fold. Gốc: nhân tích chập đầu. Bộ mã hóa và TCN: trung vị độ tương đồng cosine qua
+các tensor trọng số. Tỷ số BN: phương sai chạy trung bình của lớp đầu ở \El{} chia cho \Elc{} (kỳ vọng $10^4$ khi cùng epoch). Giữa
+seed: trung vị độ tương đồng bộ mã hóa của \Elc{} seed 42 và seed 123 cùng fold.}]{Checkpoint \Elc{} so với \El{} cùng seed và fold. Gốc: nhân tích chập đầu. Bộ mã hóa và TCN: trung vị độ tương đồng cosine qua
+các tensor trọng số. Tỷ số BN: phương sai chạy trung bình của lớp đầu ở \El{} chia cho \Elc{} (kỳ vọng $10^4$ khi cùng epoch). Giữa
+seed: trung vị độ tương đồng bộ mã hóa của \Elc{} seed 42 và seed 123 cùng fold. \nguon{nhóm thực hiện}}
+\label{tab:e3e4}
+\small
+\resizebox{\textwidth}{!}{\begin{tabular}{rrrrrrrr}
+\toprule
+\textbf{Seed} & \textbf{Fold} & \textbf{Epoch \Elc{}/\El{}} & \textbf{Gốc} & \textbf{Bộ mã hóa} & \textbf{TCN} & \textbf{Tỷ số BN} & \textbf{Giữa seed} \\
+\midrule
+42 & 0 & 3/3 & 0.970 & 0.848 & 0.993 & 9\,776 & 0.002 \\
+42 & 1 & 10/11 & 0.931 & 0.741 & 0.920 & 9\,502 & 0.009 \\
+42 & 2 & 7/7 & 0.957 & 0.818 & 0.988 & 10\,666 & 0.012 \\
+42 & 3 & 7/8 & 0.950 & 0.756 & 0.974 & 11\,276 & 0.004 \\
+42 & 4 & 8/8 & 0.948 & 0.774 & 0.986 & 10\,427 & 0.005 \\
+42 & 5 & 9/7 & 0.939 & 0.787 & 0.954 & 9\,179 & 0.008 \\
+42 & 6 & 9/9 & 0.909 & 0.808 & 0.974 & 10\,406 & 0.003 \\
+42 & 7 & 10/10 & 0.938 & 0.765 & 0.983 & 9\,489 & $-$0.005 \\
+42 & 8 & 6/6 & 0.941 & 0.833 & 0.980 & 10\,232 & 0.008 \\
+42 & 9 & 7/7 & 0.954 & 0.846 & 0.991 & 10\,250 & 0.006 \\
+\addlinespace
+123 & 0 & 9/9 & 0.940 & 0.842 & 0.987 & 10\,390 & 0.002 \\
+123 & 1 & 12/11 & 0.930 & 0.739 & 0.990 & 8\,588 & 0.009 \\
+123 & 2 & 14/7 & 0.938 & 0.753 & 0.952 & 6\,215 & 0.012 \\
+123 & 3 & 6/6 & 0.973 & 0.811 & 0.942 & 9\,721 & 0.004 \\
+123 & 4 & 11/7 & 0.929 & 0.696 & 0.932 & 7\,360 & 0.005 \\
+123 & 5 & 11/11 & 0.943 & 0.762 & 0.992 & 9\,208 & 0.008 \\
+123 & 6 & 11/6 & 0.948 & 0.814 & 0.938 & 6\,744 & 0.003 \\
+123 & 7 & 4/4 & 0.974 & 0.863 & 0.992 & 9\,833 & $-$0.005 \\
+123 & 8 & 8/8 & 0.951 & 0.769 & 0.965 & 10\,411 & 0.008 \\
+123 & 9 & 14/11 & 0.913 & 0.699 & 0.965 & 6\,501 & 0.006 \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+%==============================================================================
+\chapter{BẢNG BỔ SUNG}
+\label{app:bang}
+
+\section{Telemetry theo điều kiện dùng thuốc}
+
+Loại đêm của mỗi bản ghi telemetry được lấy từ tệp mô tả đối tượng của PhysioNet. Mỗi đối tượng có một đêm giả dược và một đêm
+temazepam, nên mỗi điều kiện có 22 bản ghi.
+
+\begin{table}[!htbp]
+\centering
+\caption[{Telemetry theo loại đêm: chênh lệch \mf\ trung bình theo đối tượng (\ci).}]{Telemetry theo loại đêm: chênh lệch \mf\ trung bình theo đối tượng (\ci). \nguon{nhóm thực hiện}}
+\label{tab:tele-night}
+\scriptsize
+\setlength{\tabcolsep}{3pt}
+\resizebox{\textwidth}{!}{\begin{tabular}{lrrrr}
+\toprule
+& \multicolumn{2}{c}{\textbf{Đêm giả dược}} & \multicolumn{2}{c}{\textbf{Đêm temazepam}} \\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}
+\textbf{Đối chiếu} & \textbf{Seed 42} & \textbf{Seed 123} & \textbf{Seed 42} & \textbf{Seed 123} \\
+\midrule
+\Elc{}$-$\Edc{} & $-$0.0338 [$-$0.0538, $-$0.0157] & $-$0.0349 [$-$0.0610, $-$0.0124] & $-$0.0249 [$-$0.0575, 0.0010] & $-$0.0404 [$-$0.0739, $-$0.0154] \\
+\El{}$-$\Edc{} & $-$0.0490 [$-$0.0736, $-$0.0275] & $-$0.0314 [$-$0.0582, $-$0.0093] & $-$0.0356 [$-$0.0692, $-$0.0081] & $-$0.0335 [$-$0.0669, $-$0.0092] \\
+\El{}$-$\Ekl{} & 0.0056 [$-$0.0194, 0.0276] & 0.0288 [0.0000, 0.0578] & 0.0028 [$-$0.0191, 0.0237] & 0.0054 [$-$0.0195, 0.0299] \\
+\Ehp{}$-$\Ekl{} & 0.0383 [0.0154, 0.0644] & 0.0463 [0.0197, 0.0780] & 0.0350 [0.0114, 0.0616] & 0.0374 [0.0165, 0.0624] \\
+\Elp{}$-$\Ekl{} & $-$0.0351 [$-$0.0616, $-$0.0149] & $-$0.0063 [$-$0.0292, 0.0118] & $-$0.0206 [$-$0.0355, $-$0.0085] & $-$0.0071 [$-$0.0297, 0.0116] \\
+\El{}$-$\Ehp{} & $-$0.0328 [$-$0.0611, $-$0.0119] & $-$0.0175 [$-$0.0465, 0.0035] & $-$0.0322 [$-$0.0663, $-$0.0071] & $-$0.0321 [$-$0.0684, $-$0.0057] \\
+\El{}$-$\Elp{} & 0.0406 [0.0158, 0.0671] & 0.0351 [0.0151, 0.0573] & 0.0234 [0.0043, 0.0438] & 0.0125 [$-$0.0018, 0.0270] \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\section{Thí nghiệm phát triển ADAST}
+\label{app:adast}
+
+Hai đợt phát triển dùng fold nguồn 0, seed 123: đợt thứ nhất so sánh ngân sách huấn luyện giới hạn và toàn nguồn, đợt thứ hai
+giữ ngân sách toàn nguồn và thay đổi từng thành phần mất mát một. Dữ liệu huấn luyện và kiểm định nguồn có 157\,200 và 18\,763
+epoch; cả hai đợt dùng lại cùng năm người thích nghi không nhãn (4\,989 epoch) và không truy cập tập kiểm thử nguồn hay SHHS.
+Mỗi mô hình huấn luyện hai vòng 15 epoch; ngân sách giới hạn có 38 bước mỗi epoch (1\,140 tổng), ngân sách toàn nguồn 1\,229
+bước mỗi epoch (36\,870 tổng). Checkpoint được chọn theo \mf\ kiểm định nguồn; không điểm SHHS nào được dùng để chọn.
+
+\begin{table}[!htbp]
+\centering
+\caption[{So sánh ngân sách huấn luyện trên tập kiểm định nguồn (fold 0, seed 123).}]{So sánh ngân sách huấn luyện trên tập kiểm định nguồn (fold 0, seed 123). \nguon{nhóm thực hiện}}
+\label{tab:adast-budget}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{llrrrrr}
+\toprule
+\textbf{Nhánh} & \textbf{Ngân sách} & \textbf{Epoch chọn} & \textbf{\mf\ chọn} & \textbf{N1 R chọn} & \textbf{\mf\ cuối} & \textbf{N1 R cuối} \\
+\midrule
+Chỉ nguồn & Giới hạn & 15 & .6585 & .1956 & .6316 & .1243 \\
+ADAST & Giới hạn & 11 & .6470 & .1673 & .5236 & .0000 \\
+Chỉ nguồn & Toàn nguồn & 9 & .7174 & .5380 & .6911 & .2847 \\
+ADAST & Toàn nguồn & 22 & .6934 & .2338 & .6784 & .1591 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[!htbp]
+\centering
+\caption[{Can thiệp từng thành phần mất mát của ADAST toàn nguồn trên tập kiểm định nguồn (fold 0, seed 123).}]{Can thiệp từng thành phần mất mát của ADAST toàn nguồn trên tập kiểm định nguồn (fold 0, seed 123). \nguon{nhóm thực hiện}}
+\label{tab:adast-loss}
+\small
+\begin{tabular}{llrrrrr}
+\toprule
+\textbf{Nhánh} & \textbf{Checkpoint} & \textbf{Epoch} & \textbf{\mf} & \textbf{N1 R} & \textbf{N3 R} & \textbf{REM R} \\
+\midrule
+Tham chiếu & Chọn & 22 & .6934 & .2338 & .8261 & .7139 \\
+Giữ CE nguồn & Chọn & 22 & .6941 & .2664 & .8323 & .6490 \\
+Không CE giả nhãn & Chọn & 7 & .6891 & .4902 & .8834 & .5486 \\
+Không mất mát đối kháng & Chọn & 29 & .6943 & .2416 & .7115 & .6865 \\
+\midrule
+Tham chiếu & Cuối & 30 & .6784 & .1591 & .8068 & .7544 \\
+Giữ CE nguồn & Cuối & 30 & .6809 & .2064 & .8095 & .6742 \\
+Không CE giả nhãn & Cuối & 30 & .6717 & .1769 & .8192 & .6430 \\
+Không mất mát đối kháng & Cuối & 30 & .6777 & .2425 & .6025 & .6764 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Ngân sách lớn hơn cải thiện \mf\ của checkpoint chọn ở cả hai điều kiện và tránh mất hoàn toàn N1 ở epoch 30 của ADAST, nhưng
+\mf\ của đối chứng chỉ nguồn vẫn cao hơn. Bỏ mất mát đối kháng cho \mf\ chọn cao nhất trong bốn nhánh nhưng làm độ thu hồi N3
+giảm 0.1146; giữ CE nguồn ở vòng hai tăng độ thu hồi N1 nhưng giảm REM. Mỗi thành phần vì vậy tạo ra một đánh đổi riêng giữa
+các giai đoạn.
+
+%==============================================================================
+\chapter{TỔ CHỨC MÃ NGUỒN VÀ KHẢ NĂNG TÁI LẬP}
+\label{app:ma-nguon}
+
+\section{Cấu trúc kho mã}
+
+Toàn bộ mã nguồn, giao thức, phân hoạch dữ liệu và các phân tích tổng hợp có trong kho \url{https://github.com/quanuiter/SleepTCN}.
+Gói Python \texttt{src/sleeptcn} được tổ chức theo lớp:
+
+\begin{table}[!htbp]
+\centering
+\caption[{Các thành phần chính của gói \texttt{sleeptcn}.}]{Các thành phần chính của gói \texttt{sleeptcn}. \nguon{nhóm thực hiện}}
+\label{tab:code}
+\small
+\begin{tabularx}{\textwidth}{lY}
+\toprule
+\textbf{Thành phần} & \textbf{Vai trò} \\
+\midrule
+\texttt{io/} & Tuần tự hóa, băm SHA-256, bản kê và kiểm toán dữ liệu, kiểm tra phân hoạch \\
+\texttt{evaluation/} & Bảng dự đoán, chỉ số, lưu kết quả theo vai trò, kiểm tra gói công bố \\
+\texttt{workflows/} & Bố cục thư mục chạy, checkpoint, nguồn gốc (provenance), giao thức SHHS và bóc tách ngữ cảnh \\
+\texttt{dataset.py} & Đọc bản ghi Sleep-EDF và thông tin epoch \\
+\texttt{preprocessing.py} & Tiền xử lý tín hiệu (lọc, cắt, chia hệ số, $z$-score) và tạo tệp NPZ \\
+\texttt{shhs\_preprocessing.py} & Đọc và lấy mẫu lại bản ghi SHHS1 \\
+\texttt{models.py} & Các kiến trúc CNN, ResNet-1D, BiLSTM và TCN \\
+\texttt{engine.py}, \texttt{training.py} & Vòng lặp huấn luyện, kiểm định và checkpoint \\
+\texttt{experiment.py} & Điều phối các cấu hình (E0--E6) \\
+\texttt{metrics.py}, \texttt{statistics.py} & Chỉ số, bootstrap theo cụm đối tượng, Wilcoxon, Holm \\
+\texttt{amendment\_a*.py} & Thực thi các bản sửa đổi thứ hai, bản sửa đổi thứ tư, bản sửa đổi thứ sáu \\
+\texttt{demo.py}, \texttt{demo\_trace.py} & Logic của ứng dụng minh họa; phổ và kích hoạt để hiển thị \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Ngoài gói, thư mục \texttt{scripts/} chứa khoảng 160 kịch bản dòng lệnh (chuẩn bị dữ liệu, huấn luyện, suy luận, phân tích,
+đóng gói), \texttt{configs/} chứa tệp cấu hình của giao thức và các bản sửa đổi, \texttt{docs/} chứa giao thức, sổ tay chạy và
+báo cáo theo từng giai đoạn, và \texttt{tests/} chứa 85 tệp kiểm thử \texttt{pytest}, chạy tự động trên GitHub Actions ở mỗi lần
+đẩy mã.
+
+\section{Quy trình theo cổng}
+
+Chiến dịch Sleep-EDF được tổ chức thành tám cổng; mỗi cổng phải đạt trước khi sang cổng sau:
+\begin{enumerate}
+\item Dữ liệu, tiền xử lý và phân hoạch theo đối tượng.
+\item Chạy thử trên CPU/GPU, cơ chế tiếp tục và checkpoint.
+\item 60 lượt chỉ kiểm định của \Edc{}, \Ecnn{}, \Ekl{}, \Elc{}, \El{} và \Ezb{}.
+\item Mở tập kiểm thử một lần cho 60 checkpoint.
+\item Phân tích ghép cặp theo đối tượng.
+\item Đo hiệu năng và phân tích không gian đặc trưng.
+\item Gói bảng, hình và ma trận bằng chứng.
+\item Bóc tách ngữ cảnh C/P/N: 30 lượt kiểm định và 30 lượt kiểm thử.
+\end{enumerate}
+Cách tổ chức này bảo đảm tập kiểm thử chỉ được mở sau khi mọi lựa chọn mô hình đã cố định.
+
+\section{Nguyên tắc bảo toàn kết quả}
+
+\begin{itemize}
+\item Phân hoạch, seed, chỉ số, lược đồ dữ liệu và đường dẫn đầu ra được giữ nguyên qua các lần chỉnh sửa mã.
+\item Checkpoint chỉ được nạp sau khi đánh dấu giai đoạn và giá trị SHA-256 được xác minh.
+\item Mọi tệp dẫn xuất và bản kê ghi lại giá trị băm của đầu vào và đầu ra, nên thay đổi một mô-đun tham gia vào kết quả sẽ làm
+thay đổi bản ghi nguồn gốc tương ứng.
+\item Mọi mở rộng về seed, thích nghi hay đoàn hệ mới phải được xác định trước trong một giao thức riêng và không sửa ngược các
+kết quả đã khóa.
+\end{itemize}
+
+\section{Truy cập dữ liệu}
+
+Sleep-EDF Expanded, gồm cả bản ghi telemetry, được cung cấp qua PhysioNet. Quyền truy cập SHHS và điều kiện sử dụng do National
+Sleep Research Resource (NSRR) quản lý; vì vậy kho mã không chứa bản ghi hay dự đoán SHHS cấp người tham gia. Người tham gia
+giữ lại được chọn bằng một phép xếp hạng băm tất định có thể tái tạo từ danh sách người tham gia NSRR. Nghiên cứu là phân tích
+thứ cấp trên dữ liệu đã khử định danh, không tuyển thêm người tham gia.

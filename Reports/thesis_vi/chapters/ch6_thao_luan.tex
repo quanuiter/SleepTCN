@@ -1,0 +1,219 @@
+%==============================================================================
+\chapter{THẢO LUẬN}
+\label{ch:thao-luan}
+
+Chương này diễn giải các kết quả của Chương~\ref{ch:ket-qua} theo ba câu hỏi nghiên cứu, đặt chúng cạnh các công trình
+đã nêu ở Chương~\ref{ch:tong-quan}, rút ra ý nghĩa thực tiễn và phương pháp luận, rồi nêu các hạn chế của khóa luận.
+
+%------------------------------------------------------------------------------
+\section{Trả lời các câu hỏi nghiên cứu}
+
+\leadin{Câu hỏi 1, kiến trúc hay tiền xử lý} Câu trả lời phụ thuộc vào đoàn hệ đích. Trên SHHS1, khác biệt khi chuyển giao đi
+cùng lọc thông dải chứ không phải kiến trúc: ResNet-1D-TCN không lọc đạt điểm gần mô hình đối chứng, còn thêm lọc
+thông dải (\Elc{}, \El{}) cho lợi ích khoảng 0.03--0.07 về \mf\ trung bình theo đối tượng. Trên telemetry thì ngược lại: lọc
+thông dải không cho lợi ích phát hiện được, còn thay bộ mã hóa 15-CNN bằng ResNet-1D đi cùng điểm thấp hơn khoảng 0.05.
+Trên chính dữ liệu phát triển Sleep-EDF, không lựa chọn nào cho lợi ích lớn: các thay đổi kiến trúc có khoảng chứa 0, và lọc
+thông dải chỉ thêm 0.007. Thứ hạng trên đoàn hệ phát triển vì vậy không dự báo được thứ hạng sau khi chuyển giao.
+
+\leadin{Câu hỏi 2, chi phí} ResNet-1D-TCN có nhiều tham số và phép tính hơn mô hình đối chứng, nhưng chạy nhanh hơn khoảng 3.8
+lần trên GPU và 3.1--3.2 lần trên CPU, và huấn luyện nhanh hơn khoảng mười lần, chủ yếu vì mô hình đối chứng phải huấn
+luyện mười lăm mạng CNN mỗi fold. Lợi thế chi phí này không phụ thuộc vào đoàn hệ đích.
+
+\leadin{Câu hỏi 3, xác nhận và lỗi còn lại} Cả ba giả thuyết xác nhận đều đứng vững trên 500 người giữ lại, với ước lượng gần
+mẫu phát triển. Lỗi lớn nhất còn lại sau khi chuyển sang SHHS1 là bỏ sót N3, chung cho mọi quy trình: khoảng 72\% epoch N3
+bị chấm thành N2. Không phương pháp thích nghi nào đã thử sửa được lỗi này mà không gây hại ở nơi khác. Một thống kê biên
+độ không cần nhãn nhận ra được các bản ghi bị ảnh hưởng ở nơi độ bất định của mô hình không làm được, nhưng kết quả đó mới
+mang tính thăm dò.
+
+%------------------------------------------------------------------------------
+\section{Những gì đứng vững}
+
+\subsection{Tái lập và hiệu quả tính toán}
+
+Việc tái lập ZleepAnlystNet thành công trong một biên độ nhỏ (\mf\ thấp hơn giá trị công bố 0.0072), phù hợp với cách
+chọn mô hình chặt chẽ hơn dùng ở đây: tập kiểm định của bản gốc là một phần ngẫu nhiên theo epoch của dữ liệu huấn luyện,
+nên chứa epoch của chính những người dùng để huấn luyện, còn ở đây tập kiểm định là một fold đối tượng tách riêng. Kết
+quả này cho thấy một mô hình đối chứng được tái lập cẩn thận có thể đứng ngang các con số công bố, và các so sánh sau đó
+dựa trên một nền đáng tin cậy.
+
+ResNet-1D-TCN lọc thông dải ngang bằng hoặc vượt mô hình đối chứng trên Sleep-EDF với khoảng một phần mười thời gian
+huấn luyện và một phần ba thời gian suy luận. Vì mọi biến thể tiền xử lý, seed và fold đều phải huấn luyện lại, mức giảm
+chi phí này là lợi thế thực tế quan trọng nhất cho chính nghiên cứu: nó là điều kiện để chạy được hàng chục cấu hình,
+năm seed và các bản sửa đổi sáu bản sửa đổi trong khuôn khổ một khóa luận. Phân rã ở Bảng~\ref{tab:train-cost} cho thấy mức tăng tốc
+đến từ số bước tối ưu chứ không phải hiệu quả từng bước, nên nó là đặc tính của hai quy trình như đã định nghĩa; nó chưa
+được so với các mô hình gọn nhẹ khác.
+
+Một điểm đáng chú ý là số FLOPs không phản ánh độ trễ thực tế. ResNet-1D-TCN cần gấp đôi số phép tính nhưng chạy nhanh hơn
+gần bốn lần, vì kiến trúc mười lăm nhánh của mô hình đối chứng chạy nối tiếp nhiều phép tính nhỏ, khó tận dụng song song
+của GPU. Khi so sánh chi phí, vì vậy cần đo trực tiếp thời gian thay vì chỉ báo cáo số tham số hay FLOPs.
+
+\subsection{Vai trò của lọc thông dải trên SHHS1}
+
+Trên SHHS1, ưu thế của quy trình lọc thông dải được xác nhận trên 500 người không tham gia vào quá trình phát triển. Chênh
+lệch của \El{} so với mô hình đối chứng và mô hình không lọc lớn hơn biến thiên giữa năm seed huấn luyện của nó, và \El{} vượt
+mô hình không lọc ở cả năm seed ghép cặp. Phần lớn ưu thế này đi cùng lọc thông dải chứ không phải kiến trúc, phù hợp với
+quan sát rằng bộ lọc loại bỏ các dải tần mà SHHS1 và Sleep-EDF khác nhau nhiều nhất (Hình~\ref{fig:psd}).
+
+Tách hai cạnh cho thấy trên SHHS1, cạnh thông thấp chiếm phần lớn lợi ích của lọc, khớp với khác biệt phổ lớn ở trên
+40\,Hz, nhưng vẫn cần lọc thông dải đầy đủ để đạt toàn bộ lợi ích. Huấn luyện mô hình không lọc qua chuỗi lấy mẫu lại của
+SHHS1 không tái hiện được lợi ích này, nên sự lệch bộ lọc chống răng cưa, vốn giữ nguyên dải dưới 42\,Hz, không giải thích
+được nó. Phần khác biệt còn lại phản ánh hoạt động cơ, phần cứng ghi hay đạo trình thì chưa tách được ở đây.
+
+Có thể hiểu kết quả này như sau: một mô hình học trên tín hiệu không lọc được tự do dùng mọi thành phần tần số có ích trên
+dữ liệu nguồn, kể cả các thành phần ngoài dải sinh lý của giấc ngủ (chẳng hạn hoạt động cơ trên 30\,Hz hay trôi đường nền
+dưới 0.5\,Hz). Các thành phần này phụ thuộc vào thiết bị và cách ghi, nên khi chuyển sang một hệ thống ghi khác, mô hình gặp
+đầu vào ở những vùng phổ mà nó chưa từng thấy. Lọc thông dải ép mô hình chỉ dùng dải 0.5--30\,Hz mà quy tắc chấm điểm AASM
+dựa vào (Mục~\ref{sec:giac-ngu}), và dải này ổn định hơn giữa các đoàn hệ. Đây là một cách giải thích phù hợp với dữ liệu
+phổ, nhưng khóa luận không kiểm định trực tiếp cơ chế này.
+
+\subsection{Chuẩn hóa biên độ không giúp ích}
+
+Chuẩn hóa $z$-score theo bản ghi (\Ezb{}) thường được dùng với kỳ vọng loại bỏ khác biệt thang giữa các thiết bị, nhưng nó cho
+điểm thấp nhất trên Sleep-EDF và kém \Elc{} trên SHHS1. Khớp khoảng thời gian tính thống kê $z$-score (\Ezc{}) loại bỏ sự lệch thang
+của \Ezb{} nhưng không loại bỏ mức kém của nó, và còn làm độ thu hồi N3 giảm thêm, xuống 0.140 và 0.152 với 84\% và 83\% epoch
+N3 bị phân loại thành N2.
+
+Một cơ chế khả dĩ là nén biên độ cục bộ: trong $z_t=(x_t-\mu_{W_t})/\sigma_{W_t}$, một cửa sổ 90 phút $W_t$ giàu sóng chậm
+biên độ cao có mẫu số lớn hơn, làm giảm biên độ chuẩn hóa của các epoch N3 trong đó và do đó làm yếu dấu hiệu tách N3 khỏi
+N2 (tỷ lệ biên độ 1.62 ở Sleep-EDF và 1.43 ở SHHS1). Nói cách khác, N3 được định nghĩa bằng biên độ tuyệt đối (sóng chậm trên 75\,$\mu$V), còn $z$-score biến biên độ tuyệt đối thành biên độ tương đối, đúng thông tin mà quy tắc chấm điểm cần. Cả
+mẫu số cục bộ theo giai đoạn lẫn tác động của nó lên dự đoán đều chưa được đo, nên giải thích này vẫn là giả thuyết; phép
+so sánh chỉ liên quan đến hai dạng $z$-score này, không phải mọi cách chuẩn hóa.
+
+Kết quả về \Elc{} và \El{} củng cố nhận xét trên theo chiều ngược lại. Chia đầu vào cho một hằng số (\Elc{}) gần như không thay đổi
+gì so với không chia (\El{}), vì chuẩn hóa batch ở lớp đầu triệt tiêu phần lớn hệ số hằng (Mục~\ref{sec:hoc-sau},
+Phụ lục~\ref{app:e3e4}). Như vậy, giữ biên độ đã hiệu chuẩn theo microvolt và để mạng tự học thang là lựa chọn an toàn hơn
+chuẩn hóa theo bản ghi, ít nhất trong phạm vi các dạng đã thử.
+
+%------------------------------------------------------------------------------
+\section{Ưu thế khi chuyển giao phụ thuộc vào đoàn hệ đích}
+
+Trên telemetry, mô hình đối chứng đạt điểm cao hơn \Elc{} và \El{}, và lọc thông dải đầy đủ không cho lợi ích phát hiện được so
+với \Ekl{}. Telemetry có cùng đạo trình và nhóm chấm điểm với dữ liệu huấn luyện, nên không kỳ vọng các khác biệt ngoài dải mà
+bộ lọc loại bỏ cho SHHS1, và lỗi chi phối SHHS1, bỏ sót N3, không xuất hiện. Hai đoàn hệ đích vì vậy đại diện cho hai kiểu
+dịch chuyển khác nhau (Mục~\ref{sec:dich-chuyen}): SHHS1 khác về thiết bị, đạo trình, quần thể và người chấm, còn telemetry
+chủ yếu khác về điều kiện ghi (ghi tại bệnh viện, chỉ từ lúc tắt đèn đến lúc bật đèn) và một nửa số đêm dùng thuốc. Một lựa
+chọn quy trình có ích ở kiểu dịch chuyển này không có ích ở kiểu kia.
+
+Các cạnh lọc cũng hành xử tương ứng: trên telemetry, riêng cạnh thông cao cải thiện so với mô hình không lọc, còn riêng cạnh
+thông thấp thì không, ngược với SHHS1. Lợi ích của cạnh thông cao gợi ý rằng telemetry vẫn khác dữ liệu huấn luyện ở tần số
+thấp, dù cùng đạo trình; điều này chưa được kiểm tra vì phổ của telemetry không được khảo sát, và thành phần tần thấp hay tần
+cao cụ thể nào chịu trách nhiệm thì chưa được xác định. Vì mỗi cạnh dùng riêng làm giảm điểm ở một trong hai đích, lọc thông
+dải đầy đủ là lựa chọn mặc định an toàn hơn khi chưa biết trước đoàn hệ đích.
+
+Phần kém của ResNet-1D-TCN trên telemetry đi cùng việc thay bộ mã hóa, và REM là giai đoạn có chênh lệch F1 lớn nhất giữa
+\Ekl{} và \Ecnn{}. Hai cấu hình dùng TCN có cùng trường tiếp nhận 253 epoch, nhưng khác nhau về kiến trúc bộ mã hóa, ngữ cảnh đầu vào
+và cách huấn luyện bộ mã hóa. Bộ mã hóa 15-CNN của \Ecnn{} dùng cả epoch trước và sau epoch hiện tại, và hai epoch liền kề này có
+thể giúp phân biệt REM với N1 và thức, vốn có EEG giống nhau trong một epoch đơn lẻ (Bảng~\ref{tab:aasm}). Phép so sánh hiện
+tại chưa tách được đóng góp riêng của chúng: bóc tách C/P/N ở Bảng~\ref{tab:context} được làm trên Sleep-EDF, nơi chúng không
+cho lợi ích phát hiện được, chứ không phải trên telemetry. Ảnh hưởng của việc chỉ ghi từ lúc tắt đèn đến lúc bật đèn (9.9\%
+epoch thức so với 33.7\% trên bộ cassette) đối với từng quy trình cũng chưa được xác định.
+
+Telemetry nhỏ, và một nửa số đêm được ghi dưới temazepam, nên nó không chứng minh rằng mô hình đối chứng chuyển giao tốt hơn
+nói chung; nó cho thấy ưu thế trên SHHS1 không phổ quát. Trong thực hành, điều khóa luận khuyến nghị không phải là một quy
+trình duy nhất mà là xác nhận trên dữ liệu giữ lại của từng đoàn hệ đích dự kiến, cùng với biến thiên giữa các lần huấn
+luyện.
+
+%------------------------------------------------------------------------------
+\section{Bỏ sót N3}
+
+Mọi quy trình đều bỏ sót N3 trên SHHS1, và các mô hình ZleepAnlystNet gốc cũng cho thấy cùng kiểu hình trên bản ghi SHHS từ
+một kênh trung tâm khác~\cite{jadhav2024zleepanlystnet}. Một nghiên cứu đối sánh các mô hình huấn luyện trên nhiều đoàn hệ
+cũng báo cáo N3 bị đánh giá thấp ngoài miền~\cite{deirossi2025sleepyland}. Lỗi này vì vậy không phải đặc thù của quy trình
+nào trong khóa luận.
+
+Các phân tích của khóa luận thu hẹp phạm vi giải thích. Giả thuyết đơn giản nhất, rằng tín hiệu SHHS1 nhỏ hơn nên sóng chậm
+không đạt ngưỡng, bị loại: tín hiệu SHHS1 không nhỏ hơn Sleep-EDF, và tương phản biên độ giữa N3 và N2 phần lớn được giữ
+nguyên, đến mức một ngưỡng cố định lấy từ Sleep-EDF vẫn tách được 84\% epoch N3. Thông tin mà quy tắc chấm điểm sử dụng vẫn
+có sẵn, thế nhưng các mô hình không khai thác nó và tự tin vào lỗi của mình (entropy dự đoán hầu như không tương quan với độ
+thu hồi N3). Phép quét biên độ cho thấy mô hình vẫn nhạy với biên độ, nhưng không có hệ số toàn cục nào sửa được lỗi; điều
+này gợi ý mô hình dùng biên độ kết hợp với các đặc trưng khác (hình dạng sóng, phân bố tần số) mà SHHS1 thể hiện khác đi. Khác
+biệt về phổ và không gian giữa sóng chậm ghi ở C4-A1 và Fpz-Cz (Mục~\ref{sec:eeg}), cùng khác biệt giữa người chấm, vẫn là
+các yếu tố khả dĩ mà thiết kế hiện tại không tách được.
+
+Hệ quả thực tiễn của lỗi này đáng kể: trên mẫu giữ lại, thời lượng N3 bị ước lượng thiếu 42--45 phút mỗi đêm so với trung
+bình tham chiếu 62 phút, với ICC chỉ 0.24--0.29 (Bảng~\ref{tab:sleep-params}). Một nghiên cứu dịch tễ dùng các mô hình này
+để đo giấc ngủ sâu trên SHHS mà không kiểm tra lại sẽ kết luận sai về lượng N3 của quần thể. Lỗi lại lớn nhất ở nhóm có
+nhiều N3 nhất (nữ, AHI thấp), nên nó còn có thể làm méo các so sánh giữa các nhóm.
+
+Các phương pháp thích nghi với dữ liệu đích không nhãn thất bại hoặc đánh đổi lỗi này với các giai đoạn khác. AdaBN làm hỏng
+thức và REM; hiệu chỉnh tiên nghiệm EM làm lỗi nặng thêm vì giả định dịch chuyển nhãn không đúng; trọng số lớp chỉ dời ranh
+giới N2/N3; ADAST nâng mạnh độ thu hồi N3 nhưng trên một nền yếu hơn \El{}. Các phép sửa phải được áp dụng có chọn lọc: quy tắc
+biên độ giúp ích ở nơi N3 bị bỏ sót và gây hại ở nơi không bị. Quy tắc có cổng gợi ý rằng một thống kê không cần nhãn, dựa
+trên tiêu chí chấm điểm, có thể nhận ra kiểu thất bại này ở nơi độ bất định của mô hình không làm được, nhưng nó được phát
+triển trên cùng các đoàn hệ và cần kiểm định độc lập. Ngưỡng của nó cố định theo microvolt, nên nó còn đòi hỏi biên độ đã
+được hiệu chuẩn; như với ISRUC-Sleep, nơi vấn đề được phát hiện trước khi tính bất kỳ dự đoán nào, cần kiểm tra hiệu chuẩn
+trước khi áp dụng một quy tắc như vậy.
+
+%------------------------------------------------------------------------------
+\section{Biến thiên huấn luyện và ý nghĩa phương pháp luận}
+
+Một phát hiện phụ nhưng có ý nghĩa rộng là mức biến thiên giữa các lần huấn luyện trên dữ liệu đích. Trên Sleep-EDF, hai seed
+của cùng một cấu hình chênh nhau không quá 0.009; trên mẫu SHHS1 giữ lại, năm seed của \El{} trải 0.0189 và năm seed của \Ekl{} trải
+0.0279, cùng bậc với nhiều khác biệt thường được báo cáo giữa các mô hình trong tài liệu. Hai cấu hình gần như đồng nhất về
+toán học, \Elc{} và \El{}, chênh nhau 0.014 trên SHHS1 và $-0.013$ trên telemetry. Khoảng bootstrap chỉ mô tả việc lấy mẫu người
+tham gia với mô hình cố định, nên một khác biệt có khoảng tin cậy hẹp vẫn có thể chỉ là khác biệt giữa hai lần huấn luyện.
+Một bài báo so sánh hai mô hình bằng một lần huấn luyện mỗi mô hình trên một đoàn hệ đích vì vậy có thể đưa ra thứ hạng không
+lặp lại được.
+
+Về phương pháp, quy trình nghiên cứu của khóa luận minh họa giá trị của việc tách dữ liệu phát triển và dữ liệu xác nhận.
+Đối chiếu \Elc{}$-$\Ekl{} trên SHHS1 ban đầu là một phát hiện hậu kiểm trên 180 người; chỉ sau khi được đưa vào giao thức cam kết trước
+và lặp lại trên 500 người mới, nó mới trở thành kết luận xác nhận. Ngược lại, quy tắc có cổng, dù cho kết quả hấp dẫn, vẫn chỉ
+được báo cáo là thăm dò vì không có dữ liệu độc lập để kiểm định, sau khi đánh giá trên ISRUC-Sleep bị hủy. Việc commit giao
+thức và các bản sửa đổi lên kho mã công khai, với dấu thời gian do máy chủ ghi, cho phép người đọc kiểm tra thứ tự các quyết
+định mà không phải tin vào lời tác giả (Phụ lục~\ref{app:lich-su}).
+
+%------------------------------------------------------------------------------
+\section{Ý nghĩa thực tiễn}
+
+Từ các kết quả trên, khóa luận rút ra một số khuyến nghị cho người muốn dùng một mô hình phân giai đoạn giấc ngủ EEG đơn kênh
+trên dữ liệu mới:
+\begin{enumerate}
+\item \leadin{Dùng lọc thông dải đầy đủ làm mặc định} Trong các bộ lọc đã thử, chỉ lọc thông dải 0.5--30\,Hz không cho điểm
+thấp hơn đầu vào không lọc ở đoàn hệ đích nào.
+\item \leadin{Giữ biên độ đã hiệu chuẩn} Tránh $z$-score theo bản ghi hoặc theo cửa sổ; một hệ số chia cố định là đủ vì BN tự
+học thang. Kiểm tra đơn vị và hiệu chuẩn biên độ của dữ liệu đích trước khi suy luận.
+\item \leadin{Báo cáo lỗi theo giai đoạn, không chỉ \mf} Một \mf\ chấp nhận được có thể che một giai đoạn bị bỏ sót gần hết,
+như N3 trên SHHS1. Ma trận nhầm lẫn và các chỉ số giấc ngủ như thời lượng N3 nên được kiểm tra.
+\item \leadin{Đo biến thiên huấn luyện} Huấn luyện ít nhất vài seed và so sánh khác biệt giữa các mô hình với khác biệt giữa
+các seed, đặc biệt trên dữ liệu đích.
+\item \leadin{Xác nhận trên dữ liệu giữ lại của đoàn hệ đích} Thứ hạng trên đoàn hệ phát triển và trên một đoàn hệ đích khác
+không chuyển được sang đoàn hệ dự kiến.
+\item \leadin{Cân nhắc chi phí} Với cùng hoặc tốt hơn độ chính xác, ResNet-1D-TCN chấm một đêm trên CPU một luồng trong khoảng
+14\,s với tổ hợp mười mô hình, đủ nhanh để chạy trên máy tính thông thường.
+\end{enumerate}
+
+%------------------------------------------------------------------------------
+\section{Hạn chế}
+
+\leadin{Đoàn hệ} Nghiên cứu dùng một đoàn hệ nguồn và hai đoàn hệ đích. Mẫu SHHS1 giữ lại xác nhận các phát hiện trong phạm
+vi SHHS1, còn telemetry nhỏ và có chung cơ sở dữ liệu, đạo trình và cách chấm với nguồn, nên bằng chứng về chuyển giao khác
+đạo trình và khác quần thể chỉ dựa trên một cặp đoàn hệ, Sleep-EDF sang SHHS1. Một đánh giá trên ISRUC-Sleep đã được lên kế
+hoạch nhưng bị hủy trước khi tính bất kỳ dự đoán nào, vì bản ghi gốc của nó không phù hợp cho các phân tích phụ thuộc biên độ.
+
+\leadin{Vai trò của phân tích} Các bản sửa đổi sau phân tích xác nhận mang tính mô tả, còn các phân tích theo nhóm con, theo
+điều kiện dùng thuốc và theo chỉ số giấc ngủ được bổ sung hậu kiểm. Quy tắc có cổng mang tính thăm dò: nó được phát triển trên
+chính các đoàn hệ mà nó được báo cáo. Ngưỡng cố định 16.5\,$\mu$V của nó còn giả định biên độ microvolt đã hiệu chuẩn, đúng
+thuộc tính mà ISRUC-Sleep thiếu, nên nó sẽ không chuyển được sang các bản ghi không có thang biên độ tin cậy.
+
+\leadin{Biến thiên huấn luyện} Khoảng bootstrap mô tả việc lấy mẫu người tham gia với mô hình cố định, còn biến thiên huấn
+luyện được mô tả bằng năm seed cho \Ekl{} và \El{} nhưng chỉ hai seed cho các cấu hình so sánh khác. Năm seed của \Ekl{} trải 0.0279
+trên mẫu giữ lại, hơn năm seed của \El{} (0.0189), nên khoảng dao động của \El{} không phải là cận bất định chung cho các mô hình đối
+chứng, và năm seed chưa xác lập được phần đuôi của phân phối nào.
+
+\leadin{Thích nghi và mô hình so sánh} Thích nghi đối kháng chưa được thử trên nền ResNet-1D-TCN. ADAST nâng độ thu hồi N3 của
+nền riêng của nó từ 0.24 lên 0.62 và cải thiện so với đối chứng của nó 0.043, trong khi trên nền ResNet-1D-TCN chỉ AdaBN (với
+\El{}) và hiệu chỉnh tiên nghiệm EM (với \Elc{}) được đánh giá. Vì vậy, việc thích nghi đối kháng hoặc tự huấn luyện có giảm được lỗi
+N3 trên nền mạnh hơn hay không vẫn còn bỏ ngỏ. Không kiến trúc đã công bố nào khác, như một mô hình chuỗi gọn nhẹ hay một mô
+hình tiền huấn luyện trên nhiều đoàn hệ, được huấn luyện lại trên cùng các fold. Các so sánh chi phí và chuyển giao vì vậy chỉ
+so với mô hình đối chứng tái lập, và mức tăng tốc phản ánh mười sáu mạng mỗi fold của mô hình đối chứng đó chứ không phải hiệu
+quả tuyệt đối.
+
+\leadin{Cách đánh giá} Đối chứng lấy mẫu lại (\Ers{}) chỉ có hai seed và lọc dữ liệu huấn luyện mạnh hơn mức SHHS1 đã bị lọc; nó
+chỉ xét bộ lọc chống răng cưa, không xét các khác biệt khác giữa hai hệ thống ghi ở trên 30\,Hz. Sleep-EDF được chấm bằng dự
+đoán ngoài fold còn các đoàn hệ đích bằng tổ hợp mười mô hình, nên mức sụt giữa hai đoàn hệ trông nhỏ hơn khoảng 0.02 so với
+khi dùng mô hình đơn lẻ. Mọi mô hình dùng ngữ cảnh tương lai (BiLSTM, TCN hai chiều và gói C/P/N), nên chúng chỉ phù hợp với
+chấm điểm ngoại tuyến sau khi ghi xong, không phải theo thời gian thực. Cửa sổ đánh giá phụ thuộc vào nhãn tham chiếu.
+
+\leadin{Ứng dụng minh họa} Ứng dụng Streamlit chỉ hỗ trợ kênh Fpz-Cz 100\,Hz và không cắt cửa sổ theo nhãn như giao thức thực
+nghiệm, nên tỷ lệ khớp trên tệp tải lên không so sánh trực tiếp được với các chỉ số của khóa luận. Ứng dụng chưa được đánh giá
+về khả năng sử dụng với người dùng lâm sàng.

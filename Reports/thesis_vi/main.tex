@@ -1,0 +1,150 @@
+%==============================================================================
+%  Khóa luận tốt nghiệp (tiếng Việt) dựng từ bản dịch ../paper_vi_translation/main.tex
+%  và tài liệu bổ sung ../paper_en/supplement.tex. Mọi số liệu lấy từ hai nguồn đó và runs/.
+%  Build: xelatex main; bibtex main; xelatex main; xelatex main
+%==============================================================================
+\documentclass[a4paper,12pt,oneside]{report}
+\usepackage{scrextend}
+\changefontsizes[15pt]{13pt}   % Phụ lục 2: Times New Roman 13pt
+
+\usepackage[no-math]{fontspec}
+\IfFontExistsTF{Times New Roman}{\setmainfont{Times New Roman}}{%
+  \IfFontExistsTF{TeX Gyre Termes}{\setmainfont{TeX Gyre Termes}}{\setmainfont{Liberation Serif}}}
+\usepackage{newtxmath}
+\usepackage{microtype}
+\usepackage[top=3cm,bottom=3.5cm,left=3.5cm,right=2cm,footskip=1.2cm]{geometry}  % Phụ lục 2
+\usepackage{setspace}
+\usepackage{amsmath}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{longtable}
+\usepackage{array}
+\usepackage{multirow}
+\usepackage{caption}
+\usepackage{subcaption}
+\usepackage{float}
+\usepackage[flushleft]{threeparttable}
+\usepackage{xcolor}
+\usepackage{enumitem}
+\usepackage{xurl}
+\usepackage{titlesec}
+\usepackage{titletoc}
+\usepackage{fancyhdr}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,shapes.geometric,fit,calc}
+\usepackage{etoolbox}
+\usepackage{hyperref}
+
+%---------------------------------------------------------------- thông tin bìa
+% Các mục in đỏ trong ngoặc vuông là chỗ cần điền; sửa ở đây là đủ.
+\newcommand{\todo}[1]{\textcolor{red}{[#1]}}
+\newcommand{\TenDeTai}{LỰA CHỌN KIẾN TRÚC VÀ TIỀN XỬ LÝ TRONG PHÂN GIAI ĐOẠN GIẤC NGỦ TỪ EEG ĐƠN KÊNH KHI CHUYỂN ĐOÀN HỆ}
+\newcommand{\TenDeTaiEN}{ARCHITECTURE AND PREPROCESSING CHOICES IN SINGLE-CHANNEL EEG SLEEP STAGING UNDER COHORT SHIFT}
+\newcommand{\Nganh}{HỆ THỐNG THÔNG TIN}
+\newcommand{\GVHDMot}{\todo{Học hàm, học vị, họ tên GVHD 1}}
+\newcommand{\GVHDHai}{\todo{Học hàm, học vị, họ tên GVHD 2}}
+\newcommand{\SVMot}{Ngô Nhật Quân -- 23521258}
+\newcommand{\SVHai}{Phạm Thái Sơn -- 23521361}
+\newcommand{\NamBaoVe}{2026}
+
+%---------------------------------------------------------------- định dạng chung
+\setstretch{1.5}                      % Phụ lục 2: 1.5 lines
+\AtBeginEnvironment{table}{\setstretch{1}}
+\AtBeginEnvironment{figure}{\setstretch{1}}
+\setlength{\parindent}{1.0cm}
+\setlength{\parskip}{0.3em}
+\setlength{\emergencystretch}{2em}
+\captionsetup{font=small,labelfont=bf,labelsep=period}
+\renewcommand{\arraystretch}{1.15}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+\setlist{itemsep=0.15em,topsep=0.3em}
+
+\titleformat{\chapter}[display]{\normalfont\bfseries\centering\fontsize{14}{18}\selectfont}{CHƯƠNG \thechapter}{0.3em}{\MakeUppercase}
+\titleformat{name=\chapter,numberless}[block]{\normalfont\bfseries\centering\fontsize{14}{18}\selectfont}{}{0pt}{\MakeUppercase}
+\titlespacing*{\chapter}{0pt}{0pt}{1.6em}
+\titleformat{\section}{\normalfont\bfseries\fontsize{13}{15}\selectfont}{\thesection.}{0.5em}{}
+\titleformat{\subsection}{\normalfont\bfseries\fontsize{13}{15}\selectfont}{\thesubsection.}{0.5em}{}
+\titleformat{\subsubsection}{\normalfont\normalsize\bfseries\itshape}{\thesubsubsection.}{0.5em}{}
+\setcounter{secnumdepth}{2}
+\setcounter{tocdepth}{2}
+\newcommand{\tocchap}{CHƯƠNG}
+\titlecontents{chapter}[0pt]{\addvspace{6pt}\bfseries}{\tocchap\ \thecontentslabel.\ }{}{\hfill\contentspage}
+\titlecontents{section}[3.6em]{}{\contentslabel[\thecontentslabel.]{2.4em}}{}{\titlerule*[0.6pc]{.}\contentspage}
+\titlecontents{subsection}[6.8em]{}{\contentslabel[\thecontentslabel.]{3.2em}}{}{\titlerule*[0.6pc]{.}\contentspage}
+\AtBeginDocument{\addtocontents{toc}{\protect\setstretch{1.15}}\addtocontents{lof}{\protect\setstretch{1.15}}\addtocontents{lot}{\protect\setstretch{1.15}}}
+
+\definecolor{linkblue}{RGB}{18,82,148}
+\hypersetup{hidelinks,
+  pdftitle={Lựa chọn kiến trúc và tiền xử lý trong phân giai đoạn giấc ngủ từ EEG đơn kênh khi chuyển đoàn hệ},
+  pdfauthor={Ngô Nhật Quân; Phạm Thái Sơn}}
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyfoot[C]{\thepage}
+\renewcommand{\headrulewidth}{0pt}
+\fancypagestyle{plain}{\fancyhf{}\fancyfoot[C]{\thepage}\renewcommand{\headrulewidth}{0pt}}
+
+\newcommand{\mf}{\mbox{macro-F1}}
+% Tên gọi các cấu hình (mã gốc chỉ dùng ở Bảng cấu hình và phụ lục)
+\newcommand{\cfgname}[1]{\textit{#1}}
+\newcommand{\Edc}{\cfgname{Đối chứng}}
+\newcommand{\Ecnn}{\mbox{\cfgname{CNN-TCN}}}
+\newcommand{\Ekl}{\cfgname{Không lọc}}
+\newcommand{\Elc}{\cfgname{Lọc+cắt}}
+\newcommand{\El}{\cfgname{Lọc}}
+\newcommand{\Ezb}{\cfgname{Z bản ghi}}
+\newcommand{\Ezc}{\cfgname{Z cửa sổ}}
+\newcommand{\Ehp}{\cfgname{Thông cao}}
+\newcommand{\Elp}{\cfgname{Thông thấp}}
+\newcommand{\Ers}{\cfgname{Lấy mẫu lại}}
+\newcommand{\ci}{\mbox{CI\textsubscript{95\%}}}
+\newcommand{\leadin}[1]{\textbf{#1:}}
+\newcommand{\rowgap}{\addlinespace[3pt]}
+\renewcommand{\TPTnoteSettings}{\footnotesize}
+\makeatletter
+\setlength{\@fptop}{0pt}
+\patchcmd{\thebibliography}
+  {\chapter*{\bibname}\@mkboth{\MakeUppercase\bibname}{\MakeUppercase\bibname}}
+  {\section*{Tài liệu tiếng Anh}}{}{\PatchFailed}
+\makeatother
+\newcommand{\nguon}[1]{\textit{Nguồn: #1.}}
+\newcommand{\noteitem}{\item[\hspace{-\fontdimen2\font}]}
+
+\graphicspath{{figures/}}
+
+\begin{document}
+\renewcommand{\contentsname}{MỤC LỤC}
+\renewcommand{\listtablename}{DANH MỤC BẢNG}
+\renewcommand{\listfigurename}{DANH MỤC HÌNH}
+\renewcommand{\bibname}{TÀI LIỆU THAM KHẢO}
+\renewcommand{\figurename}{Hình}
+\renewcommand{\tablename}{Bảng}
+\renewcommand{\appendixname}{Phụ lục}
+\renewcommand{\chaptername}{Chương}
+
+\input{chapters/frontmatter}
+
+\input{chapters/ch1_mo_dau}
+\input{chapters/ch2_co_so_ly_thuyet}
+\input{chapters/ch3_tong_quan}
+\input{chapters/ch4_phuong_phap}
+\input{chapters/ch5_ket_qua}
+\input{chapters/ch6_thao_luan}
+\input{chapters/ch7_ket_luan}
+
+\cleardoublepage
+\chapter*{Tài liệu tham khảo}
+\addcontentsline{toc}{chapter}{TÀI LIỆU THAM KHẢO}
+\begingroup
+\small\setstretch{1.15}
+\bibliographystyle{IEEEtranS}   % IEEE, xếp theo alphabet tên tác giả
+\bibliography{references}
+\endgroup
+
+\appendix
+\addtocontents{toc}{\protect\renewcommand{\protect\tocchap}{PHỤ LỤC}}
+\titleformat{\chapter}[display]{\normalfont\bfseries\centering\fontsize{14}{18}\selectfont}{PHỤ LỤC \thechapter}{0.3em}{\MakeUppercase}
+\input{chapters/phu_luc}
+
+\end{document}

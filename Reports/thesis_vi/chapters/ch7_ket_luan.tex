@@ -1,0 +1,58 @@
+%==============================================================================
+\chapter{KẾT LUẬN}
+\label{ch:ket-luan}
+
+Khóa luận đã tái lập mô hình đối chứng ZleepAnlystNet và xây dựng một chuỗi cấu hình thay thế từng bước, kết thúc ở quy trình
+ResNet-1D-TCN lọc thông dải, rồi so sánh chúng trong cùng một giao thức trên Sleep-EDF và khi chuyển giao không huấn luyện lại
+sang SHHS1 và đoàn hệ telemetry. Các kết quả chính như sau.
+
+\begin{enumerate}
+\item \leadin{Tái lập} Mô hình đối chứng tái lập đạt \mf\ gộp 0.7754 trên Sleep-EDF, thấp hơn giá trị công bố 0.0072, một
+mức chênh phù hợp với cách chọn mô hình theo đối tượng chặt chẽ hơn.
+\item \leadin{Hiệu năng và chi phí trên dữ liệu phát triển} ResNet-1D-TCN lọc thông dải và cắt (\Elc{}) đạt \mf\ gộp 0.7904 trên Sleep-EDF,
+ngang bằng hoặc vượt mô hình đối chứng, với khoảng một phần mười thời gian huấn luyện (3 giờ 17 phút so với 33 giờ 36 phút)
+và một phần ba thời gian suy luận trên CPU. Trên dữ liệu phát triển, các thay đổi kiến trúc không cho lợi ích phát hiện được.
+\item \leadin{Chuyển giao sang SHHS1} Ưu thế của quy trình lọc thông dải so với mô hình đối chứng, với $z$-score theo bản ghi và
+với đầu vào không lọc được xác nhận trên 500 người giữ lại theo một giao thức cam kết trước (ba giả thuyết xác nhận, chênh lệch 0.0467,
+0.0293 và 0.0515). Ưu thế này chủ yếu đi cùng lọc thông dải chứ không phải kiến trúc, đến phần lớn từ cạnh thông thấp, không
+giải thích được bằng bước lấy mẫu lại, và vượt biến thiên giữa năm seed huấn luyện.
+\item \leadin{Chuyển giao sang telemetry} Trên telemetry, mô hình đối chứng đạt điểm cao hơn các quy trình lọc thông dải; mức
+kém này đi cùng việc thay bộ mã hóa 15-CNN bằng ResNet-1D, và F1 giảm nhiều nhất ở REM. Cạnh lọc có ích khác nhau giữa hai
+đích, và trong các bộ lọc đã thử, chỉ lọc thông dải đầy đủ không cho điểm thấp hơn đầu vào không lọc ở đích nào.
+\item \leadin{Lỗi N3} Khi chuyển sang SHHS1, mọi quy trình đều phân loại khoảng 72\% epoch N3 thành N2 dù dấu hiệu biên độ vẫn
+còn, làm thời lượng N3 bị ước lượng thiếu hơn 40 phút mỗi đêm. Độ bất định của mô hình không chỉ ra các bản ghi bị ảnh hưởng;
+các phương pháp thích nghi đã thử hoặc thất bại hoặc đánh đổi lỗi này với các giai đoạn khác, còn một thống kê biên độ không
+cần nhãn nhận ra được chúng trong phân tích thăm dò.
+\item \leadin{Ứng dụng} Một ứng dụng Streamlit cho phép xem hypnogram, thống kê giai đoạn và tín hiệu từng epoch của một đêm
+ngủ, chỉ ra chỗ \Elc{} và \Edc{} chấm khác chuyên gia, và cho thấy tín hiệu đi qua hai mô hình, trên bản ghi mẫu hoặc tệp EDF
+tải lên.
+\end{enumerate}
+
+Bài học chung của khóa luận là thứ hạng của các quy trình trên đoàn hệ phát triển, và cả trên một đoàn hệ đích, không chuyển
+được sang đoàn hệ khác. Vì vậy, khi so sánh các quy trình phân giai đoạn giấc ngủ, cần báo cáo chi phí tính toán, lỗi theo
+từng giai đoạn và biến thiên huấn luyện, và xác nhận trên dữ liệu giữ lại của từng đoàn hệ đích dự kiến.
+
+\chapter{HƯỚNG PHÁT TRIỂN}
+\label{ch:huong-phat-trien}
+
+Từ các hạn chế đã nêu ở Chương~\ref{ch:thao-luan}, một số hướng phát triển tự nhiên là:
+
+\begin{enumerate}
+\item \leadin{Thêm đoàn hệ đích} Đánh giá trên các đoàn hệ có đạo trình, thiết bị và quần thể khác (ví dụ các đoàn hệ khác của
+NSRR, hoặc ISRUC-Sleep sau khi giải quyết được vấn đề hiệu chuẩn biên độ) để kiểm tra xem kết luận về lọc thông dải và lỗi
+N3 có tổng quát hơn một cặp Sleep-EDF sang SHHS1 hay không.
+\item \leadin{Kiểm định độc lập cổng biên độ} Xác định trước cổng biên độ và quy tắc sửa trong một giao thức mới, rồi đánh giá
+trên một đoàn hệ chưa từng dùng, có biên độ đã hiệu chuẩn.
+\item \leadin{Thích nghi trên nền mạnh hơn} Thử thích nghi đối kháng hoặc tự huấn luyện trên nền ResNet-1D-TCN lọc thông dải,
+với mục tiêu giảm lỗi N3 mà không làm hỏng N1 và REM.
+\item \leadin{Tách nguồn gốc lỗi N3} Tách ảnh hưởng của đạo trình (C4-A1 so với Fpz-Cz), của người chấm và của thiết bị, ví dụ
+bằng các đoàn hệ có nhiều đạo trình ghi đồng thời hoặc có nhiều người chấm trên cùng bản ghi.
+\item \leadin{Tách đóng góp của ngữ cảnh epoch lân cận trên telemetry} Bóc tách C/P/N trên telemetry, và thử thêm ngữ cảnh epoch
+lân cận vào bộ mã hóa ResNet-1D, để biết mức kém ở REM có do thiếu ngữ cảnh ngắn hạn hay không.
+\item \leadin{So sánh với các mô hình khác} Huấn luyện lại các mô hình gọn nhẹ và các mô hình tiền huấn luyện trên nhiều đoàn hệ
+trên cùng các fold, để đặt chi phí và khả năng chuyển giao của ResNet-1D-TCN vào bối cảnh rộng hơn.
+\item \leadin{Suy luận nhân quả và thời gian thực} Xây dựng biến thể chỉ dùng ngữ cảnh quá khứ (TCN nhân quả) để có thể chấm
+điểm trong lúc ghi, ví dụ cho các thiết bị đeo hoặc kích thích âm thanh theo giai đoạn ngủ.
+\item \leadin{Hoàn thiện ứng dụng} Hỗ trợ thêm kênh, tần số lấy mẫu và định dạng; hiển thị xác suất và mức tin cậy theo epoch;
+và đánh giá khả năng sử dụng với kỹ thuật viên giấc ngủ.
+\end{enumerate}
