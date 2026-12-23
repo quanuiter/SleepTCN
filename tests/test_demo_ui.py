@@ -45,19 +45,29 @@ def test_comparison_filters_correct_wrong_and_ignored_labels():
     assert not app.exception
     assert len(app.slider) == 0
     assert any('khớp nhãn' in s.value for s in app.success)
-    assert any('chỉ số đoạn gốc 10' in c.value for c in app.caption)
+    assert any('chỉ số epoch gốc 10' in c.value for c in app.caption)
     app.selectbox[1].select('Dự đoán sai').run()
     assert not app.exception
     assert any('khác nhãn' in w.value for w in app.warning)
-    assert any('chỉ số đoạn gốc 11' in c.value for c in app.caption)
+    assert any('chỉ số epoch gốc 11' in c.value for c in app.caption)
     app.selectbox[0].select('N3').run()
     assert not app.exception
-    assert any('Không có đoạn' in i.value for i in app.info)
+    assert any('Không có epoch' in i.value for i in app.info)
     app.selectbox[0].select('Tất cả').run()
     app.selectbox[1].select('Tất cả').run()
     app.slider[0].set_value(3).run()
     assert not app.exception
     assert any('không có nhãn chuyên gia hợp lệ' in i.value for i in app.info)
+
+
+def test_english_wording_leaves_no_vietnamese_on_screen():
+    app = run_ui("st.session_state['choice'] = {'lang': 'en'}\n" + RECORD.replace('Dự đoán E3', 'Predictions'))
+    assert not app.exception
+    shown = [e.value for kind in (app.caption, app.markdown, app.info, app.success, app.warning) for e in kind]
+    shown += [e.label for kind in (app.metric, app.selectbox, app.slider) for e in kind]
+    shown = [text for text in shown if '<style>' not in text]
+    assert any('original index' in text for text in shown)
+    assert not [text for text in shown if set(text) & set('ăâđêôơưạảấầẩậắằặẹẻếềểệịỉọỏốồổộớờởợụủứừửựỳỵỷỹ')]
 
 
 def test_corrupt_edf_is_reported_without_traceback():
