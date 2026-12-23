@@ -12,15 +12,15 @@ Mở ứng dụng là vào trang mở đầu, năm cảnh lấy từ chính bả
 4. Các ô được tô màu theo dự đoán đã lưu, với tốc độ đo ở bảng thời gian CPU trong khóa luận (một mô hình fold, một luồng, chỉ tính suy luận: 676 đoạn/giây với Lọc+cắt, 216 với Đối chứng). Đây là phát lại, không phải suy luận đang chạy.
 5. Chỉ các đoạn lệch với chuyên gia sáng lên, rồi mọi ô bay về đúng vị trí của nó trên hypnogram.
 
-Đi tiếp bằng nút **Tiếp**, phím cách, mũi tên phải hoặc lăn chuột; mũi tên trái để lùi; **Vào thẳng demo** hoặc Esc để bỏ qua. Bấm chữ **SleepTCN** để xem lại. Bản ghi chưa có nhãn chuyên gia thì không có trang mở đầu.
+Đi tiếp bằng nút **Tiếp theo**, phím cách, mũi tên phải hoặc lăn chuột; mũi tên trái để lùi; **Bỏ qua giới thiệu** hoặc Esc để bỏ qua. Bấm chữ **SleepTCN** để xem lại. Bản ghi chưa có nhãn chuyên gia thì không có trang mở đầu.
 
 ## Ba màn hình
 
 Mọi thứ nằm trên cùng một trục thời gian. Hình thang nối trang sóng với phổ đồ chỉ đúng khoảng đang xem trong đêm.
 
-1. **Cả đêm.** Trang EEG gốc (µV) có nền là giai đoạn mô hình dự đoán, bên dưới là phổ đồ, hypnogram, năm xác suất và thời lượng từng giai đoạn. Bấm **Phát** để hypnogram được vẽ dần theo đêm.
-2. **Chỗ lệch.** Hypnogram của chuyên gia nằm trên, hai mô hình nằm dưới. Đoạn khớp chuyển về màu trung tính, đoạn lệch sáng màu đỏ cam, nối từ mức chuyên gia chấm (vạch đậm) tới mức mô hình chấm. Bấm một kiểu nhầm ở bên phải, chẳng hạn "N2 chấm thành REM", để lọc và đi qua từng đoạn đó. Khi phát, tỷ lệ khớp và số đoạn nhầm chỉ tính tới vị trí hiện tại.
-3. **Bên trong mô hình.** Cùng một đoạn 30 giây đi song song qua hai mô hình: tín hiệu vào, đặc trưng, ngữ cảnh, năm xác suất. Hình là kích hoạt thật; độ đậm co giãn riêng từng lớp nên không so sánh giữa các lớp, và đây không phải bằng chứng nhân quả cho quyết định của mô hình. Bấm tên cột để phóng to.
+1. **Phân loại toàn đêm.** Trang EEG gốc (µV) có nền là giai đoạn mô hình dự đoán, bên dưới là phổ đồ, hypnogram, năm xác suất và thời lượng từng giai đoạn. Bấm **Phát lại** để hypnogram được vẽ dần theo đêm.
+2. **Đối chiếu chuyên gia.** Hypnogram của chuyên gia nằm trên, hai mô hình nằm dưới. Đoạn khớp chuyển về màu trung tính, đoạn lệch sáng màu đỏ cam, nối từ mức chuyên gia chấm (vạch đậm) tới mức mô hình chấm. Bấm một kiểu nhầm ở bên phải, chẳng hạn "N2 dự đoán thành REM", để lọc và đi qua từng đoạn đó. Khi phát, tỷ lệ khớp và số đoạn nhầm chỉ tính tới vị trí hiện tại.
+3. **Quá trình suy luận.** Cùng một đoạn 30 giây đi song song qua hai mô hình: tín hiệu vào, đặc trưng, ngữ cảnh, năm xác suất. Hình là kích hoạt thật; độ đậm co giãn riêng từng lớp nên không so sánh giữa các lớp, và đây không phải bằng chứng nhân quả cho quyết định của mô hình. Bấm tên cột để phóng to.
 
 Vạch màu dưới mỗi tab là dữ liệu của màn đó: các giai đoạn trong đêm, những chỗ lệch, năm xác suất của đoạn đang xem. Góc phải là nút đổi mô hình và nút chọn đêm; mỗi đêm hiện bằng dải màu giai đoạn do chuyên gia chấm, cùng một thang thời gian.
 
@@ -30,19 +30,21 @@ Cách vẽ:
 - Phổ đồ là Welch (cửa sổ 4 giây) của từng đoạn 30 giây trên EEG gốc, trục tần số theo căn bậc hai, thang dB. Khi nhiều đoạn chung một cột điểm ảnh, cột đó là trung bình dB.
 - Bản phát là phát lại dự đoán đã tính trên cả đêm, không phải chấm theo thời gian thực: TCN và BiLSTM đều dùng cả các đoạn phía sau.
 
+Giao diện có tiếng Việt và tiếng Anh. Nút chuyển là chữ **EN**/**VI** nhạt cạnh tên SleepTCN, hoặc phím **L**; chuyển ngôn ngữ giữ nguyên vị trí và màn đang xem. Câu chữ nằm trong `demo/theatre/web/words.js` và các lời gọi `tr(...)` trong `demo/app.py`; thuật ngữ theo khóa luận (tiếng Việt) và bài báo (tiếng Anh).
+
 Phím tắt: phím cách để phát hoặc dừng; 1, 2, 3 để đổi màn; mũi tên trái/phải để đi từng đoạn (giữ Shift để đi 20 đoạn); mũi tên lên/xuống để tới đoạn lệch trước/sau; Esc để rời màn thứ ba.
 
-Cuộn xuống dưới có phần **Tra cứu từng đoạn**: bảng thống kê, hypnogram và EEG phóng to được, bộ lọc theo giai đoạn và theo đúng/sai.
+Cuộn xuống dưới có phần **Tra cứu theo epoch**: bảng thống kê, hypnogram và EEG phóng to được, bộ lọc theo giai đoạn và theo đúng/sai.
 
 ## Hai nguồn bản ghi
 
-- **Đêm mẫu:** dùng bốn bản ghi Sleep-EDF và prediction artifact test đã khóa. Chọn một trong hai model E3/E0; mọi giai đoạn trên màn hình là **dự đoán của model đã chọn**.
-- **Tệp EDF của bạn:** nhận EDF có `EEG Fpz-Cz`, 100 Hz và đơn vị µV; chọn E3 hoặc E0 trước khi chạy. Có thể tải thêm tệp Hypnogram EDF để đối chiếu. Các biểu đồ chính hiển thị **dự đoán**; nhãn chuyên gia được ghi riêng trong phần đối chiếu, không phải kết quả chẩn đoán.
+- **Bản ghi mẫu:** dùng bốn bản ghi Sleep-EDF và prediction artifact test đã khóa. Chọn một trong hai model E3/E0; mọi giai đoạn trên màn hình là **dự đoán của model đã chọn**.
+- **Tải lên tệp EDF:** nhận EDF có `EEG Fpz-Cz`, 100 Hz và đơn vị µV; chọn E3 hoặc E0 trước khi chạy. Có thể tải thêm tệp Hypnogram EDF để đối chiếu. Các biểu đồ chính hiển thị **dự đoán**; nhãn chuyên gia được ghi riêng trong phần đối chiếu, không phải kết quả chẩn đoán.
 
 ## Tải nhãn chuyên gia
 
 1. Tải tệp EEG trước, chẳng hạn `SC4001E0-PSG.edf`.
-2. Trong ô **Tải nhãn chuyên gia (tùy chọn)**, chọn tệp tương ứng, chẳng hạn `SC4001EC-Hypnogram.edf`.
+2. Trong ô **Nhãn chuyên gia, tùy chọn**, chọn tệp tương ứng, chẳng hạn `SC4001EC-Hypnogram.edf`.
 3. Bấm **Phân tích bản ghi**. Ứng dụng chạy mô hình mà không nhận nhãn chuyên gia; nhãn chỉ được gắn vào kết quả sau suy luận để tính tỷ lệ khớp và đối chiếu từng đoạn.
 4. Bấm **Chạy thêm** mô hình còn lại nếu muốn so hai mô hình trên bản ghi này.
 5. Dùng bộ lọc **Dự đoán đúng** hoặc **Dự đoán sai** để tìm ví dụ. Có thể thêm, thay hoặc bỏ tệp nhãn sau khi chạy mà không phải suy luận lại.
@@ -81,11 +83,11 @@ python scripts/prepare_demo_assets.py --ref run-in-docker --fold 0 --seed 123
 
 ## Kịch bản trình bày 2 đến 3 phút
 
-1. Trang mở đầu: đi qua năm cảnh để nêu bài toán, rồi bấm **Mở cả đêm**.
-2. Màn **Cả đêm**: bấm **Phát** với tốc độ **Nhanh** (cả đêm trong 1 phút). Nói: từ một kênh EEG, mô hình ra hypnogram và thời lượng từng giai đoạn. Chỉ vào vùng Delta đậm lên khi ngủ sâu.
-3. Màn **Chỗ lệch**: để các đoạn lệch sáng lên, chỉ tỷ lệ khớp của hai mô hình, rồi bấm một kiểu nhầm để xem sóng và xác suất tại đúng đoạn đó. Nhắc rằng một đêm chỉ để minh họa.
-4. Màn **Bên trong mô hình**: cùng đoạn vừa xem đi qua hai mô hình. Chỉ khác biệt ở tín hiệu vào và cách nhìn ngữ cảnh.
-5. Nếu còn thời gian, bấm nút chọn đêm, chọn **Tệp EDF của bạn** và chạy trực tiếp. Thời gian hiển thị chỉ tính suy luận, không gồm nạp mô hình và tiền xử lý.
+1. Trang mở đầu: đi qua năm cảnh để nêu bài toán, rồi bấm **Mở ứng dụng**.
+2. Màn **Phân loại toàn đêm**: bấm **Phát lại** ở tốc độ cao nhất (cả đêm trong 1 phút). Nói: từ một kênh EEG, mô hình ra hypnogram và thời lượng từng giai đoạn. Chỉ vào vùng Delta đậm lên khi ngủ sâu.
+3. Màn **Đối chiếu chuyên gia**: để các đoạn lệch sáng lên, chỉ tỷ lệ khớp của hai mô hình, rồi bấm một kiểu nhầm để xem sóng và xác suất tại đúng đoạn đó. Nhắc rằng một đêm chỉ để minh họa.
+4. Màn **Quá trình suy luận**: cùng đoạn vừa xem đi qua hai mô hình. Chỉ khác biệt ở tín hiệu vào và cách nhìn ngữ cảnh.
+5. Nếu còn thời gian, bấm nút chọn đêm, chọn **Tải lên tệp EDF** và chạy trực tiếp. Thời gian hiển thị chỉ tính suy luận, không gồm nạp mô hình và tiền xử lý.
 
 ## Kiểm tra trước buổi bảo vệ
 

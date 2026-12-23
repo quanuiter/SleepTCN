@@ -4,23 +4,21 @@
 window.Inside = (function () {
   const { INK, clamp, mix, ease, text, signal, heat } = Draw;
   const SOFT = "#55608A", RULE = "#CBD3E7", FAINT = "#9AA6C9", MARK = "#121A3A";
-  const COLUMNS = [
-    ["Tín hiệu vào", "Cùng 30 giây EEG, hai cách đưa vào."],
-    ["Rút đặc trưng", "Nén sóng thành dãy số. Càng đậm càng mạnh, mỗi lớp một thang."],
-    ["Nhìn ngữ cảnh", "Ghép với các đoạn xung quanh."],
-    ["Chọn giai đoạn", "Năm xác suất, lấy số lớn nhất."],
-  ];
+  const say = Words.t;
   const LONG = 6200, SPANS = [[0, 0.24], [0.2, 0.5], [0.46, 0.82], [0.8, 1]];
 
   function create(canvas, heads, app) {
     let lanes = [], since = 0, open = -1, open_at = 0, shares = [1, 1, 1, 1], from = [1, 1, 1, 1];
 
-    const buttons = COLUMNS.map(([name, note], i) => {
+    const buttons = [0, 1, 2, 3].map((i) => {
       const b = document.createElement("button"), title = document.createElement("b"), line = document.createElement("span");
-      b.type = "button"; title.textContent = name; line.textContent = note; b.append(title, line); b.title = "Phóng to cột này";
+      b.type = "button"; b.append(title, line);
       b.addEventListener("click", () => { from = shares.slice(); open = open === i ? -1 : i; open_at = performance.now(); buttons.forEach((e, k) => e.setAttribute("aria-expanded", k === open)); app.changed(); });
       b.setAttribute("aria-expanded", false); heads.append(b); return b;
     });
+
+    function relabel() { say("columns").forEach(([name, note], i) => { const [title, line] = buttons[i].children; title.textContent = name; line.textContent = note; buttons[i].title = say("enlarge"); }); }
+    relabel();
 
     function load(traces, readers, now) {
       lanes = traces.map((trace, n) => {
@@ -79,8 +77,8 @@ window.Inside = (function () {
       lines.forEach((v, i) => text(c, v, 28, y + size * 0.8 + 22 + i * 19, { size: 14.5, color: SOFT }));
       if (p > 0.92) {
         const at = y + Math.min(h - 26, size * 0.8 + 22 + lines.length * 19 + 28), wrong = app.label(t.position) >= 0 && app.label(t.position) !== best;
-        text(c, app.names[best], 28, at, { size: size * 0.92, weight: 680 });
-        if (app.label(t.position) >= 0) text(c, wrong ? `Lệch, chuyên gia chấm ${app.codes[app.label(t.position)]}` : "Khớp chuyên gia", 28, at + 21, { size: 14.5, weight: 600, color: wrong ? "#C2320F" : SOFT });
+        text(c, app.full(best), 28, at, { size: size * 0.92, weight: 680 });
+        if (app.label(t.position) >= 0) text(c, wrong ? say("laneWrong", app.codes[app.label(t.position)]) : say("laneRight"), 28, at + 21, { size: 14.5, weight: 600, color: wrong ? "#C2320F" : SOFT });
       }
     }
 
@@ -109,7 +107,7 @@ window.Inside = (function () {
       sheet(c, r); grid(c, r);
       const cut = Math.round(ease(p) * 3000);
       signal(c, raw, 0, 3000, x, y, "#AEB9D8", 1.2); signal(c, t.input, 0, cut, x, y, INK, r.w > 500 ? 1.6 : 1.2);
-      scaleBar(c, r, top); caption(c, r, r.w > 330 ? "Nhạt: EEG gốc. Đậm: đã lọc 0,5–30 Hz" : "Đã lọc 0,5–30 Hz");
+      scaleBar(c, r, top); caption(c, r, say("filtered")[r.w > 330 ? 0 : 1]);
     }
     /* The baseline receives three raw epochs. */
     function around(c, t, r, p) {
@@ -118,9 +116,9 @@ window.Inside = (function () {
         const a = { x: r.x, y: r.y + i * (each + 6), w: r.w, h: each };
         sheet(c, a); grid(c, a);
         signal(c, part, 0, Math.round(ease(p) * 3000), (n) => a.x + n / 3000 * a.w, (v) => a.y + a.h / 2 - v / top * a.h / 2 * 0.95, i === 1 ? INK : FAINT, 1.1);
-        if (r.w > 330) { c.fillStyle = "rgba(255,255,255,.85)"; c.fillRect(a.x + 4, a.y + 4, 82, 18); text(c, ["Đoạn trước", "Đoạn này", "Đoạn sau"][i], a.x + 8, a.y + 18, { size: 13, weight: i === 1 ? 700 : 520 }); }
+        if (r.w > 330) { c.fillStyle = "rgba(255,255,255,.85)"; c.fillRect(a.x + 4, a.y + 4, 82, 18); text(c, say("three")[i], a.x + 8, a.y + 18, { size: 13, weight: i === 1 ? 700 : 520 }); }
       });
-      caption(c, r, r.w > 230 ? "Đoạn trước, này, sau, không lọc" : "Ba đoạn, không lọc");
+      caption(c, r, say("threeNote")[r.w > 290 ? 0 : 1]);
     }
 
     /* Four ResNet stages to scale: width is time steps, height is channels. */
@@ -133,13 +131,13 @@ window.Inside = (function () {
         const w = m.columns * unit, hh = high * m.rows / most, y = r.y + high - hh, q = ease(p * 5.2 - i);
         if (q > 0) {
           c.drawImage(m.image, 0, 0, Math.max(1, m.columns * q), m.rows, x, y, w * q, hh); c.strokeStyle = RULE; c.lineWidth = 1; c.strokeRect(x, y, w * q, hh);
-          if (big) text(c, w > 118 ? `${m.rows} kênh × ${m.columns}` : `${m.rows} × ${m.columns}`, x, r.y + high + 17, { size: 13, color: SOFT });
+          if (big) text(c, w > 118 ? `${m.rows} ${say("channels")} × ${m.columns}` : `${m.rows} × ${m.columns}`, x, r.y + high + 17, { size: 13, color: SOFT });
         }
         x += w + gap;
       });
       const q = ease(p * 5.2 - 4);
       if (q > 0) { c.globalAlpha *= q; c.imageSmoothingEnabled = false; c.drawImage(t.vector, x, r.y, slim, high); c.strokeStyle = MARK; c.lineWidth = 2; c.strokeRect(x, r.y, slim, high); }
-      caption(c, r, r.w > 230 ? "ResNet-1D, ra 128 đặc trưng" : "128 đặc trưng");
+      caption(c, r, say("resnet")[r.w > 230 ? 0 : 1]);
     }
     /* Fifteen small networks, five probabilities each. Features are ordered current, previous, next. */
     function fifteen(c, t, r, p) {
@@ -155,7 +153,7 @@ window.Inside = (function () {
           if (r.w > 480) text(c, `CNN ${app.codes[n]}`, x + 6, y + 16, { size: 12.5, color: SOFT });
         }
       });
-      caption(c, r, r.w > 230 ? "15 CNN × 5 xác suất = 75 số" : "15 CNN, 75 số");
+      caption(c, r, say("fifteen")[r.w > 280 ? 0 : 1]);
     }
 
     /* TCN: features below, six blocks above. The dark region is the exact receptive field of this epoch. */
@@ -171,7 +169,7 @@ window.Inside = (function () {
         c.globalAlpha = base * q * mix(1, 0.22, fade); c.drawImage(b.image, r.x + first * cell, y, b.columns * cell, each);
         c.save(); c.beginPath(); c.rect(Math.max(r.x, centre - edge(k)), y, Math.min(edge(k) * 2, r.w), each); c.clip(); c.globalAlpha = base * q;
         c.drawImage(b.image, r.x + first * cell, y, b.columns * cell, each); c.restore();
-        if (r.w > 480) { c.globalAlpha = base * q; const name = k ? `Khối ${k}` : "Đặc trưng", wide = k ? 48 : 68; c.fillStyle = "rgba(245,247,252,.9)"; c.fillRect(r.x + 2, y + each / 2 - 9, wide + 6, 18); text(c, name, r.x + 6, y + each / 2 + 5, { size: 13 }); }
+        if (r.w > 480) { c.globalAlpha = base * q; const name = say("block", k), wide = k ? 48 : 68; c.fillStyle = "rgba(245,247,252,.9)"; c.fillRect(r.x + 2, y + each / 2 - 9, wide + 6, 18); text(c, name, r.x + 6, y + each / 2 + 5, { size: 13 }); }
       });
       c.globalAlpha = base * fade; c.strokeStyle = MARK; c.lineWidth = 1.8;
       for (const s of [-1, 1]) {
@@ -187,7 +185,7 @@ window.Inside = (function () {
       app.ribbon(c, t.index, r.x + first * cell, r.y + r.h - ribbon, bands[0].columns * cell, ribbon, t.first, bands[0].columns);
       c.fillStyle = MARK; c.fillRect(centre - 1, r.y + r.h - ribbon - 4, 2, ribbon + 8);
       const minutes = Math.round(t.reach / 2);
-      caption(c, r, r.w > 230 ? `TCN nhìn ${minutes} phút mỗi phía` : `TCN, ±${minutes} phút`);
+      caption(c, r, say("tcn", minutes)[r.w > 230 ? 0 : 1]);
     }
     /* BiLSTM: hidden states of both directions over the whole night, meeting at this epoch. */
     function bothWays(c, t, r, p) {
@@ -199,11 +197,11 @@ window.Inside = (function () {
         if (k === 1) c.rect(r.x, y, (centre + cell / 2 - r.x) * q, each);
         else { const w = (r.x + r.w - centre + cell / 2) * q; c.rect(r.x + r.w - w, y, w, each); }
         c.clip(); c.drawImage(b.image, r.x, y, r.w, each); c.restore();
-        if (r.w > 480) { const name = ["75 số mỗi đoạn", "Đọc từ đầu đêm", "Đọc ngược từ cuối"][k]; c.fillStyle = "rgba(245,247,252,.9)"; c.fillRect(r.x + 2, y + 4, 132, 19); text(c, name, r.x + 7, y + 18, { size: 13 }); }
+        if (r.w > 480) { const name = say("passes")[k]; c.fillStyle = "rgba(245,247,252,.9)"; c.fillRect(r.x + 2, y + 4, 152, 19); text(c, name, r.x + 7, y + 18, { size: 13 }); }
       });
       c.fillStyle = MARK; c.fillRect(centre - 1, r.y - 3, 2, r.h + 7);
       app.ribbon(c, t.index, r.x, r.y + r.h - ribbon, r.w, ribbon, 0, t.bands[0].columns);
-      caption(c, r, r.w > 230 ? "BiLSTM đọc cả đêm, hai chiều" : "BiLSTM, cả đêm");
+      caption(c, r, say("bilstm")[r.w > 230 ? 0 : 1]);
     }
 
     /* The five softmax outputs. */
@@ -217,7 +215,7 @@ window.Inside = (function () {
         text(c, app.percent(t.odds[s]), r.x + r.w, y + row / 2 + size * 0.35, { size: size * 0.95, weight: strong ? 760 : 520, color: strong ? INK : SOFT, align: "right" });
       });
     }
-    return { load, draw, replay: (now) => { since = now; }, get traces() { return lanes; }, clear() { lanes = []; } };
+    return { load, draw, relabel, replay: (now) => { since = now; }, get traces() { return lanes; }, clear() { lanes = []; } };
   }
   return { create };
 })();

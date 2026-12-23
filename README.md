@@ -63,7 +63,7 @@ thiết kế thực nghiệm, điều kiện tái lập và nguồn gốc của 
 ## Demo bảo vệ khóa luận
 
 Giao diện Streamlit đặt sóng EEG, phổ đồ, hypnogram của chuyên gia và của hai mô hình trên cùng một trục thời gian,
-chia thành ba màn: Cả đêm, Chỗ lệch, và Bên trong mô hình, có trang mở đầu dẫn vào. Phần tra cứu bên dưới lọc epoch theo W/N1/N2/N3/REM.
+chia thành ba màn: Phân loại toàn đêm, Đối chiếu chuyên gia, và Quá trình suy luận, có trang giới thiệu dẫn vào; giao diện có tiếng Việt và tiếng Anh. Phần tra cứu bên dưới lọc epoch theo W/N1/N2/N3/REM.
 Người xem chọn mô hình Lọc+cắt (E3) hoặc Đối chứng (E0); cả bản ghi mẫu lẫn EDF tải lên đều hiển thị rõ đây là dự đoán của model đã
 chọn. Bản ghi mẫu có lựa chọn đối chiếu với nhãn chuyên gia và lọc đoạn dự đoán đúng/sai.
 Tệp EDF tải lên được chạy suy luận trực tiếp; ứng dụng phân biệt rõ với kết quả mẫu lưu sẵn.

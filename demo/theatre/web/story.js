@@ -4,7 +4,7 @@
 window.Story = (function () {
   const { RATE, INK, PAGE, clamp, mix, ease, rgb, css, blend, fit, text, signal } = Draw;
   const PALE = rgb("#E3E9F5"), CALM = rgb("#C3CCE2"), HOT = rgb("#FF5430"), BAR = 84, STAGES = [0, 1, 2, 3, 4];
-  const ABOUT = ["Sóng nhanh, biên độ thấp", "Nhịp alpha nhường chỗ cho sóng 4 đến 7 Hz", "Xuất hiện thoi ngủ và phức hợp K", "Sóng chậm, biên độ lớn", "Biên độ thấp, tần số hỗn hợp"];
+  const { t } = Words;
   const STRETCH = ["semi-condensed", "semi-condensed", "normal", "expanded", "semi-condensed"], SECONDS = 15;
   const out = (t) => 1 - Math.pow(1 - clamp(t, 0, 1), 3);
 
@@ -104,11 +104,11 @@ window.Story = (function () {
         c.save(); c.beginPath(); c.rect(0, r.y, w, r.h + 1); c.clip(); c.fillStyle = css(tone); c.fillRect(0, r.y, w, r.h + 1);
         c.globalAlpha = ease((e - 0.35 - k * 0.1) / 0.4);
         const size = clamp(Math.min(r.h * 0.42, w * 0.036), 18, 64);
-        text(c, app.names[s], w * 0.04, mid + (r.h > 74 ? 2 : size * 0.35), { size, weight: 720, color: ink, stretch: STRETCH[s] });
-        if (r.h > 74) text(c, ABOUT[s], w * 0.04, mid + 2 + clamp(size * 0.62, 18, 30), { size: clamp(w * 0.0105, 13, 18), color: ink });
+        text(c, t("stages")[s], w * 0.04, mid + (r.h > 74 ? 2 : size * 0.35), { size, weight: 720, color: ink, stretch: STRETCH[s] });
+        if (r.h > 74) text(c, t("about")[s], w * 0.04, mid + 2 + clamp(size * 0.62, 18, 30), { size: clamp(w * 0.0105, 13, 18), color: ink });
         c.globalAlpha = 1;
         signal(c, night.signal, from, from + SECONDS * RATE * ease((e - 0.45 - k * 0.16) / 1.5), (v) => left + (v - from) / RATE * per, (v) => mid - v * unit, ink, 1.7);
-        if (k === rows.length - 1 && e > 2) { c.fillStyle = ink; c.fillRect(w - 40 - per, mid + r.h * 0.32, per, 2.5); c.fillRect(w - 40, mid + r.h * 0.32 - 50 * unit + 2.5, 2.5, 50 * unit); text(c, "1 giây, 50 µV", w - 50 - per, mid + r.h * 0.32 + 3, { size: 13, align: "right", color: ink, weight: 600 }); }
+        if (k === rows.length - 1 && e > 2) { c.fillStyle = ink; c.fillRect(w - 40 - per, mid + r.h * 0.32, per, 2.5); c.fillRect(w - 40, mid + r.h * 0.32 - 50 * unit + 2.5, 2.5, 50 * unit); text(c, t("scale"), w - 50 - per, mid + r.h * 0.32 + 3, { size: 13, align: "right", color: ink, weight: 600 }); }
         c.restore();
       });
       return e < 3 || grow.some((v, k) => Math.abs(v - (hover < 0 ? 1 : k === hover ? 1.9 : 0.775)) > 0.003);
