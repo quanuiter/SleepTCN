@@ -10,12 +10,13 @@
   const HOT = "#FF5430", CALM = "#8390B8", PALE = "#E3E9F5", SOFT = "#55608A", RULE = "#D6DDEC";
   const CHANNEL = { hot: rgb(HOT), calm: rgb(CALM), pale: rgb(PALE), page: rgb(PAGE), ink: rgb(INK), white: [255, 255, 255] };
   const calm = matchMedia("(prefers-reduced-motion: reduce)").matches, canvas = $("board");
-  const TABS = ["Mô hình chấm gì?", "Sai ở đâu?", "Kết quả từ đâu ra?"];
-  const SPEEDS = [["Chậm", 6, 30], ["Vừa", 60, 180], ["Cả đêm trong 1 phút", 0, 600]]; /* label, seconds per second, page width in seconds */
+  const TABS = ["Cả đêm", "Chỗ lệch", "Bên trong mô hình"];
+  const SPEEDS = [["Chậm", 6, 30], ["Vừa", 60, 180], ["Nhanh", 0, 600]]; /* label, seconds per second, page width in seconds */
 
   let night = null, models = [], labels = null, focus = 0, colors = [], tones = [], ids = {}, cum = [];
   let time = 0, playing = false, speed = 2, view = 0, waiting = false, dirty = true, last = 0, hover = null, find = 0, pair = null;
   const page = { from: 0, span: EPOCH }, cover = { v: 0, to: 0 }, slide = { from: null, t: 1 }, held = { at: -1e9, epoch: 0 };
+  let nights = [], opened = false, telling = false, rate = 0;
   let intro = -1, ignite = -1e9, flood = null, lay = null, spectrum = null;
 
   const vn = (v, d) => v.toLocaleString("vi-VN", { minimumFractionDigits: d, maximumFractionDigits: d });
@@ -44,12 +45,14 @@
     };
   }
   const send = (type, body) => window.parent.postMessage({ isStreamlitMessage: true, type, ...body }, "*");
-  const ask = (value) => send("streamlit:setComponentValue", { dataType: "json", value });
+  /* Python keeps one answer: which night the browser holds, and what the viewer last chose. */
+  const ask = (value) => send("streamlit:setComponentValue", { dataType: "json", value: { night: ids.night || null, at: Date.now(), ...value } });
 
   function receive(a) {
     if (!a.night) return;
     const fresh = a.night_id !== ids.night;
-    if (fresh && !(a.night_bytes && a.night_bytes.length)) return ask({ night: null, at: Date.now() });
+    if (fresh && !(a.night_bytes && a.night_bytes.length)) return ask({ night: null });
+    nights = a.nights || []; rate = a.rate; $("nights").hidden = true;
     if (fresh) loadNight(a);
     if (fresh || a.result_id !== ids.result) loadResult(a, fresh);
     if (a.focus !== ids.focus) { ids.focus = a.focus; setFocus(models.findIndex((m) => m.key === a.focus)); }
@@ -60,6 +63,8 @@
         inside.load(a.traces, a.traces.map((t, i) => reader(t.directory, a["trace_bytes_" + i])), performance.now());
       }
     } else if (a.trace_error && view === 2) { waiting = false; $("wait").hidden = false; $("wait").textContent = "Không mở được mô hình. " + a.trace_error; }
+    drawPicker(a);
+    if (!opened) { opened = true; if (a.opening && labels && models.length) tell(0); }
     window.nightReady = true; dirty = true;
   }
 
@@ -78,7 +83,7 @@
     const top = size[Math.floor((size.length - 1) * 0.999)];
     night.limit = [25, 50, 75, 100, 150, 200, 300, 400, 600, 800].find((v) => v >= top) || Math.ceil(top / 100) * 100 || 100;
     SPEEDS[2][1] = Math.max(60, night.count * EPOCH / 60);
-    play(false); cover.v = cover.to = 0; spectrum = null; slide.t = 1; slide.from = null; flood = null;
+    time = 0; play(false); cover.v = cover.to = 0; spectrum = null; slide.t = 1; slide.from = null; flood = null;
     if (view === 2) showView(0);
     intro = calm ? -1 : performance.now();
   }
@@ -137,7 +142,7 @@
       if (time >= night.count * EPOCH - 0.02) time = 0;
       cover.to = 1; intro = -1; ignite = -1e9;
     }
-    playing = on; $("play").textContent = on ? "Dừng" : "Phát"; dirty = true;
+    playing = on; $("play").lastChild.textContent = on ? "Dừng" : "Phát"; $("play").classList.toggle("on", on); dirty = true;
   }
   function seek(epoch) { time = clamp(epoch, 0, night.count - 1) * EPOCH; held.at = -1e9; reveal(); dirty = true; if (view === 2) requestTrace(); }
 
@@ -172,7 +177,7 @@
     waiting = true; ids.trace = null; inside.clear(); $("heads").hidden = true;
     $("wait").hidden = false; $("wait").textContent = `Đang chạy ${models.length > 1 ? "hai mô hình" : "mô hình"} cho đoạn lúc ${clockText(current() * EPOCH, true)}…`;
     clearTimeout(requestTrace.timer);
-    requestTrace.timer = setTimeout(() => ask({ night: ids.night, inspect: current(), at: Date.now() }), 220);
+    requestTrace.timer = setTimeout(() => ask({ inspect: current() }), 220);
   }
 
   /* ---------- Layout ---------- */
@@ -407,24 +412,22 @@
   const pairText = (p, count) => `${CODES[p.l]} chấm thành ${CODES[p.p]}: ${count}${gutters(canvas.clientWidth).right < 225 ? "" : " đoạn"}`;
   function buildStatic() {
     if (!models.length) return;
-    $("tabs").replaceChildren(...TABS.map((name, i) => {
-      const b = make("button", name); b.type = "button"; b.setAttribute("role", "tab"); b.setAttribute("aria-selected", i === view);
-      if (i === 1 && !labels) { b.disabled = true; b.title = "Cần tệp nhãn chuyên gia để đối chiếu"; }
+    if ($("tabs").children.length !== TABS.length) $("tabs").replaceChildren(...TABS.map((name, i) => {
+      const b = make("button"); b.type = "button"; b.setAttribute("role", "tab"); b.append(make("span", name), document.createElement("canvas"));
       b.addEventListener("click", () => { if (view !== 2) ids.back = view; showView(i); }); return b;
     }));
-    const answer = $("answer"); answer.replaceChildren();
-    if (view === 0) answer.textContent = `Từ một kênh EEG dài ${duration(night.count)}${night.count >= 120 ? " phút" : ""}, mô hình chấm ${vn(night.count, 0)} đoạn, mỗi đoạn 30 giây.`;
-    else if (view === 1) answer.append(make("i"), "Mô hình chấm khác chuyên gia. Vạch đậm là mức chuyên gia chấm.");
-    else answer.textContent = "Màu càng đậm, kích hoạt càng mạnh. Mỗi lớp có thang màu riêng.";
+    [...$("tabs").children].forEach((b, i) => { b.setAttribute("aria-selected", i === view); b.disabled = i === 1 && !labels; b.title = b.disabled ? "Cần tệp nhãn chuyên gia để đối chiếu" : ""; });
+    choices($("models"), models.map((m) => [m.name, m.summary]), focus, (i) => { const other = i !== focus; setFocus(i); find = i; buildStatic(); if (other) ask({ model: models[i].key }); });
+    drawTabs();
     const list = finds();
-    $("finds").hidden = $("place").hidden = !list; find = list ? Math.min(find, list.length - 1) : 0;
-    $("finds").replaceChildren(...(list || []).map(([name], i) => {
-      const b = make("button", name); b.type = "button"; b.setAttribute("aria-pressed", i === find);
-      b.addEventListener("click", () => { find = i; pair = null; if (i < models.length && i !== focus) { focus = i; rearrange(); } buildStatic(); }); return b;
-    }));
+    $("finds").hidden = !list; find = list ? Math.min(find, list.length - 1) : 0;
+    choices($("finds"), (list || []).map(([name]) => [name]), find, (i) => { find = i; pair = null; if (i < models.length && i !== focus) { focus = i; rearrange(); } buildStatic(); });
     [$("now"), $("odds")].forEach((e) => e.classList.toggle("off", view !== 0)); [$("verdict"), $("pair")].forEach((e) => e.classList.toggle("off", view !== 1));
     $("score-1").hidden = models.length < 2; $("score-expert").hidden = !labels;
-    if (labels) $("score-expert").replaceChildren(make("p", `${vn(cum[night.count], 0)} đoạn có nhãn hợp lệ.`), make("p", "Một đêm chỉ để minh họa. Kết luận của khóa luận dựa trên toàn bộ tập kiểm tra."));
+    if (labels) {
+      const key = (name, kind) => { const p = make("p", undefined, "key " + kind); p.append(make("i"), name); return p; };
+      $("score-expert").replaceChildren(key("Lệch với chuyên gia", ""), key("Mức chuyên gia chấm", "level"), make("p", "Một đêm chỉ để minh họa. Kết luận dựa trên toàn bộ tập kiểm tra."));
+    }
     models.forEach((m, k) => {
       if (!labels) return;
       const line = make("p"); line.append(make("strong", "", "rate"), make("span", "", "until"));
@@ -439,11 +442,54 @@
     }));
     drawWords.key = null; dirty = true;
   }
+  /* A switch keeps its buttons so that the block can slide from one to the other. */
+  function choices(box, items, chosen, pick) {
+    const id = items.map((v) => v[0]).join("|");
+    if (box.dataset.id !== id) {
+      box.dataset.id = id; box.replaceChildren(...items.map(([name, title], i) => { const b = make("button", name); b.type = "button"; if (title) b.title = title; b.addEventListener("click", () => box.pick(i)); return b; }));
+    }
+    box.pick = pick; box.chosen = chosen; [...box.children].forEach((b, i) => b.setAttribute("aria-pressed", i === chosen)); slideBlock(box);
+  }
+  function slideBlock(box) { const b = box.children[box.chosen]; if (b && b.offsetWidth) { box.style.setProperty("--x", b.offsetLeft + "px"); box.style.setProperty("--w", b.offsetWidth + "px"); } }
+  /* Under each tab: the night's stages, the night's disagreements, the five probabilities of this epoch. */
+  function ribbon(canvas, n, paint) {
+    const { context: c, w, h } = fit(canvas); c.clearRect(0, 0, w, h); if (!w) return;
+    for (let i = 0; i < n;) { const tint = paint(i); let j = i + 1; while (j < n && paint(j) === tint) j++; if (tint) { c.fillStyle = tint; c.fillRect(w * i / n, 0, Math.max(w * (j - i) / n, 0.8) + 0.2, h); } i = j; }
+  }
+  function drawTabs() {
+    if (!night || !models.length) return; const m = models[focus], at = [...$("tabs").querySelectorAll("canvas")]; if (at.length < 3) return;
+    ribbon(at[0], night.count, (i) => m.stage[i] < 0 ? NONE : colors[m.stage[i]]);
+    ribbon(at[1], night.count, () => "#C3CCE2"); const { context: c, w, h } = fit(at[1]); c.fillStyle = HOT; for (const e of m.errors) c.fillRect(w * e.a / night.count, 0, Math.max(1, w * (e.b - e.a) / night.count), h);
+    drawOddsTab(at[2]);
+  }
+  function drawOddsTab(canvas) {
+    const m = models[focus], i = held.epoch, { context: c, w, h } = fit(canvas); let x = 0; c.clearRect(0, 0, w, h);
+    if (m.stage[i] >= 0) for (const s of ORDER) { const v = m.odds[i * 5 + s] * w; c.fillStyle = colors[s]; c.fillRect(x, 0, v + 0.3, h); x += v; }
+  }
+  function drawPicker(a) {
+    const mine = nights.find((v) => v.key === a.record_name), span = `${duration(night.count)}${night.count >= 120 ? " phút" : ""}`;
+    $("picker-name").textContent = mine ? `Đêm ${mine.key}` : "Tệp của bạn"; $("picker-note").textContent = `${night.clock === null ? "" : clockText(0) + ", "}${span}`;
+    const stage = labels || models[focus].stage; ribbon($("picker").querySelector("canvas"), night.count, (i) => stage[i] < 0 ? NONE : colors[stage[i]]);
+  }
+  /* The nights are told apart by how they look: the expert's stages on one common time scale. */
+  function openNights() {
+    const box = $("nights"), open = box.hidden; box.hidden = !open; $("picker").setAttribute("aria-expanded", open); if (!open) return;
+    const most = Math.max(...nights.map((v) => v.stages.length)), items = nights.map((v, k) => {
+      const b = make("button"), name = make("span"), image = document.createElement("canvas"); b.type = "button"; b.setAttribute("aria-current", v.key === night.name && ids.night.startsWith("sample"));
+      name.append(make("b", v.key), make("small", `${v.start || ""}${v.start ? ", " : ""}${duration(v.stages.length)}${v.stages.length >= 120 ? " phút" : ""}`)); image.style.width = `${v.stages.length / most * 100}%`; image.style.animationDelay = k * 0.07 + "s"; b.append(name, image);
+      b.addEventListener("click", () => { closeNights(); if (b.getAttribute("aria-current") !== "true") ask({ source: "sample", record: v.key }); }); return b;
+    });
+    const own = make("button", undefined, "own"), words = make("span"); own.type = "button"; words.append(make("b", "Tệp EDF của bạn")); own.append(words, make("small", "Mở một bản ghi khác và chạy mô hình ngay tại chỗ")); own.addEventListener("click", () => { closeNights(); ask({ source: "upload" }); });
+    box.replaceChildren(...items, own); nights.forEach((v, k) => ribbon(items[k].querySelector("canvas"), v.stages.length, (i) => v.stages[i] === "-" ? NONE : colors[+v.stages[i]]));
+  }
+  function closeNights() { $("nights").hidden = true; $("picker").setAttribute("aria-expanded", false); }
+
   function drawWords() {
     const i = held.epoch, m = models[focus], s = m.stage[i], partly = cover.v > 0.5 || cover.to === 1;
     if (view === 0) $("clock").textContent = (night.clock === null ? "Sau " : "") + clockText(playing ? time : i * EPOCH, !playing || speed === 0);
     $("whole").hidden = !(partly && !playing);
     const key = [ids.result, i, view, focus, find, pair && pair.l * 5 + pair.p, partly].join(); if (drawWords.key === key) return; drawWords.key = key;
+    drawOddsTab($("tabs").lastChild.querySelector("canvas")); if (view !== 1) $("place").textContent = `${vn(i + 1, 0)} / ${vn(night.count, 0)}`;
     canvas.setAttribute("aria-valuemin", 1); canvas.setAttribute("aria-valuemax", night.count); canvas.setAttribute("aria-valuenow", i + 1); canvas.setAttribute("aria-valuetext", `${clockText(i * EPOCH)}, ${full(s)}`);
     if (view === 0) {
       $("word").innerHTML = ""; (s < 0 ? "Không\ncó nhãn" : TWO_LINES[s]).split("\n").forEach((v, k) => { if (k) $("word").append(document.createElement("br")); $("word").append(v); });
@@ -468,6 +514,7 @@
   function frame(now) {
     requestAnimationFrame(frame);
     if (!night || !models.length) return;
+    if (telling) { if (film.draw(now) === "gone") { telling = false; $("story").hidden = true; dirty = true; } if (!film.leaving && telling) { last = now; return; } }
     const dt = Math.min(0.1, (now - last) / 1000 || 0); last = now;
     let busy = dirty; dirty = false;
     if (intro > 0) { busy = true; if (now - intro > 3000) intro = -1; }
@@ -502,11 +549,57 @@
   $("restart").addEventListener("click", () => { time = 0; play(true); });
   $("whole").addEventListener("click", () => { reveal(); dirty = true; });
   $("before").addEventListener("click", () => walk(-1)); $("after").addEventListener("click", () => walk(1));
-  SPEEDS.forEach(([name], i) => {
-    const b = make("button", name); b.type = "button"; b.setAttribute("aria-pressed", i === speed);
-    b.addEventListener("click", () => { speed = i; [...$("speeds").children].forEach((e, k) => e.setAttribute("aria-pressed", k === i)); dirty = true; });
-    $("speeds").append(b);
+  const setSpeed = (i) => { speed = i; choices($("speeds"), [["Chậm", "Nhanh gấp 6 lần đêm thật"], ["Vừa", "Nhanh gấp 60 lần đêm thật"], ["Nhanh", "Cả đêm trong 1 phút"]], i, setSpeed); dirty = true; };
+  setSpeed(speed);
+  $("picker").addEventListener("click", openNights);
+  addEventListener("pointerdown", (e) => { if (!$("nights").hidden && !e.target.closest("#nights, #picker")) closeNights(); });
+
+  /* ---------- The opening ---------- */
+  const film = Story.create($("film"), {
+    get night() { return night; }, get models() { return models; }, get labels() { return labels; }, get stage() { return models[focus].stage; }, get tones() { return tones; }, get rate() { return rate[models[focus].key]; },
+    names: NAMES, wrong: (i) => wrong(focus, i), block: { w: 0, h: 0, top: 0 },
+    opening(s) { const c = readable(tone(s)); if ($("beats").firstChild) $("beats").firstChild.style.color = c; },
   });
+  function beats() {
+    const m = models[focus], bad = m.errors.reduce((a, e) => a + e.b - e.a, 0), seconds = night.count / rate[m.key], long = `${duration(night.count)}${night.count >= 120 ? " phút" : ""}`;
+    return [
+      ["Một đêm ngủ, viết bằng sóng não.", `Đây là đêm ${night.name}, đang chạy đúng tốc độ lúc ghi. SleepTCN đọc một kênh sóng não như thế này và cho biết người ngủ đang ở giai đoạn nào.`],
+      ["Mỗi giai đoạn ngủ có một nhịp riêng.", "Mười lăm giây thật của mỗi giai đoạn, vẽ trên cùng một thang đo."],
+      [`${long} là ${vn(night.count, 0)} đoạn như thế.`, "Mỗi ô là 30 giây. Người chấm phải xem từng ô và gán một giai đoạn. Một đêm mất nhiều giờ làm việc."],
+      [`Mô hình chấm cả đêm trong khoảng ${vn(seconds, 1)} giây.`, `Các ô vừa sáng lên đúng tốc độ đo được: ${vn(Math.round(rate[m.key]), 0)} đoạn mỗi giây trên một luồng CPU, chưa tính tiền xử lý.`],
+      [`Nhưng ${vn(bad, 0)} đoạn lệch với chuyên gia.`, `${m.name} khớp ${percent(m.agreement)} số đoạn trong đêm này. Demo cho xem từng chỗ lệch, và tín hiệu đã đi qua mô hình ra sao.`],
+    ];
+  }
+  function tell(k) {
+    if (!labels || !night) return; telling = true; play(false); intro = -1; closeNights();
+    $("beats").replaceChildren(...beats().map(([title, body], i) => { const d = make("div", undefined, "beat"); d.append(make(i ? "h2" : "h1", title), make("p", body)); return d; }));
+    $("ticks").replaceChildren(...[0, 1, 2, 3, 4].map((i) => { const b = make("button"); b.type = "button"; b.setAttribute("aria-label", `Phần ${i + 1}`); b.addEventListener("click", () => beat(i)); return b; }));
+    $("story").hidden = false; $("story").classList.remove("leaving"); $("film").style.opacity = 1; film.load(); beat(k); $("beats").children[k].offsetWidth; $("story").focus({ preventScroll: true });
+  }
+  function beat(k) {
+    const back = k < film.scene; film.go(k, performance.now(), back || calm);
+    const list = [...$("beats").children], put = () => list.forEach((e, i) => e.classList.toggle("on", i === k)); requestAnimationFrame(put);
+    const text = list[Math.max(2, k)].getBoundingClientRect(); film.block({ w: text.width, h: text.height, top: list[1].offsetTop + list[1].offsetHeight + 22 });
+    [...$("ticks").children].forEach((b, i) => { b.classList.toggle("done", i < k); if (i === k) b.setAttribute("aria-current", "step"); else b.removeAttribute("aria-current"); });
+    $("next").firstChild.textContent = k === 0 ? "Bắt đầu" : k === 4 ? "Mở cả đêm" : "Tiếp"; $("other").hidden = k !== 4; $("skip").hidden = k === 4;
+  }
+  /* The tiles land exactly where the chosen view draws each epoch. */
+  function enter(v) {
+    if (!telling || film.leaving) return; if (v === view) buildStatic(); else showView(v);
+    slide.t = 1; slide.from = null; ignite = -1e9; intro = film.scene < 2 && !calm ? performance.now() + 300 : -1; cover.v = cover.to = 0;
+    const w = canvas.clientWidth, h = canvas.clientHeight, g = gutters(w), L = target(h), row = L.rows[focus], size = row[1] / 5, wide = (w - g.left - g.right) / night.count, top = $("body").offsetTop, stage = models[focus].stage;
+    $("story").classList.add("leaving");
+    film.leave(performance.now(), v, (i) => stage[i] < 0 ? null : { x: g.left + wide * i, y: top + row[0] + (LEVEL[stage[i]] + 0.2) * size, w: Math.max(wide, 0.6), h: size * 0.6, tone: v === 1 ? (wrong(focus, i) ? CHANNEL.hot : CHANNEL.calm) : tone(stage[i]) });
+    dirty = true;
+  }
+  $("home").addEventListener("click", () => labels ? tell(0) : showView(0));
+  $("skip").addEventListener("click", () => enter(0)); $("other").addEventListener("click", () => enter(1));
+  const onward = (way) => { if (film.leaving) return; if (way > 0 && film.scene === 4) enter(0); else if (film.scene + way >= 0) beat(film.scene + way); };
+  $("next").addEventListener("click", () => onward(1));
+  let turned = 0;
+  $("story").addEventListener("wheel", (e) => { e.preventDefault(); if (Math.abs(e.deltaY) < 12 || performance.now() - turned < 1100) return; turned = performance.now(); if (e.deltaY < 0 || film.scene < 4) onward(Math.sign(e.deltaY)); }, { passive: false });
+  $("story").addEventListener("pointermove", (e) => film.point(e.clientY));
+
   const pick = (e) => { const w = canvas.clientWidth, g = gutters(w), v = Math.floor((e.offsetX - g.left) / (w - g.left - g.right) * night.count); return { epoch: clamp(v, 0, night.count - 1), inside: v >= 0 && v < night.count }; };
   const rowAt = (y) => view === 0 ? focus : lay.rows.findIndex((r) => r[2] > 0.5 && y >= r[0] - 4 && y <= r[0] + r[1] + 4);
   let drag = false;
@@ -528,20 +621,27 @@
   canvas.addEventListener("pointerleave", () => { hover = null; tip(); dirty = true; });
   addEventListener("keydown", (e) => {
     if (!night || e.ctrlKey || e.metaKey || e.altKey) return;
+    if (telling) {
+      if (e.key === "Escape") enter(0);
+      else if (["ArrowRight", "ArrowDown", "PageDown", " "].includes(e.key)) { if (e.key === " " && e.target.tagName === "BUTTON" && e.target.id !== "next") return; e.preventDefault(); onward(1); }
+      else if (["ArrowLeft", "ArrowUp", "PageUp"].includes(e.key)) { e.preventDefault(); onward(-1); }
+      return;
+    }
+    if (e.key === "Escape" && !$("nights").hidden) return closeNights();
     if (e.key === " " && e.target.tagName !== "BUTTON") { e.preventDefault(); play(!playing); }
     else if (e.key === "ArrowRight" || e.key === "ArrowLeft") { e.preventDefault(); if (playing) play(false); seek(current() + (e.key === "ArrowRight" ? 1 : -1) * (e.shiftKey ? 20 : 1)); }
     else if (e.key === "ArrowDown" || e.key === "ArrowUp") { e.preventDefault(); walk(e.key === "ArrowDown" ? 1 : -1); }
     else if ("123".includes(e.key) && !$("tabs").children[+e.key - 1].disabled) $("tabs").children[+e.key - 1].click();
     else if (e.key === "Escape" && view === 2) showView(ids.back || 0);
   });
-  function measure() { if (models.length) { buildStatic(); } const g = gutters(canvas.clientWidth); document.documentElement.style.setProperty("--left", g.left + "px"); document.documentElement.style.setProperty("--right", g.right + "px"); slide.t = 1; slide.from = null; dirty = true; }
+  function measure() { if (models.length) { buildStatic(); } const g = gutters(canvas.clientWidth); document.documentElement.style.setProperty("--left", g.left + "px"); document.documentElement.style.setProperty("--right", g.right + "px"); slide.t = 1; slide.from = null; dirty = true; ["models", "finds", "speeds"].forEach((e) => slideBlock($(e))); if (telling && !film.leaving) beat(film.scene); }
   addEventListener("resize", measure);
   addEventListener("message", (e) => { if (e.source === window.parent && e.data && e.data.type === "streamlit:render") receive(e.data.args || {}); });
   /* Read-only state for automated checks of what is on screen. */
-  window.nightState = () => ({ night, models, labels, focus, view, time, playing, waiting, pair, find, page: { ...page }, layout: lay, traces: inside.traces, epoch: night && current() });
+  window.nightState = () => ({ night, models, labels, focus, view, time, playing, waiting, pair, find, page: { ...page }, layout: lay, traces: inside.traces, telling, scene: film.scene, samples: film.samples, grid: film.grid, nights, rate, epoch: night && current() });
 
   Promise.all(["500 16px Archivo", "700 16px Archivo"].map((f) => document.fonts.load(f, "Đêm ngủ ổn định"))).finally(() => {
-    measure(); send("streamlit:componentReady", { apiVersion: 1 }); send("streamlit:setFrameHeight", { height: 720 });
+    measure(); document.fonts.ready.then(() => dirty = true); window.focus(); send("streamlit:componentReady", { apiVersion: 1 }); send("streamlit:setFrameHeight", { height: 720 });
     requestAnimationFrame(frame);
   });
 })();

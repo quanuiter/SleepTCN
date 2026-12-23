@@ -7,7 +7,7 @@ import html
 import sys
 import tempfile
 from dataclasses import replace
-from datetime import datetime
+from datetime import datetime, timedelta
 from pathlib import Path
 
 
@@ -57,6 +57,8 @@ MODEL_SUMMARIES = {
     "E3": "ResNet-1D và TCN, tín hiệu lọc 0,5–30 Hz",
     "E0": "15 CNN và BiLSTM, tín hiệu gốc",
 }
+# Measured: one fold model, one CPU thread, a 932-epoch night, inference only (thesis, whole-night CPU table).
+EPOCHS_PER_SECOND = {"E3": 676, "E0": 216}
 STAGE_COLORS = {
     "W": "#F0AE3C",
     "N1": "#A3CDEB",
@@ -75,7 +77,7 @@ STAGE_LEVELS = {"W": 5, "REM": 4, "N1": 3, "N2": 2, "N3": 1}
 
 
 st.set_page_config(
-    page_title="SleepTCN Explorer",
+    page_title="SleepTCN",
     layout="wide",
     initial_sidebar_state="collapsed",
 )
@@ -101,12 +103,19 @@ st.markdown(
     [data-testid="stMainBlockContainer"] > [data-testid="stVerticalBlock"] { gap: 0; }
 
     button[data-testid="stBaseButton-primary"] p { color: #FFFFFF; font-weight: 680; }
-    .st-key-bar { min-height: 58px; padding: .55rem 1.5rem; background: #FFFFFF; border-bottom: 1px solid #CBD3E7; }
-    .wordmark { color: #121A3A; font-size: 1.3rem; font-weight: 640; font-stretch: 112%; line-height: 1.1; }
-    .wordmark-note { color: #55608A; font-size: .82rem; line-height: 1.3; }
+    .st-key-bar { padding: 1.1rem 1.75rem; background: #FFFFFF; }
+    .wordmark { color: #121A3A; font-size: 1.75rem; font-weight: 780; letter-spacing: -.01em; line-height: 1.1; }
+    .stApp button[data-testid^="stBaseButton-"] { border: 0; border-radius: 0; min-height: 42px; background: #E3E9F5; color: #121A3A; }
+    .stApp button[data-testid^="stBaseButton-"]:hover { background: #D3DCEF; color: #121A3A; }
+    .stApp button[data-testid="stBaseButton-primary"] { background: #121A3A; color: #FFFFFF; }
+    .stApp button[data-testid="stBaseButton-primary"]:hover { background: #27356F; color: #FFFFFF; }
+    .stApp button[role="radio"] { border: 0; border-radius: 0; min-height: 42px; background: #E3E9F5; color: #121A3A; }
+    .stApp button[role="radio"][aria-checked="true"] { background: #121A3A; }
+    .stApp button[role="radio"][aria-checked="true"] p { color: #FFFFFF; font-weight: 660; }
+    [data-testid="stFileUploaderDropzone"] { border-radius: 0; background: #FFFFFF; }
 
     iframe[title="theatre.sleeptcn_night"] {
-      display: block; width: 100%; height: calc(100vh - 66px) !important; min-height: 560px; border: 0;
+      display: block; width: 100%; height: 100vh !important; min-height: 560px; border: 0;
     }
     .st-key-upload iframe[title="theatre.sleeptcn_night"] { width: 100vw; max-width: none; margin: 1.2rem 0 0 calc(50% - 50vw); }
     .st-key-details, .st-key-upload { max-width: 1240px; margin: 0 auto; padding: 2.2rem 1.5rem 0; }
@@ -119,7 +128,6 @@ st.markdown(
     .epoch-card-label, .epoch-card-meta { color: #55608A; font-size: .9rem; }
     .epoch-card-value { color: #121A3A; font-size: 1.55rem; font-weight: 640; font-stretch: 108%; }
     .demo-footer { margin-top: 2.2rem; color: #55608A; font-size: .88rem; }
-    @media (max-width: 900px) { .wordmark-note { display: none; } }
     </style>
     """,
     unsafe_allow_html=True,
@@ -208,6 +216,21 @@ def cached_starts() -> dict[str, datetime]:
 
 
 @st.cache_data(show_spinner=False)
+def cached_nights(keys: tuple[str, ...]) -> list[dict]:
+    """What the night picker draws: each sample night's start time and expert stages, one digit per epoch."""
+
+    nights = []
+    for key in keys:
+        with np.load(REFERENCE_VARIANT_ROOT / f"{key}.npz") as archive:
+            stages = "".join(str(int(v)) if 0 <= v <= 4 else "-" for v in archive["y"])
+            first = int(archive["original_epoch_index"][0])
+        start = cached_starts().get(key)
+        start = start and start + timedelta(seconds=30 * first)
+        nights.append({"key": key, "start": start and f"{start:%H:%M}", "stages": stages})
+    return nights
+
+
+@st.cache_data(show_spinner=False)
 def cached_night(record: DemoRecord, start: datetime | None) -> tuple[dict, bytes]:
     return pack_night(record, start)
 
@@ -225,6 +248,8 @@ def show_night(
     *,
     start: datetime | None,
     identity: str,
+    nights: list[dict],
+    opening: bool = False,
 ) -> None:
     """The comparison view. Every number it draws comes from the arrays passed here.
 
@@ -252,6 +277,9 @@ def show_night(
         night_id=identity,
         result_id=f"{identity}:{'+'.join(order)}:{marks}",
         focus=focus,
+        nights=nights,
+        opening=opening,
+        rate=EPOCHS_PER_SECOND,
         record_name=display_record.record_key,
         stage_colors=list(STAGE_COLORS.values()),
         night=night_meta,
@@ -301,12 +329,22 @@ def format_duration(epoch_count: int) -> str:
     return f"{minutes:.0f} phút"
 
 
-def brand() -> None:
-    st.markdown(
-        '<div class="wordmark">SleepTCN Explorer</div>'
-        '<div class="wordmark-note">Một đêm ngủ qua một kênh EEG Fpz-Cz</div>',
-        unsafe_allow_html=True,
+def take_choice(default_record: str | None) -> dict:
+    """The night, model and source chosen so far. New choices arrive through the component's value."""
+
+    choice = st.session_state.setdefault(
+        "choice", {"source": "sample", "record": default_record, "model": next(iter(MODEL_NAMES)), "at": None}
     )
+    asked = st.session_state.get("night") or {}
+    if asked.get("at") != choice["at"] and asked.get("at") is not None:
+        choice.update({key: asked[key] for key in ("source", "record", "model", "at") if key in asked})
+        if "model" in asked:
+            st.session_state["uploaded_model"] = asked["model"]
+    return choice
+
+
+def back_to_samples() -> None:
+    st.session_state["choice"]["source"] = "sample"
 
 
 def section_header(title: str, badge: str | None = None) -> None:
@@ -599,13 +637,13 @@ def render_stage_record(
 
 def render_uploaded_record_explorer(selected_model: str | None = None) -> None:
     if selected_model is None:
+        st.session_state.setdefault("uploaded_model", next(iter(MODEL_NAMES)))
         model_col, _ = st.columns([1, 2])
         with model_col:
             model = st.segmented_control(
                 "Mô hình",
                 list(MODEL_NAMES),
                 format_func=MODEL_NAMES.get,
-                default="E3",
                 key="uploaded_model",
                 width="stretch",
             )
@@ -680,6 +718,13 @@ def render_uploaded_record_explorer(selected_model: str | None = None) -> None:
             return
 
     stored = st.session_state.get("simple_edf_result")
+    second_result = st.session_state.get("second_edf_result")
+    if stored and second_result and stored[0] != run_key and second_result[0] == run_key:
+        # Both models have scored this file: switching between them only swaps the two results.
+        first_key, first_record, raw_record, first_prediction = stored
+        stored = (run_key, second_result[1], raw_record, second_result[2])
+        st.session_state["simple_edf_result"] = stored
+        st.session_state["second_edf_result"] = (first_key, first_record, first_prediction)
     if not stored or len(stored) != 4 or stored[0] != run_key:
         st.caption(f"Sẵn sàng: {inspection['complete_epochs']:,} đoạn, mô hình {MODEL_NAMES[model]}, chạy trên {device.upper()}")
         return
@@ -731,6 +776,7 @@ def render_uploaded_record_explorer(selected_model: str | None = None) -> None:
         display_record,
         start=datetime.fromisoformat(inspection["start_datetime"]),
         identity=f"upload:{digest[:16]}",
+        nights=cached_nights(sample_keys()),
     )
     render_stage_record(
         record,
@@ -743,53 +789,26 @@ def render_uploaded_record_explorer(selected_model: str | None = None) -> None:
     )
 
 
-def render_sleep_record_explorer() -> None:
-    paths = {path.stem: path for path in sorted(REFERENCE_VARIANT_ROOT.glob("*.npz"))}
-    suggested = [key for key in SAMPLE_RECORDS if key in paths]
-    with st.container(key="bar"):
-        name_col, src_col, rec_col, mod_col = st.columns(
-            [1.5, 1.0, 0.8, 1.0], vertical_alignment="center", gap="medium"
-        )
-        with name_col:
-            brand()
-        with src_col:
-            source = st.segmented_control(
-                "Nguồn",
-                ["Bản ghi mẫu", "Tải EDF"],
-                default="Bản ghi mẫu",
-                label_visibility="collapsed",
-                width="stretch",
-            )
-        with mod_col:
-            model = st.segmented_control(
-                "Mô hình",
-                list(MODEL_NAMES),
-                format_func=MODEL_NAMES.get,
-                default="E3",
-                key="selected_model",
-                label_visibility="collapsed",
-                width="stretch",
-            )
-        selected_key = None
-        if source != "Tải EDF" and paths:
-            with rec_col:
-                selected_key = st.selectbox(
-                    "Bản ghi Sleep-EDF",
-                    suggested or list(paths),
-                    format_func=lambda key: f"Bản ghi {key}",
-                    label_visibility="collapsed",
-                )
+def sample_keys() -> tuple[str, ...]:
+    keys = [path.stem for path in sorted(REFERENCE_VARIANT_ROOT.glob("*.npz"))]
+    return tuple(key for key in SAMPLE_RECORDS if key in keys) or tuple(keys[:4])
 
-    if model is None:
-        st.info("Chọn một mô hình để tiếp tục.")
-        return
-    if source == "Tải EDF":
+
+def render_sleep_record_explorer() -> None:
+    keys = sample_keys()
+    choice = take_choice(keys[0] if keys else None)
+    if choice["source"] == "upload" or not keys:
+        with st.container(key="bar"):
+            name_col, back_col = st.columns([4, 1], vertical_alignment="center")
+            name_col.markdown('<div class="wordmark">SleepTCN</div>', unsafe_allow_html=True)
+            if keys:
+                back_col.button("Về các đêm mẫu", on_click=back_to_samples, width="stretch")
+        if not keys:
+            st.error("Không tìm thấy bản ghi trong data/processed/filtered_v2.")
         with st.container(key="upload"):
-            render_uploaded_record_explorer(selected_model=model)
+            render_uploaded_record_explorer()
         return
-    if selected_key is None:
-        st.error("Không tìm thấy bản ghi trong data/processed/filtered_v2.")
-        return
+    model, selected_key = choice["model"], choice["record"]
 
     raw_path = PROCESSED_ROOT / "paper_raw_v1" / f"{selected_key}.npz"
     if not raw_path.is_file():
@@ -823,6 +842,8 @@ def render_sleep_record_explorer() -> None:
         display_record,
         start=cached_starts().get(selected_key),
         identity=f"sample:{selected_key}",
+        nights=cached_nights(keys),
+        opening=choice["at"] is None,
     )
     with st.container(key="details"):
         section_header("Tra cứu từng đoạn", f"dự đoán lưu sẵn của {MODEL_NAMES[model]} trên {selected_key}")

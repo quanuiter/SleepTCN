@@ -6,7 +6,7 @@ window.Inside = (function () {
   const SOFT = "#55608A", RULE = "#CBD3E7", FAINT = "#9AA6C9", MARK = "#121A3A";
   const COLUMNS = [
     ["Tín hiệu vào", "Cùng 30 giây EEG, hai cách đưa vào."],
-    ["Rút đặc trưng", "Nén 3.000 mẫu thành một dãy số ngắn."],
+    ["Rút đặc trưng", "Nén sóng thành dãy số. Càng đậm càng mạnh, mỗi lớp một thang."],
     ["Nhìn ngữ cảnh", "Ghép với các đoạn xung quanh."],
     ["Chọn giai đoạn", "Năm xác suất, lấy số lớn nhất."],
   ];

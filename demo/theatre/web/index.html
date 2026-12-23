@@ -3,15 +3,19 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>SleepTCN Explorer</title>
+<title>SleepTCN</title>
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
 <main id="stage" aria-label="Một đêm ngủ">
   <nav id="top">
+    <button id="home" type="button" title="Xem lại phần mở đầu">SleepTCN</button>
     <div id="tabs" role="tablist"></div>
-    <p id="answer"></p>
+    <span class="gap"></span>
+    <div id="models" class="switch" role="group" aria-label="Mô hình"></div>
+    <button id="picker" type="button" aria-haspopup="true" aria-expanded="false"><canvas></canvas><span><b id="picker-name"></b><small id="picker-note"></small></span><i aria-hidden="true"></i></button>
   </nav>
+  <div id="nights" hidden></div>
   <section id="body">
     <canvas id="board" tabindex="0" role="slider" aria-label="Vị trí trong đêm"></canvas>
     <div id="now" class="over">
@@ -32,20 +36,24 @@
     </section>
   </section>
   <nav id="controls">
-    <button id="play" class="main" type="button">Phát</button>
-    <button id="restart" type="button">Từ đầu đêm</button>
-    <div class="group" id="speeds" role="group" aria-label="Tốc độ phát"></div>
-    <button id="whole" type="button" hidden>Hiện cả đêm</button>
+    <button id="play" type="button"><i aria-hidden="true"></i><span>Phát</span></button>
+    <button id="restart" class="plain" type="button">Từ đầu đêm</button>
+    <div class="switch" id="speeds" role="group" aria-label="Tốc độ phát"></div>
+    <button id="whole" class="plain" type="button" hidden>Hiện cả đêm</button>
     <span class="gap"></span>
-    <div class="group" id="finds" role="group" aria-label="Tìm đoạn"></div>
-    <span id="place"></span>
-    <button id="before" type="button">Đoạn trước</button>
-    <button id="after" type="button">Đoạn sau</button>
+    <div class="switch" id="finds" role="group" aria-label="Tìm đoạn"></div>
+    <div id="stepper"><button id="before" type="button" aria-label="Đoạn trước"><i aria-hidden="true"></i></button><span id="place"></span><button id="after" type="button" aria-label="Đoạn sau"><i aria-hidden="true"></i></button></div>
   </nav>
 </main>
+<section id="story" tabindex="-1" hidden aria-label="Mở đầu">
+  <canvas id="film"></canvas>
+  <div id="beats"></div>
+  <nav id="ways"><div id="ticks"></div><span class="gap"></span><button id="skip" class="plain" type="button">Vào thẳng demo</button><button id="other" class="plain" type="button" hidden>Tới chỗ lệch</button><button id="next" type="button"><span></span><i aria-hidden="true"></i></button></nav>
+</section>
 <div id="tip" hidden></div>
 <script src="draw.js"></script>
 <script src="inside.js"></script>
+<script src="story.js"></script>
 <script src="night.js"></script>
 </body>
 </html>
