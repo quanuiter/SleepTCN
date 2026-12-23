@@ -291,7 +291,7 @@ REM & 25{,}835 & 13.2\% & 25{,}934 & 15.3\% & 70{,}434  & 15.4\% & 8{,}349  & 19
 \subsection{Preprocessing and model configurations}
 
 Figure~\ref{fig:pipeline} and Table~\ref{tab:configs} summarise the configurations. All signal
-conditions operate on the continuous calibrated signal in microvolts before epoching:
+conditions operate on the continuous calibrated signal in microvolts before epoching (Fig.~\ref{fig:preprocessing}):
 \begin{itemize}
 \item \textbf{Unfiltered} (E0--E2): no filtering, clipping or rescaling.
 \item \textbf{Band-pass only} (E4): zero-phase Butterworth band-pass, order 4, 0.5--30\,Hz.
@@ -309,22 +309,53 @@ E6R removes this mismatch.
 E0 is the reimplemented baseline: fifteen CNN branches, one per stage and per current, previous or
 next epoch, produce 75 softmax features per epoch for a BiLSTM with 128 hidden units per direction.
 E1 replaces the BiLSTM by a non-causal six-block TCN with a 253-epoch receptive field. E2, E3, E4 and
-E6 use a ResNet-1D encoder that produces 128 features from the current epoch only, followed by the same TCN.
+E6 use a ResNet-1D encoder that produces 128 features from the current epoch only, followed by the same TCN
+(Figs.~\ref{fig:architecture} and~\ref{fig:layers}).
 All models are offline: they use future context, and zero-phase filtering uses future samples.
 Layer dimensions and hyperparameters are given in Supplementary Methods S1.
 
 \begin{figure}[!t]
     \centering
-    \includegraphics[width=\textwidth]{./figures/study_design_en.pdf}
+    \includegraphics[width=\textwidth]{./figures/fig_study_design.pdf}
     \caption{\textbf{Model configurations and evaluation protocol.} (a) E0 and E1 share a 15-CNN
     encoder: five branches for each of the current, previous and next epochs yield 75 features for a
     BiLSTM or TCN. E2, E3, E4 and E6 use separately fitted current-epoch ResNet-1D encoders and TCNs.
-    ResNet numbers denote output channels; GAP is global average pooling. (b) Sleep-EDF uses ten
+    ResNet numbers denote output channels. (b) Sleep-EDF uses ten
     shared subject-wise folds, with eight for training, one for validation and one for testing per
     rotation. Target cohorts are scored by averaging the class probabilities of the ten fold models,
     without target-domain model fitting. E1 was scored on the first SHHS1 sample and, post hoc, on telemetry.
     E2RS, E6R and the one-edge configurations E4HP and E4LP share the ResNet-1D-TCN architecture.}
     \label{fig:pipeline}
+\end{figure}
+
+\begin{figure}[!t]
+    \centering
+    \includegraphics[width=\textwidth]{./figures/fig_preprocessing.pdf}
+    \caption{\textbf{Preprocessing.} (a) Steps applied in each configuration; a dot marks a step that is
+    used, two dots joined by a blue bar are one band-pass filter, and $z$ denotes $z$-scoring over the whole recording or a 90-minute window. SHHS1 is resampled from
+    125 to 100\,Hz when read. No sample exceeded the clip threshold after filtering. (b) One N2 epoch of
+    Sleep-EDF recording SC4001E~\cite{kemp2000sleepEDF,physionetSleepEDF} after each step. (c) Amplitude
+    response of the order-4 Butterworth filter after forward and backward filtering; shading marks 0.5--30\,Hz.}
+    \label{fig:preprocessing}
+\end{figure}
+
+\begin{figure}[!t]
+    \centering
+    \includegraphics[width=\textwidth]{./figures/fig_resnet_tcn.pdf}
+    \caption{\textbf{ResNet-1D-TCN.} The encoder turns each epoch into a 128-dimensional vector; the TCN reads the
+    sequence of the whole recording and each of its $T$ epochs is assigned a stage. The signal is Sleep-EDF recording
+    SC4001E~\cite{kemp2000sleepEDF,physionetSleepEDF}; the hypnogram shows its expert labels, not predictions.}
+    \label{fig:architecture}
+\end{figure}
+
+\begin{figure}[!t]
+    \centering
+    \includegraphics[width=\textwidth]{./figures/fig_layers.pdf}
+    \caption{\textbf{Layers of the ResNet-1D-TCN.} (a) Encoder with output sizes (channels $\times$ length). ``Conv $k$,
+    /$s$'' is a convolution with kernel $k$ and stride $s$; layers in a column apply from top to bottom. (b) Residual
+    block, the same for all three blocks. (c) TCN with six blocks of dilation $d$ and the classifier. (d) TCN block;
+    ``Conv 3, $d$'' is a convolution with kernel 3 and dilation $d$.}
+    \label{fig:layers}
 \end{figure}
 
 \begin{table}[t]
@@ -613,13 +644,13 @@ Section S6).
 
 \begin{figure}[t]
     \centering
-    \includegraphics[width=\textwidth]{./figures/results_holdout_en.pdf}
+    \includegraphics[width=\textwidth]{./figures/fig_holdout.pdf}
     \caption{\textbf{Confirmatory contrasts against training variability.} (a) Differences in
     subject-mean \mf\ for H1--H3 on the first SHHS1 sample (seed 42) and on the holdout sample (seeds 42
     and 123). (b) Differences between two training seeds of the same configuration and E4$-$E3 at each
     seed on the holdout sample; E2 is shown as a point estimate. The inner shaded band in (b),
-    $[-0.0189, +0.0189]$ (dashed edges), marks the largest absolute difference among the five E4 seeds and the outer
-    band, $[-0.0279, +0.0279]$ (dotted edges), that among the five E2 seeds; they are observed ranges, not
+    $[-0.0189, +0.0189]$, marks the largest absolute difference among the five E4 seeds and the outer
+    band, $[-0.0279, +0.0279]$, that among the five E2 seeds; they are observed ranges, not
     confidence intervals or equivalence margins. Bars are 95\% subject-cluster
     bootstrap intervals, which do not include variation between training runs.}
     \label{fig:holdout}
@@ -627,11 +658,12 @@ Section S6).
 
 \begin{figure}[t]
     \centering
-    \includegraphics[width=\textwidth]{./figures/results_seeds_en.pdf}
+    \includegraphics[width=\textwidth]{./figures/fig_seeds.pdf}
     \caption{\textbf{Scores of every configuration and training seed.} (a) Pooled out-of-fold \mf\ on
     Sleep-EDF. (b) Subject-mean \mf\ of the ten-model ensemble on the holdout SHHS1 sample; E1 was not
     evaluated on the holdout sample. Each marker
-    is one complete ten-fold training run; E2 and E4 have five seeds. Both horizontal axes span 0.09.}
+    is one complete ten-fold training run; E2 and E4 have five seeds. Grey bars span the lowest
+    to the highest seed. Both horizontal axes span 0.09.}
     \label{fig:seeds}
 \end{figure}
 
@@ -691,10 +723,10 @@ recording derivation of the training data, where such out-of-band differences ar
 
 \begin{figure}[t]
     \centering
-    \includegraphics[width=\textwidth]{./figures/results_psd_en.pdf}
+    \includegraphics[width=\textwidth]{./figures/fig_psd.pdf}
     \caption{\textbf{Power spectra of the model inputs.} Median over recordings (line) and
     interquartile range (shading) of the Welch power spectral density within the evaluation window,
-    for (a) the unfiltered input of E0--E2 and (b) the band-pass input of E4. Dashed lines mark the
+    for (a) the unfiltered input of E0--E2 and (b) the band-pass input of E4. Grey shading marks the
     0.5--30\,Hz pass-band. Descriptive; no model is involved (Supplementary Section S7).}
     \label{fig:psd}
 \end{figure}
@@ -775,7 +807,7 @@ below an AHI of 15 (Supplementary Section S13).
 
 \begin{figure}[t]
     \centering
-    \includegraphics[width=0.92\textwidth]{./figures/results_confusion_en.pdf}
+    \includegraphics[width=\textwidth]{./figures/fig_confusion.pdf}
     \caption{\textbf{E3 confusion matrices (seed 42) on Sleep-EDF (out-of-fold) and the 500 SHHS1 holdout
     participants (ten-model ensemble).} Each cell is the
     percentage of epochs of a reference stage (row) predicted as each stage; rows sum to 100\%. The
