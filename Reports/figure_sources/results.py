@@ -34,15 +34,15 @@ def holdout(L, data, n):
     if L.lang == 'en':
         rows = [f'H{i + 1}: {r}' for i, r in enumerate(rows)]
     sets = ((V.FIRST, GREY, 'o', .25, L('first sample, seed 42', 'mẫu thứ nhất, seed 42')),
-            (V.HOLD42, BLUE, 's', 0, L('holdout, seed 42', 'mẫu giữ lại, seed 42')),
-            (V.HOLD123, ORANGE, 'D', -.25, L('holdout, seed 123', 'mẫu giữ lại, seed 123')))
+            (V.HOLD42, BLUE, 's', 0, L('holdout, seed 42', 'mẫu xác nhận, seed 42')),
+            (V.HOLD123, ORANGE, 'D', -.25, L('holdout, seed 123', 'mẫu xác nhận, seed 123')))
     for values, color, marker, off, label in sets:
         for k, (e, lo, hi) in enumerate(values):
             interval(a, 2 - k + off, e, lo, hi, color, marker, 3.8 if marker == 'D' else 4.2)
         a.plot([], [], marker, color=color, ms=4, label=label)
     a.set(ylim=(-.5, 2.5), yticks=[2, 1, 0], yticklabels=rows, xlim=(-.032, .062))
     a.legend(loc='upper left', bbox_to_anchor=(0, 1.02), handletextpad=0.2, labelspacing=0.35, borderpad=0)
-    S.axis_panel(a, 'a', L('Confirmatory contrasts', 'Các đối chiếu xác nhận'))
+    S.axis_panel(a, 'a', L('Confirmatory contrasts', 'Các phép so sánh xác nhận'))
     b = S.axes_mm(fig, 36, 10, 116, 38)
     pair = f'{n["E4"]} − {n["E3"]}'
     names = [n[c] for c, *_ in V.SEEDS]
@@ -73,7 +73,7 @@ def seeds(L, data, n):
     order = ['E0', 'E1', 'E2', 'E3', 'E4', 'E6', 'E6R']
     k = len(order)
     panels = [(V.SEED_EDF, 'a', L('Sleep-EDF, out-of-fold', 'Sleep-EDF, ngoài fold'), L('Pooled macro-F1', 'Macro-F1 gộp'), (.715, .805), [.72, .74, .76, .78, .80], 26),
-              (V.SEED_HOLD, 'b', L('SHHS1 holdout, ensemble', 'SHHS1 giữ lại, tổ hợp'), L('Subject-mean macro-F1', 'Macro-F1 trung bình theo đối tượng'), (.50, .59), [.50, .52, .54, .56, .58], 92)]
+              (V.SEED_HOLD, 'b', L('SHHS1 holdout, ensemble', 'SHHS1 xác nhận, tổ hợp'), L('Subject-mean macro-F1', 'Macro-F1 trung bình theo đối tượng'), (.50, .59), [.50, .52, .54, .56, .58], 92)]
     for values, letter, title, xlabel, lim, ticks, x in panels:
         a = S.axes_mm(fig, x, 19, 60, 42)
         for i, row in enumerate(values):
@@ -106,7 +106,7 @@ def psd(L, data, n):
         a = S.axes_mm(fig, x, 10, 65, 46)
         a.axvspan(.5, 30, color='#F3F5F8', lw=0)
         for key, color, label, ls in (('sleep_edf', BLUE, L('Sleep-EDF, Fpz-Cz\n($n$ = 153)', 'Sleep-EDF, Fpz-Cz\n($n$ = 153)'), '-'),
-                                      ('shhs1_holdout', ORANGE, L('SHHS1 holdout, C4-A1\n($n$ = 500)', 'SHHS1 giữ lại, C4-A1\n($n$ = 500)'), (0, (5, 1.2)))):
+                                      ('shhs1_holdout', ORANGE, L('SHHS1 holdout, C4-A1\n($n$ = 500)', 'SHHS1 xác nhận, C4-A1\n($n$ = 500)'), (0, (5, 1.2)))):
             d = cohorts[key][variant]
             f = np.array(d['frequency_hz'])
             m = f >= .1
@@ -130,7 +130,7 @@ def confusion(L, data, n):
     cmap = LinearSegmentedColormap.from_list('b', ['#FFFFFF', '#C5DAEC', '#5B93C4', '#1F4E79'])
     fig = S.figure(75)
     for matrix, letter, title, x in ((V.EDF, 'a', L('Sleep-EDF, out-of-fold ($n$ = 78)', 'Sleep-EDF, ngoài fold ($n$ = 78)'), 16),
-                                     (V.HOLDOUT, 'b', L('SHHS1 holdout ($n$ = 500)', 'SHHS1 giữ lại ($n$ = 500)'), 84)):
+                                     (V.HOLDOUT, 'b', L('SHHS1 holdout ($n$ = 500)', 'SHHS1 xác nhận ($n$ = 500)'), 84)):
         a = S.axes_mm(fig, x, 11, 56, 56)
         m = np.array(matrix, float)
         p = 100 * m / m.sum(1, keepdims=True)
@@ -160,7 +160,7 @@ def confusion(L, data, n):
 def amplitude(L, data, n):
     fig = S.figure(64)
     xs = [0, 1, 2, 3, 4]
-    specs = [('a', L('N3 errors', 'Lỗi N3'), 13, [(V.N3_TO_N2, ORANGE, 's', L('N3 scored as N2', 'N3 bị chấm N2')), (V.N3_RECALL, BLUE, 'o', L('N3 recall', 'độ thu hồi N3')), (V.F1_N3, GREEN, '^', L('F1 of N3', 'F1 của N3'))]),
+    specs = [('a', L('N3 errors', 'Bỏ sót N3'), 13, [(V.N3_TO_N2, ORANGE, 's', L('N3 scored as N2', 'N3 dự đoán thành N2')), (V.N3_RECALL, BLUE, 'o', L('N3 recall', 'độ thu hồi N3')), (V.F1_N3, GREEN, '^', L('F1 of N3', 'F1 của N3'))]),
              ('b', L('Overall and other stages', 'Hiệu năng chung và giai đoạn khác'), 88, [(V.F1_W, ORANGE, 's', L('F1 of W', 'F1 của W')), (V.F1_REM, BLUE, 'o', L('F1 of REM', 'F1 của REM')), (V.MF1, GREEN, '^', 'macro-F1')])]
     for letter, title, x, series in specs:
         a = S.axes_mm(fig, x, 17, 62, 40)

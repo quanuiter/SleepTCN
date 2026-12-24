@@ -66,13 +66,13 @@ gán nhãn từ lúc tắt đèn đến lúc bật đèn.
 
 \begin{table}[!htbp]
 \centering
-\caption[{Phân bố nhãn đã chấm (số epoch trong cửa sổ đánh giá và tỷ lệ).}]{Phân bố nhãn đã chấm (số epoch trong cửa sổ đánh giá và tỷ lệ). \nguon{nhóm thực hiện}}
+\caption[{Phân bố nhãn đã gán (số epoch trong cửa sổ đánh giá và tỷ lệ).}]{Phân bố nhãn đã gán (số epoch trong cửa sổ đánh giá và tỷ lệ). \nguon{nhóm thực hiện}}
 \label{tab:class-distribution}
 \small
 \setlength{\tabcolsep}{4pt}
 \begin{tabular}{lrrrrrrrr}
 \toprule
-& \multicolumn{2}{c}{\textbf{Sleep-EDF}} & \multicolumn{2}{c}{\textbf{SHHS1 thứ nhất}} & \multicolumn{2}{c}{\textbf{SHHS1 giữ lại}} & \multicolumn{2}{c}{\textbf{Telemetry}} \\
+& \multicolumn{2}{c}{\textbf{Sleep-EDF}} & \multicolumn{2}{c}{\textbf{SHHS1 thứ nhất}} & \multicolumn{2}{c}{\textbf{SHHS1 xác nhận}} & \multicolumn{2}{c}{\textbf{Telemetry}} \\
 \cmidrule(lr){2-3}\cmidrule(lr){4-5}\cmidrule(lr){6-7}\cmidrule(lr){8-9}
 \textbf{Giai đoạn} & \textbf{Epoch} & \textbf{Tỷ lệ} & \textbf{Epoch} & \textbf{Tỷ lệ} & \textbf{Epoch} & \textbf{Tỷ lệ} & \textbf{Epoch} & \textbf{Tỷ lệ} \\
 \midrule
@@ -121,7 +121,7 @@ nên dự đoán cho mỗi epoch không hoàn toàn độc lập với phần c�
 \begin{figure}[!htbp]
     \centering
     \includegraphics[width=\textwidth]{fig_preprocessing.pdf}
-    \caption[{Tiền xử lý}]{\textbf{Tiền xử lý.} (a) Các bước áp cho từng cấu hình; chấm nghĩa là bước đó được dùng, hai chấm nối bằng vạch xanh là một bộ lọc thông dải duy nhất, ``$z$'' là chuẩn hóa $z$-score theo cả
+    \caption[{Tiền xử lý}]{\textbf{Tiền xử lý.} (a) Các bước áp dụng cho từng cấu hình; dấu chấm thể hiện bước đó được sử dụng, hai dấu chấm nối bằng vạch xanh là một bộ lọc thông dải duy nhất, ``$z$'' là chuẩn hóa $z$-score theo cả
     bản ghi hoặc theo cửa sổ trượt 90 phút. SHHS1 được lấy mẫu lại từ 125\,Hz về 100\,Hz ở bước đọc. Bước cắt có trong quy trình nhưng
     không mẫu nào vượt $\pm800\,\mu$V sau khi lọc. (b) Một epoch N2 của bản ghi SC4001E (Sleep-EDF) qua từng bước; dạng sóng sau bước lọc
     giữ nguyên, chỉ thang đo thay đổi. (c) Đáp ứng biên độ của bộ lọc Butterworth bậc 4 sau khi lọc xuôi--ngược; vùng tô là dải
@@ -148,7 +148,7 @@ lai và phép lọc pha không.
 \toprule
 \textbf{Mã} & \textbf{Tên} & \textbf{Điều kiện tín hiệu} & \textbf{Bộ mã hóa} & \textbf{Chuỗi} & \textbf{Vai trò} \\
 \midrule
-E0 & \Edc & \multirow[t]{3}{*}{Không lọc} & \multirow[t]{2}{*}{CNN 15 nhánh} & BiLSTM & Đối chứng tái lập \\
+E0 & \Edc & \multirow[t]{3}{*}{Không lọc} & \multirow[t]{2}{*}{CNN 15 nhánh} & BiLSTM & Đối chứng cài đặt lại \\
 \rowgap
 E1 & \Ecnn & & & \multirow[t]{9}{*}{TCN} & Thay mô hình chuỗi \\
 \rowgap
@@ -162,11 +162,11 @@ E6 & \Ezb & Thông dải + cắt + $z$-score & & & Chuẩn hóa theo bản ghi \
 \rowgap
 E6R & \Ezc & Thông dải + cắt + $z$-score 90 phút & & & Chuẩn hóa theo cửa sổ (sửa đổi thứ hai) \\
 \rowgap
-E4HP & \Ehp & Chỉ thông cao 0.5\,Hz & & & Tách cạnh lọc (sửa đổi thứ tư) \\
+E4HP & \Ehp & Chỉ thông cao 0.5\,Hz & & & Tách thành phần lọc (sửa đổi thứ tư) \\
 \rowgap
-E4LP & \Elp & Chỉ thông thấp 30\,Hz & & & Tách cạnh lọc (sửa đổi thứ tư) \\
+E4LP & \Elp & Chỉ thông thấp 30\,Hz & & & Tách thành phần lọc (sửa đổi thứ tư) \\
 \rowgap
-E2RS & \Ers & Không lọc, qua chuỗi lấy mẫu lại của SHHS1 & & & Đối chứng lấy mẫu lại (sửa đổi thứ sáu) \\
+E2RS & \Ers & Không lọc, qua bước lấy mẫu lại của SHHS1 & & & Đối chứng lấy mẫu lại (sửa đổi thứ sáu) \\
 \bottomrule
 \end{tabularx}
 \begin{tablenotes}
@@ -200,7 +200,7 @@ Unknown và Movement không được tính vào hàm mất mát nhưng vẫn gi�
     \includegraphics[width=\textwidth]{fig_baseline.pdf}
     \caption[{Kiến trúc của \Edc{} (15-CNN-BiLSTM)}]{\textbf{Kiến trúc của \Edc{} (15-CNN-BiLSTM).} (a) Mỗi epoch trước, hiện tại và sau (P, C, N) đi qua năm CNN chuyên biệt theo lớp;
     15 đầu ra softmax (mỗi chấm màu là xác suất của một giai đoạn) được nối thành 75 đặc trưng mỗi epoch cho mô hình chuỗi. \Ecnn{} thay BiLSTM bằng TCN ở Hình~\ref{fig:arch-tcn}. (b) Các lớp
-    của một CNN và kích thước đầu ra (kênh $\times$ độ dài). ``Conv $k$, $C$'' là tích chập nhân $k$ với $C$ kênh ra; ``/$s$'' là bước $s$; các lớp trong một cột áp từ trên xuống. Hypnogram minh họa vẽ từ nhãn chuyên gia. \nguon{nhóm thực hiện, theo thiết kế của~\cite{jadhav2024zleepanlystnet}; tín hiệu từ Sleep-EDF~\cite{kemp2000sleepEDF}}}
+    của một CNN và kích thước đầu ra (kênh $\times$ độ dài). ``Conv $k$, $C$'' là tích chập nhân $k$ với $C$ kênh ra; ``/$s$'' là bước $s$; các lớp trong một cột áp dụng từ trên xuống. Hypnogram minh họa được vẽ từ nhãn của chuyên gia. \nguon{nhóm thực hiện, theo thiết kế của~\cite{jadhav2024zleepanlystnet}; tín hiệu từ Sleep-EDF~\cite{kemp2000sleepEDF}}}
     \label{fig:arch-baseline}
 \end{figure}
 
@@ -208,7 +208,7 @@ Unknown và Movement không được tính vào hàm mất mát nhưng vẫn gi�
     \centering
     \includegraphics[width=\textwidth]{fig_resnet_tcn.pdf}
     \caption[{Tổng quan ResNet-1D-TCN}]{\textbf{Tổng quan ResNet-1D-TCN.} Bộ mã hóa biến từng epoch thành một vectơ 128 chiều; TCN đọc chuỗi vectơ của cả bản ghi rồi
-    gán giai đoạn cho từng epoch. $T$ là số epoch. Hypnogram minh họa vẽ từ nhãn chuyên gia, không phải dự đoán. \nguon{nhóm thực hiện, dữ liệu từ Sleep-EDF~\cite{kemp2000sleepEDF,physionetSleepEDF}}}
+    gán giai đoạn cho từng epoch. $T$ là số epoch. Hypnogram minh họa được vẽ từ nhãn của chuyên gia, không phải dự đoán. \nguon{nhóm thực hiện, dữ liệu từ Sleep-EDF~\cite{kemp2000sleepEDF,physionetSleepEDF}}}
     \label{fig:arch-resnet}
 \end{figure}
 
@@ -216,14 +216,14 @@ Unknown và Movement không được tính vào hàm mất mát nhưng vẫn gi�
     \centering
     \includegraphics[width=\textwidth]{fig_encoder.pdf}
     \caption[{Bộ mã hóa ResNet-1D}]{\textbf{Bộ mã hóa ResNet-1D.} (a) Các lớp và kích thước đầu ra (kênh $\times$ độ dài). ``Conv $k$, /$s$'' là tích chập nhân $k$, bước $s$; các lớp
-    trong một cột áp từ trên xuống. (b) Khối dư, dùng chung cấu trúc cho cả ba khối; kết nối tắt là tích chập nhân 1. BatchNorm: chuẩn hóa theo lô. \nguon{nhóm thực hiện, dữ liệu từ Sleep-EDF~\cite{kemp2000sleepEDF,physionetSleepEDF}}}
+    trong một cột áp dụng từ trên xuống. (b) Khối phần dư, dùng chung cấu trúc cho cả ba khối; kết nối tắt là tích chập nhân 1. BatchNorm: chuẩn hóa theo lô. \nguon{nhóm thực hiện, dữ liệu từ Sleep-EDF~\cite{kemp2000sleepEDF,physionetSleepEDF}}}
     \label{fig:arch-encoder}
 \end{figure}
 
 \begin{figure}[!htbp]
     \centering
     \includegraphics[width=\textwidth]{fig_tcn.pdf}
-    \caption[{Mô hình chuỗi TCN}]{\textbf{Mô hình chuỗi TCN.} (a) Sáu khối nối tiếp với độ giãn $d$ từ 1 đến 32, mỗi dự đoán nhìn 253 epoch. (b) Một khối TCN; ``Conv 3, $d$'' là tích chập
+    \caption[{Mô hình chuỗi TCN}]{\textbf{Mô hình chuỗi TCN.} (a) Sáu khối nối tiếp với độ giãn $d$ từ 1 đến 32, mỗi dự đoán sử dụng 253 epoch. (b) Một khối TCN; ``Conv 3, $d$'' là tích chập
     nhân 3 với độ giãn $d$. LayerNorm: chuẩn hóa theo lớp. \nguon{nhóm thực hiện}}
     \label{fig:arch-tcn}
 \end{figure}
@@ -245,7 +245,7 @@ $60\!\to\!10$; ReLU; tuyến tính $10\!\to\!5$. \\
 \rowgap
 Thân ResNet & Conv1d $1\!\to\!32$, $k=50,s=5,p=25$, không hệ số tự do; BN; ReLU; max-pool $k=3,s=2,p=1$. \\
 \rowgap
-Khối ResNet & Ba khối dư: $32\!\to\!64$ ($s=1$), $64\!\to\!128$ ($s=2$), $128\!\to\!128$ ($s=2$). Mỗi khối có hai tích
+Khối ResNet & Ba khối phần dư: $32\!\to\!64$ ($s=1$), $64\!\to\!128$ ($s=2$), $128\!\to\!128$ ($s=2$). Mỗi khối có hai tích
 chập $k=7,p=3$ không hệ số tự do, bước ghi ở tích chập đầu và 1 ở tích chập sau; BN sau mỗi tích chập, ReLU sau tích
 chập đầu và sau phép cộng dư. Kết nối tắt là phép chiếu $k=1$ cùng bước, theo sau là BN. \\
 \rowgap
@@ -253,7 +253,7 @@ chập đầu và sau phép cộng dư. Kết nối tắt là phép chiếu $k=1
 \rowgap
 BiLSTM & Một lớp LSTM hai chiều, đầu vào 75, ẩn 128 mỗi chiều; tuyến tính $256\!\to\!5$. \\
 \rowgap
-TCN & Chiếu tuyến tính $75$ hoặc $128\!\to\!128$; chuẩn hóa theo lớp; GELU. Sáu khối dư, mỗi khối hai tích chập
+TCN & Chiếu tuyến tính $75$ hoặc $128\!\to\!128$; chuẩn hóa theo lớp; GELU. Sáu khối phần dư, mỗi khối hai tích chập
 $128\!\to\!128$ không hệ số tự do, $k=3,s=1,p=d$, $d\in\{1,2,4,8,16,32\}$; sau mỗi tích chập là chuẩn hóa theo lớp
 cho từng epoch, GELU và dropout 0.2. Kết nối tắt đồng nhất. Dropout cuối 0.2 và tuyến tính $128\!\to\!5$. \\
 \bottomrule
@@ -278,9 +278,9 @@ thuật làm mịn nhãn, tăng cường dữ liệu và điều chỉnh tốc �
 
 \begin{table}[!htbp]
 \centering
-\caption[{Công thức huấn luyện. Độ kiên nhẫn là số lần kiểm định cuối epoch liên tiếp không cải thiện trước khi dừng.
-\Ecnn{} dùng lại bộ mã hóa của \Edc{}; mọi cặp bộ mã hóa/mô hình chuỗi khác được khớp riêng cho điều kiện tín hiệu của nó.}]{Công thức huấn luyện. Độ kiên nhẫn là số lần kiểm định cuối epoch liên tiếp không cải thiện trước khi dừng.
-\Ecnn{} dùng lại bộ mã hóa của \Edc{}; mọi cặp bộ mã hóa/mô hình chuỗi khác được khớp riêng cho điều kiện tín hiệu của nó. \nguon{nhóm thực hiện}}
+\caption[{Thiết lập huấn luyện. Độ kiên nhẫn là số lần kiểm định cuối epoch liên tiếp không cải thiện trước khi dừng.
+\Ecnn{} dùng lại bộ mã hóa của \Edc{}; mọi cặp bộ mã hóa/mô hình chuỗi khác được huấn luyện riêng cho điều kiện tín hiệu tương ứng.}]{Thiết lập huấn luyện. Độ kiên nhẫn là số lần kiểm định cuối epoch liên tiếp không cải thiện trước khi dừng.
+\Ecnn{} dùng lại bộ mã hóa của \Edc{}; mọi cặp bộ mã hóa/mô hình chuỗi khác được huấn luyện riêng cho điều kiện tín hiệu tương ứng. \nguon{nhóm thực hiện}}
 \label{tab:training}
 \small
 \begin{tabularx}{\textwidth}{l*{4}{>{\raggedright\arraybackslash}X}}
@@ -335,8 +335,8 @@ Sleep-EDF sử dụng dự đoán ngoài fold còn các đoàn hệ đích sử 
     \centering
     \includegraphics[width=\textwidth]{fig_protocol.pdf}
     \caption[{Giao thức đánh giá}]{\textbf{Giao thức đánh giá.} Sleep-EDF được chia mười fold theo người; mỗi vòng dùng tám fold để huấn luyện, một fold để kiểm định và
-    một fold để kiểm thử. Trên Sleep-EDF, mỗi người được chấm bởi mô hình không huấn luyện trên người đó. Các đoàn hệ đích được chấm
-    bằng trung bình xác suất lớp của mười mô hình, không khớp mô hình trên miền đích. \Ecnn{} chỉ được đánh giá trên mẫu SHHS1 thứ nhất và, trong
+    một fold để kiểm thử. Trên Sleep-EDF, mỗi người được dự đoán bởi mô hình không huấn luyện trên người đó. Các đoàn hệ đích được dự đoán
+    bằng trung bình xác suất lớp của mười mô hình, không huấn luyện mô hình trên miền đích. \Ecnn{} chỉ được đánh giá trên mẫu SHHS1 thứ nhất và, trong
     phân tích hậu kiểm, trên telemetry. \nguon{nhóm thực hiện}}
     \label{fig:protocol}
 \end{figure}
@@ -356,7 +356,7 @@ Trước khi huấn luyện, giao thức trên Sleep-EDF xác định bốn phé
 huấn luyện, còn \Ekl{}$-$\Ecnn{} thay đổi đồng thời bộ mã hóa, ngữ cảnh C/P/N, số chiều đặc trưng và cách huấn luyện bộ mã hóa. Vì vậy, kết quả được diễn giải ở mức cấu hình, không phải ảnh hưởng riêng
 của kiến trúc.
 
-\subsection{Giao thức xác nhận trên mẫu SHHS1 xác nhận}
+\subsection{Giao thức phân tích xác nhận trên SHHS1}
 
 Giao thức xác nhận gồm một tài liệu và một tệp cấu hình, được commit lên kho mã nguồn công khai trước khi xử lý bất kỳ bản ghi nào của mẫu xác nhận. Máy chủ GitHub ghi nhận một lượt kiểm thử tự động trên
 commit này lúc 11:18:09 UTC ngày 10 tháng 10 năm 2026, hai ngày trước khi chương trình phân tích được commit. Giao thức xác định ba phép so sánh về \mf\ trung bình theo đối tượng ở seed 42:
@@ -387,37 +387,37 @@ thời gian được liệt kê ở Phụ lục~\ref{app:lich-su}.
 \toprule
 \textbf{Vai trò} & \textbf{Phân tích} & \textbf{Nội dung} & \textbf{Xác định} \\
 \midrule
-Xác nhận & Giao thức & ba giả thuyết xác nhận trên 500 người SHHS1 giữ lại & 10/10/2026 \\
+Xác nhận & Giao thức & Ba giả thuyết xác nhận trên 500 người SHHS1 xác nhận & 10/10/2026 \\
 \midrule
-Xác định trước & Đối chiếu Sleep-EDF & Bốn đối chiếu từng bước, ngoài fold & trước huấn luyện \\
+Xác định trước & Sleep-EDF & Bốn phép so sánh từng bước, ngoài fold & trước huấn luyện \\
 \midrule
-\multirow[t]{8}{*}{Mô tả} & Giao thức (phụ) & Seed 123, \El{}$-$\Elc{}, ADAST và lỗi N3 trên mẫu giữ lại & 10/10/2026 \\
+\multirow[t]{8}{*}{Mô tả} & Giao thức (phụ) & Seed 123, \El{}$-$\Elc{}, ADAST và hiện tượng bỏ sót N3 trên mẫu xác nhận & 10/10/2026 \\
 \rowgap
- & Sửa đổi thứ nhất & Quét biên độ, AdaBN & 12/10/2026 \\
+ & Sửa đổi thứ nhất & Khảo sát hệ số biên độ, AdaBN & 12/10/2026 \\
 \rowgap
- & Can thiệp & Hiệu chỉnh tiên nghiệm EM, trọng số lớp, ADAST (phát triển trên mẫu SHHS1 thứ nhất) & sau lỗi mẫu thứ nhất \\
+ & Khắc phục & Hiệu chỉnh xác suất tiên nghiệm bằng EM, trọng số lớp, ADAST (phát triển trên mẫu SHHS1 thứ nhất) & sau mẫu thứ nhất \\
 \rowgap
  & Sửa đổi thứ hai & \Ezc{}, năm seed \El{}, mô hình đơn lẻ, cỡ mẫu EM, chi phí huấn luyện & 26/10/2026 \\
 \rowgap
  & Sửa đổi thứ ba & Đoàn hệ telemetry, quy tắc dựa trên biên độ & 11/11/2026 \\
 \rowgap
- & Sửa đổi thứ tư & Cạnh lọc (\Ehp{}, \Elp{}) & 11/11/2026 \\
+ & Sửa đổi thứ tư & Thành phần lọc (\Ehp{}, \Elp{}) & 11/11/2026 \\
 \rowgap
- & Sửa đổi thứ năm & Kiểm tra cổng trên ISRUC-Sleep (hủy trước suy luận) & 11/11/2026 \\
+ & Sửa đổi thứ năm & ISRUC-Sleep (hủy trước suy luận) & 11/11/2026 \\
 \rowgap
  & Sửa đổi thứ sáu & Đối chứng lấy mẫu lại (\Ers{}), \Ekl{} thêm ba seed & 06/12/2026 \\
 \midrule
-Thăm dò & Cổng & Cổng biên độ và cổng entropy & sau kết quả sửa đổi thứ ba \\
+Thăm dò & Quy tắc biên độ & Điều kiện kích hoạt theo biên độ và theo entropy & sau kết quả sửa đổi thứ ba \\
 \midrule
 \multirow[t]{2}{*}{Hậu kiểm} & Mô tả tín hiệu & Phổ công suất, biên độ theo giai đoạn, thời gian suy luận CPU & sau sửa đổi thứ hai, trước thứ ba \\
 \rowgap
- & Chỉnh sửa & Tách giả dược/temazepam, chỉ số giấc ngủ, nhóm tuổi/giới/AHI, telemetry theo giai đoạn với \Ecnn{}, FLOPs, mô hình đơn ghép theo fold & sau kết quả bốn sửa đổi đầu \\
+ & Chỉnh sửa & Tách giả dược/temazepam, chỉ số giấc ngủ, nhóm tuổi/giới tính/AHI, telemetry theo giai đoạn với \Ecnn{}, FLOPs, mô hình đơn ghép theo fold & sau kết quả bốn sửa đổi đầu \\
 \bottomrule
 \end{tabularx}
 \begin{tablenotes}
-\noteitem Xác nhận: quy tắc quyết định cố định trước khi xử lý dữ liệu. Xác định trước: đối chiếu cố định trước khi huấn
-luyện. Mô tả: không kiểm định giả thuyết; được xác định trong giao thức hoặc một bản sửa đổi, riêng các can thiệp được
-phát triển sau khi thấy lỗi trên mẫu SHHS1 thứ nhất. Thăm dò: phát triển trên chính dữ liệu được báo cáo. Hậu kiểm: bổ
+\noteitem Xác nhận: quy tắc kết luận được xác định trước khi xử lý dữ liệu. Xác định trước: phép so sánh được xác định trước khi huấn
+luyện. Mô tả: không kiểm định giả thuyết; được xác định trong giao thức hoặc một bản sửa đổi, riêng các phương pháp khắc phục được
+phát triển sau khi ghi nhận lỗi trên mẫu SHHS1 thứ nhất. Thăm dò: phát triển trên chính dữ liệu được báo cáo. Hậu kiểm: bổ
 sung khi đã biết kết quả trước đó.
 \end{tablenotes}
 \end{threeparttable}

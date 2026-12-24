@@ -189,7 +189,7 @@ Trên Sleep-EDF, cấu hình ResNet-1D-TCN với tín hiệu được lọc thô
 mô hình đối chứng, và có thời gian huấn luyện ngắn hơn khoảng mười lần. Trên mẫu xác nhận SHHS, \Elc{} cao hơn mô hình đối chứng
 0.047 (\ci\ [0.040, 0.053]) và cả ba giả thuyết đều được xác nhận. Mức cải thiện này gắn với bước lọc thông dải hơn là với kiến
 trúc: chênh lệch giữa mô hình có lọc và không lọc cùng chiều ở cả năm seed huấn luyện, và không giải thích được bằng bộ lọc dùng khi
-thay đổi tần số lấy mẫu của SHHS. Ngược lại, trên telemetry, mô hình đối chứng đạt kết quả cao hơn, và thành phần lọc mang lại cải
+lấy mẫu lại tín hiệu SHHS. Ngược lại, trên telemetry, mô hình đối chứng đạt kết quả cao hơn, và thành phần lọc mang lại cải
 thiện cũng khác với SHHS. Khi chuyển giao sang SHHS, mọi cấu hình đều dự đoán nhầm khoảng 72\% số epoch ngủ sâu (N3) thành N2. Đặc
 trưng biên độ của N3 vẫn còn trong tín hiệu, nhưng độ bất định của mô hình không giúp nhận biết các bản ghi bị ảnh hưởng. Trong một
 phân tích thăm dò, một đại lượng thống kê về biên độ không cần nhãn cho phép nhận biết các bản ghi này.

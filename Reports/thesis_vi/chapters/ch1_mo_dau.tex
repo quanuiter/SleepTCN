@@ -64,8 +64,8 @@ ResNet-1D, sau đó thay đổi phương pháp tiền xử lý (lọc thông d�
 bước cập nhật trọng số.
 \item Đánh giá khả năng chuyển giao không huấn luyện lại trên 500 người thuộc mẫu xác nhận SHHS theo một giao thức xác định trước, và trên
 đoàn hệ Sleep-EDF telemetry.
-\item Phân tích nguồn gốc của mức cải thiện do bước lọc (tách riêng thành phần thông cao và thông thấp, thí nghiệm đối chứng về thay đổi
-tần số lấy mẫu); phân tích hiện tượng bỏ sót N3 và thử nghiệm các phương pháp khắc phục không sử dụng nhãn đích.
+\item Phân tích nguồn gốc của mức cải thiện do bước lọc (tách riêng thành phần thông cao và thông thấp, thí nghiệm đối chứng về lấy mẫu
+lại); phân tích hiện tượng bỏ sót N3 và thử nghiệm các phương pháp khắc phục không sử dụng nhãn đích.
 \item Xây dựng một ứng dụng minh họa để trực quan hóa dự đoán của mô hình trên từng bản ghi.
 \end{enumerate}
 
@@ -94,7 +94,7 @@ kiện được kiểm soát và xác định kết quả nào vẫn đúng khi 
 \item \leadin{Xác nhận khả năng chuyển giao và giới hạn của kết quả} Trên 500 người thuộc mẫu xác nhận SHHS, quy trình lọc thông dải đạt kết
 quả cao hơn mô hình đối chứng, chuẩn hóa $z$-score theo bản ghi và đầu vào không lọc, theo một giao thức xác định trước. Mức chênh lệch lớn
 hơn dao động giữa năm seed huấn luyện, cùng chiều ở cả năm seed, và không xuất hiện khi mô hình không lọc được huấn luyện trên dữ liệu đã
-qua bộ lọc thay đổi tần số lấy mẫu của SHHS. Tuy nhiên, trên đoàn hệ telemetry, mô hình đối chứng đạt kết quả cao hơn. Như vậy, ưu thế khi
+qua bước lấy mẫu lại của SHHS. Tuy nhiên, trên đoàn hệ telemetry, mô hình đối chứng đạt kết quả cao hơn. Như vậy, ưu thế khi
 chuyển giao phụ thuộc vào đoàn hệ đích.
 \item \leadin{Phân tích dạng lỗi chủ yếu khi chuyển giao} Khi chuyển giao sang SHHS, mọi cấu hình đều dự đoán phần lớn epoch N3 thành N2. Sự
 khác biệt về biên độ giữa N3 và N2 vẫn còn trong tín hiệu đích, nhưng độ bất định của mô hình không giúp nhận biết các bản ghi bị ảnh hưởng.

@@ -143,7 +143,7 @@ def draw_encoder(ax, L, data, y0, letters='ab'):
     bracket(ax, a, b, y - h / 2 - 0.8, (1, 154, y0 + 37))
     # one residual block
     ax.add_patch(S.Rectangle((1, y0 + 1), 153, 36, fc='#EDF1F5', ec='none', zorder=0.3))
-    S.panel(ax, 4, y0 + 32.5, letters[1], L('Residual block (blocks 1 to 3)', 'Khối dư (khối 1 đến 3)'))
+    S.panel(ax, 4, y0 + 32.5, letters[1], L('Residual block (blocks 1 to 3)', 'Khối phần dư (khối 1 đến 3)'))
     y = y0 + 20.5
     S.arrow(ax, (6, y), (18, y))
     x = row(ax, 18, y, [('conv', 'Conv 7, /$s$'), ('norm', 'BatchNorm'), ('act', 'ReLU')], 17)
@@ -379,7 +379,7 @@ def _overview(ax, L, data, names, y0):
     y = y0 + 13
     S.box(ax, 1.5, y - 13, 37, 26, fill='#FFFFFF')
     S.trace(ax, 3, y + 2.5, 34, 9, e['bandpass'], BLUE, 0.35)
-    S.text(ax, 20, y - 5.3, L('unfiltered, one filter edge,\nband-pass, clip + scale,\nor $z$-score', 'không lọc, một cạnh lọc,\nthông dải, cắt + đổi thang,\nhoặc $z$-score'), SMALL)
+    S.text(ax, 20, y - 5.3, L('unfiltered, one filter edge,\nband-pass, clip + scale,\nor $z$-score', 'không lọc, chỉ thông cao,\nchỉ thông thấp, thông dải,\ncắt + đổi thang, $z$-score'), SMALL)
     S.arrow(ax, (38.5, y), (49, y))
     S.box(ax, 49, y - 9, 44, 18, fill=S.ENCODER, edge=BLUE)
     S.text(ax, 71, y + 6, 'ResNet-1D', BASE, weight='bold', zorder=4)
@@ -415,12 +415,12 @@ def _protocol(ax, L, names, y0):
     S.text(ax, 65.5, y0 + 24, L('10 models\nper training\nseed', '10 mô hình\nmỗi seed\nhuấn luyện'), SMALL, zorder=6)
     S.arrow(ax, (81, y0 + 25), (85, y0 + 25), (85, y0 + 39), (90, y0 + 39))
     S.arrow(ax, (81, y0 + 25), (85, y0 + 25), (85, y0 + 14), (90, y0 + 14))
-    S.box(ax, 90, y0 + 32.5, 25, 13, L('Out-of-fold:\neach subject scored\nby one model', 'Ngoài fold: mỗi\nngười do một mô\nhình chấm'), '#FFFFFF')
+    S.box(ax, 90, y0 + 32.5, 25, 13, L('Out-of-fold:\neach subject scored\nby one model', 'Ngoài fold: mỗi\nngười do một mô\nhình dự đoán'), '#FFFFFF')
     S.box(ax, 90, y0 + 7.5, 25, 13, L('Ensemble: mean\nprobability of the\n10 models', 'Tổ hợp: trung bình\nxác suất của\n10 mô hình'), '#FFFFFF')
     S.arrow(ax, (115, y0 + 39), (121, y0 + 39))
     S.box(ax, 121, y0 + 34, 33, 10, L('Sleep-EDF\n78 subjects', 'Sleep-EDF\n78 người'), '#F3F3F3')
     targets = [(L('SHHS1, first sample', 'SHHS1, mẫu thứ nhất'), L('180 participants', '180 người')),
-               (L('SHHS1, holdout', 'SHHS1, mẫu giữ lại'), L('500 participants', '500 người')),
+               (L('SHHS1, holdout', 'SHHS1, mẫu xác nhận'), L('500 participants', '500 người')),
                (L('Sleep-EDF telemetry', 'Sleep-EDF telemetry'), L('22 subjects, 44 nights', '22 người, 44 đêm'))]
     ax.plot([115, 118, 118], [y0 + 14, y0 + 14, y0 + 14], color=INK, lw=0.8)
     ax.plot([118, 118], [y0 + 4.5, y0 + 23.5], color=INK, lw=0.8)
