@@ -1,0 +1,10 @@
+# Streamlit Community Cloud installs from this file because it sits beside demo/app.py.
+# Python 3.11, CPU only. The direct link keeps the CUDA build of torch, several GB, out of the app.
+torch @ https://download.pytorch.org/whl/cpu/torch-2.5.1%2Bcpu-cp311-cp311-linux_x86_64.whl
+numpy==1.26.4
+scipy==1.13.1
+pandas==2.2.2
+scikit-learn==1.5.1
+pyedflib==0.1.38
+PyYAML==6.0.1
+streamlit==1.62.0

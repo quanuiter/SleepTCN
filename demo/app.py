@@ -192,7 +192,7 @@ def cached_hypnogram(data: bytes, filename: str, inspection: dict, signal_filena
     )
 
 
-@st.cache_data(show_spinner=False)
+@st.cache_data(show_spinner=False, max_entries=2)
 def cached_uploaded_records(data: bytes, filename: str) -> dict[str, DemoRecord]:
     loaded = _with_temporary_edf(data, filename, load_edf_demo_records)
     return {
@@ -239,7 +239,7 @@ def cached_nights(keys: tuple[str, ...]) -> list[dict]:
     return nights
 
 
-@st.cache_data(show_spinner=False)
+@st.cache_data(show_spinner=False, max_entries=6)
 def cached_night(record: DemoRecord, start: datetime | None) -> tuple[dict, bytes]:
     return pack_night(record, start)
 
