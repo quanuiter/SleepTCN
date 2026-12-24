@@ -1,10 +1,20 @@
 # Streamlit Community Cloud installs from this file because it sits beside demo/app.py.
-# Python 3.11, CPU only. The direct link keeps the CUDA build of torch, several GB, out of the app.
-torch @ https://download.pytorch.org/whl/cpu/torch-2.5.1%2Bcpu-cp311-cp311-linux_x86_64.whl
-numpy==1.26.4
-scipy==1.13.1
-pandas==2.2.2
-scikit-learn==1.5.1
-pyedflib==0.1.38
-PyYAML==6.0.1
+# CPU only: the direct links keep the CUDA build of torch, several GB, out of the app.
+# Python 3.11 and 3.12 use the versions of the thesis. 3.13 and 3.14 need newer ones, and read EDF
+# files with demo/compat because pyedflib has no Linux wheel for them.
+torch @ https://download.pytorch.org/whl/cpu/torch-2.5.1%2Bcpu-cp311-cp311-linux_x86_64.whl ; python_version == "3.11"
+torch @ https://download.pytorch.org/whl/cpu/torch-2.5.1%2Bcpu-cp312-cp312-linux_x86_64.whl ; python_version == "3.12"
+torch @ https://download.pytorch.org/whl/cpu/torch-2.5.1%2Bcpu-cp313-cp313-linux_x86_64.whl ; python_version == "3.13"
+torch @ https://download.pytorch.org/whl/cpu/torch-2.9.1%2Bcpu-cp314-cp314-manylinux_2_28_x86_64.whl ; python_version == "3.14"
+numpy==1.26.4 ; python_version < "3.13"
+numpy==2.3.5 ; python_version >= "3.13"
+scipy==1.13.1 ; python_version < "3.13"
+scipy==1.16.3 ; python_version >= "3.13"
+pandas==2.2.2 ; python_version < "3.13"
+pandas==2.3.3 ; python_version >= "3.13"
+scikit-learn==1.5.1 ; python_version < "3.13"
+scikit-learn==1.7.2 ; python_version >= "3.13"
+pyedflib==0.1.38 ; python_version < "3.13"
+PyYAML==6.0.1 ; python_version < "3.13"
+PyYAML==6.0.3 ; python_version >= "3.13"
 streamlit==1.62.0

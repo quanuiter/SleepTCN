@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import hashlib
 import html
+import importlib.util
 import sys
 import tempfile
 from dataclasses import replace
@@ -16,6 +17,8 @@ DEMO = WORKSPACE / "demo"
 for folder in (SRC, DEMO):
     if str(folder) not in sys.path:
         sys.path.insert(0, str(folder))
+if importlib.util.find_spec("pyedflib") is None:
+    sys.path.append(str(DEMO / "compat"))
 
 import altair as alt  # noqa: E402
 import numpy as np  # noqa: E402
