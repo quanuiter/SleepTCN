@@ -2,10 +2,11 @@
 \chapter{TỔNG QUAN NGHIÊN CỨU}
 \label{ch:tong-quan}
 
-Chương này tổng quan các nghiên cứu liên quan theo bốn hướng: các mô hình học sâu phân giai đoạn giấc ngủ từ EEG
-đơn kênh (Mục~\ref{sec:tq-mohinh}), các vấn đề khi so sánh giữa các công trình (Mục~\ref{sec:tq-sosanh}), chuyển
-giao giữa các đoàn hệ và thích nghi miền (Mục~\ref{sec:tq-chuyengiao}), và lỗi đánh giá thấp N3
-(Mục~\ref{sec:tq-n3}). Cuối chương xác định khoảng trống mà khóa luận hướng tới (Mục~\ref{sec:tq-khoangtrong}).
+Chương này trình bày các nghiên cứu liên quan theo bốn nhóm: mô hình học sâu phân giai đoạn giấc ngủ từ EEG đơn kênh
+(Mục~\ref{sec:tq-mohinh}), khó khăn khi so sánh kết quả giữa các công trình (Mục~\ref{sec:tq-sosanh}), chuyển giao mô
+hình giữa các đoàn hệ và thích nghi miền (Mục~\ref{sec:tq-chuyengiao}), và hiện tượng bỏ sót giai đoạn N3
+(Mục~\ref{sec:tq-n3}). Chương cũng giới thiệu nguyên tắc xác định trước kế hoạch phân tích (Mục~\ref{sec:tq-taiplap}),
+từ đó chỉ ra khoảng trống nghiên cứu mà khóa luận hướng tới (Mục~\ref{sec:tq-khoangtrong}).
 
 %------------------------------------------------------------------------------
 \section{Mô hình học sâu phân giai đoạn giấc ngủ từ EEG đơn kênh}
@@ -13,49 +14,50 @@ giao giữa các đoàn hệ và thích nghi miền (Mục~\ref{sec:tq-chuyengia
 
 \subsection{Từ đặc trưng thủ công đến học sâu}
 
-Các phương pháp đầu tiên trích đặc trưng thủ công từ mỗi epoch, như công suất theo dải tần, các thống kê miền thời
-gian và độ phức tạp tín hiệu, rồi đưa vào một bộ phân loại như máy vectơ hỗ trợ hay cây quyết định. Hướng này chưa
-lỗi thời: YASA~\cite{vallat2021yasa} dùng đặc trưng thủ công và mô hình tăng cường gradient huấn luyện trên hàng
-nghìn bản ghi NSRR, và Van Der Donckt cùng cộng sự~\cite{vdd2023traditional} cho thấy một quy trình học máy truyền
-thống được thiết kế cẩn thận có thể ngang bằng các mô hình sâu phức tạp. Kết quả đó là một lời nhắc rằng chất lượng
-của một quy trình phụ thuộc vào toàn bộ các lựa chọn, không chỉ vào độ sâu mạng.
+Các phương pháp ban đầu trích xuất đặc trưng thủ công từ mỗi epoch, chẳng hạn công suất theo dải tần, các đại lượng thống
+kê trên miền thời gian và độ phức tạp của tín hiệu, rồi đưa vào một bộ phân loại như máy vectơ hỗ trợ hoặc cây quyết định.
+Hướng tiếp cận này hiện vẫn cho kết quả tốt. YASA~\cite{vallat2021yasa} sử dụng đặc trưng thủ công cùng mô hình tăng cường
+gradient được huấn luyện trên hàng nghìn bản ghi của NSRR. Van Der Donckt và cộng sự~\cite{vdd2023traditional} cho thấy một
+quy trình học máy truyền thống được thiết kế cẩn thận có thể đạt hiệu năng tương đương các mô hình học sâu phức tạp. Như
+vậy, hiệu năng phụ thuộc vào toàn bộ quy trình xử lý chứ không chỉ vào độ sâu của mạng.
 
 \subsection{Kiến trúc CNN kết hợp mô hình chuỗi}
 
-Phần lớn các mô hình học sâu đi theo một khuôn chung hai tầng: một \emph{bộ mã hóa epoch} biến mỗi epoch thành một
-vectơ đặc trưng, và một \emph{mô hình chuỗi} kết hợp đặc trưng của các epoch lân cận để dự đoán, bắt chước cách
-chuyên gia xét ngữ cảnh khi chấm điểm. DeepSleepNet~\cite{supratak2017deepsleepnet} là đại diện sớm: hai nhánh CNN
-với nhân nhỏ và nhân lớn để bắt đặc trưng thời gian và tần số, theo sau là BiLSTM, huấn luyện hai giai đoạn.
-TinySleepNet~\cite{supratak2020tinysleepnet} rút gọn thiết kế này thành một CNN nhỏ và LSTM một chiều, kèm tăng cường
-dữ liệu, với ít tham số hơn nhiều. SleepEEGNet~\cite{mousavi2019sleepeegnet} dùng CNN và kiến trúc mã hóa--giải mã
-chuỗi-sang-chuỗi có cơ chế chú ý, cùng một hàm mất mát giảm ảnh hưởng của mất cân bằng lớp.
+Phần lớn mô hình học sâu cho bài toán này có cấu trúc hai tầng. Tầng thứ nhất là \emph{bộ mã hóa epoch}, biến đổi mỗi epoch
+thành một vectơ đặc trưng. Tầng thứ hai là \emph{mô hình chuỗi}, kết hợp đặc trưng của các epoch lân cận để đưa ra dự đoán,
+tương tự cách chuyên gia xem xét ngữ cảnh khi gán nhãn. DeepSleepNet~\cite{supratak2017deepsleepnet} là một trong những mô
+hình đầu tiên theo hướng này, gồm hai nhánh CNN có kích thước nhân nhỏ và lớn để trích xuất đặc trưng thời gian và tần số,
+tiếp nối bởi BiLSTM và được huấn luyện qua hai giai đoạn. TinySleepNet~\cite{supratak2020tinysleepnet} rút gọn thiết kế trên
+còn một CNN nhỏ và một LSTM một chiều, kết hợp tăng cường dữ liệu, nhờ đó giảm đáng kể số tham số.
+SleepEEGNet~\cite{mousavi2019sleepeegnet} kết hợp CNN với kiến trúc mã hóa--giải mã chuỗi sang chuỗi có cơ chế chú ý, đồng
+thời sử dụng hàm mất mát được thiết kế để giảm ảnh hưởng của mất cân bằng lớp.
 
-Một nhánh khác dùng biểu diễn thời gian--tần số làm đầu vào. SeqSleepNet~\cite{phan2019seqsleepnet} nhận ảnh phổ
-của từng epoch, mã hóa bằng một RNN hai chiều có chú ý ở mức epoch và một RNN hai chiều ở mức chuỗi, và dự đoán
-nhiều epoch cùng lúc. XSleepNet~\cite{phan2022xsleepnet} kết hợp hai góc nhìn, tín hiệu thô và ảnh phổ, và điều
-chỉnh tốc độ học của từng góc nhìn để tránh một nhánh quá khớp trước nhánh kia.
-L-SeqSleepNet~\cite{phan2023lseqsleepnet} mở rộng ngữ cảnh tới cả một chu kỳ giấc ngủ.
-SleepInceptionNet~\cite{haghayegh2023sleepinceptionnet} khảo sát có hệ thống tín hiệu thô, phổ và biến đổi wavelet
-liên tục, cho thấy biểu diễn đầu vào là một phần của định nghĩa quy trình chứ không phải chi tiết trung tính.
+Một hướng khác sử dụng biểu diễn thời gian--tần số làm đầu vào. SeqSleepNet~\cite{phan2019seqsleepnet} nhận ảnh phổ của từng
+epoch, sử dụng một RNN hai chiều có cơ chế chú ý ở mức epoch và một RNN hai chiều ở mức chuỗi để dự đoán đồng thời nhiều
+epoch. XSleepNet~\cite{phan2022xsleepnet} kết hợp tín hiệu thô với ảnh phổ và điều chỉnh tốc độ học của từng nhánh nhằm tránh
+tình trạng một nhánh bị quá khớp sớm hơn nhánh còn lại. L-SeqSleepNet~\cite{phan2023lseqsleepnet} mở rộng ngữ cảnh đến độ dài
+của một chu kỳ giấc ngủ. SleepInceptionNet~\cite{haghayegh2023sleepinceptionnet} khảo sát có hệ thống ba dạng đầu vào gồm tín
+hiệu thô, phổ và biến đổi wavelet liên tục, qua đó cho thấy cách biểu diễn đầu vào là một yếu tố cần được xem xét khi thiết
+kế mô hình.
 
 \subsection{Cơ chế chú ý và học tương phản}
 
-AttnSleep~\cite{eldele2021attnsleep} dùng CNN đa phân giải và một bộ mã hóa ngữ cảnh thời gian dựa trên chú ý đa
-đầu. SleepTransformer~\cite{phan2022sleeptransformer} thay các RNN bằng transformer ở cả mức epoch và mức chuỗi, và
-đề xuất cách diễn giải trọng số chú ý cùng định lượng độ bất định. SleePyCo~\cite{lee2024sleepyco} dùng kim tự tháp
-đặc trưng và học tương phản có giám sát để tiền huấn luyện bộ mã hóa, và là một trong các mô hình có điểm công bố cao
+AttnSleep~\cite{eldele2021attnsleep} sử dụng CNN đa phân giải kết hợp bộ mã hóa ngữ cảnh thời gian dựa trên cơ chế chú ý đa
+đầu. SleepTransformer~\cite{phan2022sleeptransformer} thay các RNN bằng transformer ở cả mức epoch và mức chuỗi, đồng thời đề
+xuất cách diễn giải trọng số chú ý và định lượng độ bất định của dự đoán. SleePyCo~\cite{lee2024sleepyco} sử dụng kim tự tháp
+đặc trưng và tiền huấn luyện bộ mã hóa bằng học tương phản có giám sát; đây là một trong những mô hình có kết quả công bố cao
 nhất trên Sleep-EDF.
 
 \subsection{ZleepAnlystNet}
 
-ZleepAnlystNet~\cite{jadhav2024zleepanlystnet} là mô hình đối chứng của khóa luận. Bộ mã hóa của nó gồm mười lăm CNN
-nhỏ huấn luyện riêng: với mỗi trong ba ngữ cảnh (epoch hiện tại, trước và sau) có năm CNN, mỗi CNN dùng hàm mất mát
-có trọng số nhấn mạnh một giai đoạn. Đầu ra softmax của mười lăm CNN tạo thành 75 đặc trưng cho mỗi epoch, và một
-BiLSTM trên chuỗi đặc trưng này đưa ra dự đoán cuối. Nghiên cứu gốc cài đặt bằng MATLAB, không công bố mã nguồn hay
-seed, và báo cáo kết quả trên cả Sleep-EDF-13, Sleep-EDF-18 và trên bản ghi SHHS. Mô hình này được chọn làm đối chứng
-vì ba lý do: nó có kết quả công bố trên đúng bộ dữ liệu phát triển của khóa luận, nó có kết quả chuyển giao sang SHHS,
-và thiết kế mười sáu mạng mỗi fold của nó đặt ra câu hỏi rõ ràng về chi phí. Bảng~\ref{tab:published} tổng hợp kết quả
-công bố của các mô hình trên.
+ZleepAnlystNet~\cite{jadhav2024zleepanlystnet} được chọn làm mô hình đối chứng của khóa luận. Bộ mã hóa của mô hình gồm mười
+lăm CNN nhỏ được huấn luyện riêng. Mỗi vị trí ngữ cảnh (epoch hiện tại, epoch trước và epoch sau) có năm CNN, trong đó mỗi CNN
+sử dụng một hàm mất mát có trọng số ưu tiên một giai đoạn ngủ. Đầu ra softmax của mười lăm CNN tạo thành 75 đặc trưng cho mỗi
+epoch, sau đó được đưa vào một BiLSTM để dự đoán giai đoạn. Nghiên cứu gốc được cài đặt bằng MATLAB, không công bố mã nguồn và
+seed, và báo cáo kết quả trên Sleep-EDF-13, Sleep-EDF-18 cùng các bản ghi SHHS. Mô hình được lựa chọn vì ba lý do: có kết quả
+công bố trên cùng bộ dữ liệu mà khóa luận sử dụng để phát triển mô hình; có kết quả chuyển giao sang SHHS; và yêu cầu huấn
+luyện mười sáu mạng cho mỗi fold, phù hợp để khảo sát chi phí tính toán. Bảng~\ref{tab:published} tổng hợp kết quả công bố của
+các mô hình trên.
 
 \begin{table}[!htbp]
 \centering
@@ -77,124 +79,130 @@ SleePyCo~\cite{lee2024sleepyco} & 0.790 & 0.846 & 0.787 \\
 \bottomrule
 \end{tabular}
 \begin{tablenotes}
-\noteitem Giá trị của các nghiên cứu gốc như được tổng hợp trong~\cite{lee2024sleepyco}; của ZleepAnlystNet lấy từ
+\noteitem Kết quả của các nghiên cứu gốc được lấy theo bảng tổng hợp trong~\cite{lee2024sleepyco}; riêng ZleepAnlystNet lấy từ
 kết quả Sleep-EDF-18 Fpz-Cz của~\cite{jadhav2024zleepanlystnet}. Phiên bản dữ liệu, cách chia đối tượng và cửa sổ đánh
-giá khác nhau giữa các nghiên cứu, nên bảng này định vị các mô hình chứ không xếp hạng chúng.
+giá khác nhau giữa các nghiên cứu, nên bảng này chỉ có giá trị tham khảo, không dùng để xếp hạng các mô hình.
 \end{tablenotes}
 \end{threeparttable}
 \end{table}
 
-\subsection{Mạng tích chập thời gian cho chuỗi}
+\subsection{Mạng tích chập thời gian cho dữ liệu chuỗi}
 
-Bai và cộng sự~\cite{bai2018tcn} so sánh có hệ thống mạng tích chập với mạng hồi quy trên nhiều bài toán chuỗi và
-thấy rằng một kiến trúc tích chập giãn đơn giản, TCN, thường ngang bằng hoặc vượt LSTM với bộ nhớ hiệu dụng dài hơn.
-Trong phân giai đoạn giấc ngủ, mô hình hoàn toàn tích chập U-Sleep~\cite{perslev2021usleep} cho thấy có thể bỏ hẳn hồi
-quy. Ưu điểm vận hành của TCN là tính song song và trường tiếp nhận xác định, nhưng khi thay BiLSTM bằng TCN, lợi ích
-có đến từ kiến trúc hay từ cách huấn luyện đi kèm vẫn cần được kiểm tra trên cùng dữ liệu.
+Bai và cộng sự~\cite{bai2018tcn} so sánh có hệ thống mạng tích chập với mạng hồi quy trên nhiều bài toán chuỗi. Kết quả cho
+thấy TCN, một kiến trúc tích chập giãn đơn giản, thường đạt hiệu năng tương đương hoặc cao hơn LSTM và có khả năng ghi nhớ hiệu
+dụng dài hơn. Trong phân giai đoạn giấc ngủ, U-Sleep~\cite{perslev2021usleep} là mô hình hoàn toàn dựa trên tích chập, cho thấy
+bài toán có thể được giải quyết mà không cần mạng hồi quy. TCN có ưu điểm là tính toán song song được và có trường tiếp nhận
+xác định. Tuy nhiên, khi thay BiLSTM bằng TCN, cần kiểm tra trên cùng một bộ dữ liệu để biết mức cải thiện, nếu có, xuất phát
+từ kiến trúc hay từ thiết lập huấn luyện đi kèm.
 
 %------------------------------------------------------------------------------
-\section{Vấn đề so sánh giữa các công trình}
+\section{Khó khăn khi so sánh kết quả giữa các công trình}
 \label{sec:tq-sosanh}
 
-Phan và Mikkelsen~\cite{phan2022review} chỉ ra rằng các công trình phân giai đoạn giấc ngủ khác nhau ở phiên bản bộ dữ
-liệu (Sleep-EDF-13 hay Sleep-EDF-18), tập con bản ghi, cách xử lý epoch thức dài đầu và cuối bản ghi, cách chia dữ
-liệu (theo epoch hay theo đối tượng, số fold), kênh dùng và cách tổng hợp chỉ số. Mỗi khác biệt có thể thay đổi điểm
-nhiều hơn khoảng cách giữa hai mô hình liền kề trong Bảng~\ref{tab:published}. Ví dụ, giữ lại nhiều epoch thức trước
-và sau giấc ngủ làm độ chính xác tăng vì thức là lớp dễ. Hệ quả là một mô hình mới vượt mô hình cũ trong bảng chưa
-chứng minh được thành phần mới của nó có ích.
+Phan và Mikkelsen~\cite{phan2022review} chỉ ra rằng các công trình phân giai đoạn giấc ngủ khác nhau về phiên bản bộ dữ liệu
+(Sleep-EDF-13 hoặc Sleep-EDF-18), tập bản ghi được chọn, cách xử lý các đoạn thức dài ở đầu và cuối bản ghi, cách chia dữ liệu
+(theo epoch hoặc theo đối tượng, số lượng fold), kênh tín hiệu và cách tổng hợp chỉ số đánh giá. Ảnh hưởng của mỗi yếu tố có
+thể lớn hơn chênh lệch giữa hai mô hình có thứ hạng liền kề trong Bảng~\ref{tab:published}. Chẳng hạn, việc giữ lại nhiều epoch
+thức trước và sau giấc ngủ làm tăng độ chính xác vì thức là giai đoạn dễ phân loại. Do đó, kết quả công bố cao hơn chưa đủ để
+kết luận rằng thành phần mới được đề xuất là nguyên nhân của sự cải thiện.
 
-Hai cách tiếp cận giảm vấn đề này. Thứ nhất là đối sánh nhiều mô hình trong cùng một giao thức, như
-SLEEPYLAND~\cite{deirossi2025sleepyland}. Thứ hai là \emph{bóc tách} (ablation): thay từng thành phần của một quy trình
-trong khi giữ nguyên dữ liệu, fold, cửa sổ đánh giá và cách chọn mô hình. Khóa luận theo cách thứ hai, với mô hình đối
-chứng được cài đặt lại thay vì lấy số liệu công bố.
+Có hai cách khắc phục hạn chế này. Cách thứ nhất là đánh giá nhiều mô hình theo cùng một giao thức, như
+SLEEPYLAND~\cite{deirossi2025sleepyland}. Cách thứ hai là \emph{phân tích loại bỏ thành phần} (ablation study), trong đó từng
+thành phần của quy trình lần lượt được thay đổi còn dữ liệu, cách chia fold, cửa sổ đánh giá và tiêu chí chọn mô hình được giữ
+nguyên. Khóa luận áp dụng cách thứ hai và cài đặt lại mô hình đối chứng thay vì sử dụng trực tiếp số liệu đã công bố.
 
-Một vấn đề khác là biến thiên giữa các lần huấn luyện. Cùng một cấu hình huấn luyện với hai seed ngẫu nhiên có thể
-cho điểm khác nhau, và khi khác biệt giữa hai cấu hình cùng bậc với khác biệt giữa hai seed, một lần huấn luyện duy
-nhất không đủ để kết luận. Nhiều công trình chỉ báo cáo một lần huấn luyện; khóa luận huấn luyện mọi cấu hình với ít
-nhất hai seed và hai cấu hình chính với năm seed.
+Một yếu tố khác cần được xem xét là độ biến thiên giữa các lần huấn luyện. Cùng một cấu hình được huấn luyện với hai seed ngẫu
+nhiên khác nhau có thể cho kết quả khác nhau. Khi chênh lệch giữa hai cấu hình tương đương với chênh lệch giữa hai seed, kết
+quả của một lần huấn luyện chưa đủ cơ sở để kết luận cấu hình nào tốt hơn. Trong khi nhiều công trình chỉ báo cáo một lần huấn
+luyện, khóa luận huấn luyện mỗi cấu hình với ít nhất hai seed, riêng hai cấu hình chính được huấn luyện với năm seed.
 
 %------------------------------------------------------------------------------
-\section{Chuyển giao giữa các đoàn hệ}
+\section{Chuyển giao mô hình giữa các đoàn hệ}
 \label{sec:tq-chuyengiao}
 
 \subsection{Các bộ dữ liệu}
 
-Sleep-EDF Expanded~\cite{kemp2000sleepEDF,physionetSleepEDF,pollard2026physionet} là bộ dữ liệu công khai phổ biến
-nhất cho EEG đơn kênh, gồm bộ ghi cassette (người khỏe mạnh, ghi tại nhà) và bộ ghi telemetry (người khó vào giấc,
-ghi trong bệnh viện, trong một nghiên cứu về temazepam). SHHS~\cite{quan1997shhs} là một đoàn hệ đa trung tâm lớn
-được xây dựng để nghiên cứu mối liên hệ giữa rối loạn hô hấp khi ngủ và bệnh tim mạch, được phân phối qua
-NSRR~\cite{zhang2018nsrr}. SHHS khác Sleep-EDF về tuổi, bệnh nền, phần cứng ghi, đạo trình EEG và phân bố nhãn, nên
-là một phép thử chuyển giao khó.
+Sleep-EDF Expanded~\cite{kemp2000sleepEDF,physionetSleepEDF,pollard2026physionet} là bộ dữ liệu công khai được sử dụng phổ
+biến nhất trong các nghiên cứu về EEG đơn kênh. Bộ dữ liệu gồm hai phần: phần cassette ghi tại nhà trên người khỏe mạnh, và
+phần telemetry ghi tại bệnh viện trên người khó vào giấc, trong khuôn khổ một nghiên cứu về thuốc temazepam.
+SHHS~\cite{quan1997shhs} là một nghiên cứu đoàn hệ đa trung tâm quy mô lớn về mối liên hệ giữa rối loạn hô hấp khi ngủ và bệnh
+tim mạch, có dữ liệu được phân phối qua NSRR~\cite{zhang2018nsrr}. So với Sleep-EDF, SHHS khác biệt về độ tuổi, bệnh nền, thiết
+bị ghi, đạo trình EEG và phân bố nhãn. Vì vậy, chuyển giao mô hình từ Sleep-EDF sang SHHS là một bài toán khó.
 
 \subsection{Huấn luyện trên dữ liệu đa dạng}
 
-Một hướng để mô hình bền vững hơn là huấn luyện trên nhiều đoàn hệ. U-Sleep~\cite{perslev2021usleep} được huấn luyện
-trên hàng nghìn bản ghi từ nhiều đoàn hệ và nhận bất kỳ cặp kênh EEG và EOG nào; Fiorillo và cộng
-sự~\cite{fiorillo2023usleep} kiểm tra độ bền của nó trước các khác biệt so với hướng dẫn AASM. Olesen và cộng
-sự~\cite{olesen2021mixed} huấn luyện mạng dư trên một tập hợp nhiều đoàn hệ và đánh giá trên các đoàn hệ chưa thấy.
-RobustSleepNet~\cite{guillot2021robustsleepnet} không phụ thuộc vào cách đặt điện cực, dùng chú ý trên các kênh để
-chuyển sang bộ dữ liệu có cấu hình kênh khác. Các mô hình này cần lượng dữ liệu huấn luyện lớn mà nhiều nhóm nghiên
-cứu không có.
+Một hướng nâng cao khả năng tổng quát hóa là huấn luyện mô hình trên nhiều đoàn hệ. U-Sleep~\cite{perslev2021usleep} được huấn
+luyện trên hàng nghìn bản ghi từ nhiều đoàn hệ và có thể nhận một cặp kênh EEG và EOG bất kỳ. Fiorillo và cộng
+sự~\cite{fiorillo2023usleep} đánh giá tính bền vững của U-Sleep khi điều kiện ghi khác với khuyến nghị của AASM. Olesen và cộng
+sự~\cite{olesen2021mixed} huấn luyện mạng phần dư trên dữ liệu gộp từ nhiều đoàn hệ và đánh giá trên các đoàn hệ không có trong
+tập huấn luyện. RobustSleepNet~\cite{guillot2021robustsleepnet} áp dụng cơ chế chú ý trên các kênh tín hiệu, nhờ đó sử dụng được
+cho các bộ dữ liệu có cấu hình điện cực khác nhau. Hạn chế chung của hướng này là cần lượng lớn dữ liệu huấn luyện, điều mà nhiều
+nhóm nghiên cứu khó đáp ứng.
 
 \subsection{Thích nghi với miền đích}
 
-Khi có dữ liệu đích, có thể thích nghi mô hình. Phan và cộng sự~\cite{phan2021transfer} tinh chỉnh một mô hình huấn
-luyện trên đoàn hệ lớn bằng một vài bản ghi có nhãn của đoàn hệ đích; He và cộng sự~\cite{he2023crossscenario} áp dụng
-học chuyển giao giữa các kịch bản ghi khác nhau. Khi đích không có nhãn, các phương pháp đối kháng căn chỉnh phân phối
-đặc trưng giữa nguồn và đích~\cite{heremans2022adversarial}; ADAST~\cite{eldele2023adast} kết hợp căn chỉnh đối kháng
-với tự huấn luyện bằng nhãn giả. SleepDG~\cite{wang2024sleepdg} theo hướng tổng quát hóa miền, căn chỉnh ở nhiều mức
-trên nhiều miền nguồn để mô hình chuyển được sang miền chưa thấy mà không cần dữ liệu đích. PSDNorm~\cite{gnassounou2025psdnorm}
-chuẩn hóa thống kê phổ của tín hiệu lúc kiểm thử. Ở mức đơn giản nhất, AdaBN~\cite{li2018adabn} chỉ ước lượng lại
-thống kê chuẩn hóa theo lô, và hiệu chỉnh tiên nghiệm EM~\cite{saerens2002adjusting} chỉ điều chỉnh tỷ lệ lớp.
+Khi có dữ liệu của miền đích, mô hình có thể được điều chỉnh cho phù hợp với miền đó. Phan và cộng sự~\cite{phan2021transfer}
+tinh chỉnh mô hình đã huấn luyện trên một đoàn hệ lớn bằng một số ít bản ghi có nhãn của đoàn hệ đích. He và cộng
+sự~\cite{he2023crossscenario} áp dụng học chuyển giao giữa các điều kiện ghi khác nhau. Khi dữ liệu đích không có nhãn, các
+phương pháp đối kháng được sử dụng để căn chỉnh phân phối đặc trưng giữa miền nguồn và miền
+đích~\cite{heremans2022adversarial}; ADAST~\cite{eldele2023adast} kết hợp căn chỉnh đối kháng với tự huấn luyện bằng nhãn giả.
+SleepDG~\cite{wang2024sleepdg} theo hướng tổng quát hóa miền, căn chỉnh đặc trưng ở nhiều mức trên nhiều miền nguồn để áp dụng
+cho miền mới mà không cần dữ liệu đích. PSDNorm~\cite{gnassounou2025psdnorm} chuẩn hóa đặc trưng phổ của tín hiệu tại thời điểm
+suy luận. Trong số các phương pháp đơn giản hơn, AdaBN~\cite{li2018adabn} ước lượng lại các thống kê của lớp chuẩn hóa theo lô,
+còn hiệu chỉnh xác suất tiên nghiệm bằng thuật toán EM~\cite{saerens2002adjusting} chỉ điều chỉnh tỷ lệ giữa các lớp.
 
-Đa số các nghiên cứu thích nghi báo cáo cải thiện điểm tổng hợp trên đích. Ít nghiên cứu xét kỹ lợi ích đó phân bố ra
-sao giữa các giai đoạn và có đánh đổi với miền nguồn hay không; Mục~\ref{sec:kq-can-thiep} cho thấy câu hỏi này quan
-trọng.
+Phần lớn nghiên cứu về thích nghi miền báo cáo mức cải thiện của chỉ số tổng hợp trên miền đích. Ít nghiên cứu phân tích mức
+cải thiện này theo từng giai đoạn ngủ hoặc kiểm tra liệu hiệu năng trên miền nguồn có suy giảm hay không. Kết quả ở
+Mục~\ref{sec:kq-can-thiep} cho thấy đây là hai khía cạnh cần được đánh giá.
 
 %------------------------------------------------------------------------------
-\section{Lỗi đánh giá thấp N3 khi chuyển giao}
+\section{Hiện tượng bỏ sót N3 khi chuyển giao}
 \label{sec:tq-n3}
 
-Một kiểu lỗi lặp lại trong các nghiên cứu chuyển giao là N3 bị đánh giá thấp. Trong nghiên cứu gốc của ZleepAnlystNet,
-khi áp các mô hình Sleep-EDF lên bản ghi SHHS ghi từ một kênh trung tâm, F1 của N3 giảm mạnh so với trong
-miền~\cite{jadhav2024zleepanlystnet}. Nghiên cứu đối sánh SLEEPYLAND~\cite{deirossi2025sleepyland} báo cáo N3 vẫn bị
-đánh giá thấp ngoài miền ngay cả với các mô hình huấn luyện trên nhiều đoàn hệ. Davidson và cộng
-sự~\cite{davidson2025n3} xem xét lại tiêu chí chấm N3 trên SHHS, nhấn mạnh mối liên hệ giữa ngưỡng biên độ sóng chậm,
-tuổi và giới; vì tiêu chí dựa vào một ngưỡng microvolt cố định, việc chấm N3 phụ thuộc vào đạo trình và đặc điểm người
-tham gia. Biên độ sóng chậm cũng thay đổi theo vị trí trên da đầu vì sóng chậm lan truyền như một sóng di
-chuyển~\cite{massimini2004travelling}.
+Nhiều nghiên cứu chuyển giao ghi nhận số epoch N3 được dự đoán thấp hơn so với nhãn chuyên gia. Trong nghiên cứu gốc của
+ZleepAnlystNet, khi áp dụng mô hình huấn luyện trên Sleep-EDF cho các bản ghi SHHS thu từ một kênh trung tâm, F1 của N3 giảm
+mạnh so với kết quả trên cùng miền dữ liệu~\cite{jadhav2024zleepanlystnet}. Nghiên cứu
+SLEEPYLAND~\cite{deirossi2025sleepyland} cho thấy hiện tượng này vẫn xuất hiện trên dữ liệu ngoài miền, kể cả với các mô hình
+được huấn luyện trên nhiều đoàn hệ. Davidson và cộng sự~\cite{davidson2025n3} xem xét lại tiêu chí gán nhãn N3 trên SHHS và nhấn
+mạnh mối liên hệ giữa ngưỡng biên độ sóng chậm, tuổi và giới tính. Do tiêu chí này dựa trên một ngưỡng cố định tính theo
+microvolt, kết quả gán nhãn N3 phụ thuộc vào đạo trình và đặc điểm của người tham gia. Ngoài ra, sóng chậm lan truyền trên vỏ
+não nên biên độ của chúng thay đổi theo vị trí điện cực trên da đầu~\cite{massimini2004travelling}.
 
-Các nghiên cứu trên mô tả hiện tượng nhưng ít khi phân tích nguyên nhân trên tín hiệu: thông tin biên độ mà quy tắc
-chấm dựa vào có còn trong tín hiệu đích không, mô hình có biết mình sai không, và có thể phát hiện bản ghi bị ảnh hưởng
-mà không cần nhãn không. Khóa luận trả lời các câu hỏi đó ở Mục~\ref{sec:kq-n3}.
+Các nghiên cứu trên chủ yếu mô tả hiện tượng và ít phân tích nguyên nhân ở mức tín hiệu. Ba câu hỏi vẫn chưa được làm rõ: tín
+hiệu đích có còn chứa thông tin biên độ mà quy tắc gán nhãn sử dụng hay không; độ bất định của mô hình có phản ánh được các dự
+đoán sai hay không; và có thể nhận biết các bản ghi bị ảnh hưởng khi không có nhãn hay không. Khóa luận khảo sát ba câu hỏi này
+ở Mục~\ref{sec:kq-n3}.
 
 %------------------------------------------------------------------------------
-\section{Tái lập và phân tích xác định trước}
+\section{Tính tái lập và phân tích xác định trước}
 \label{sec:tq-taiplap}
 
-Trong y sinh học và học máy, nhiều kết quả không tái lập được khi nhóm khác thử lại. Hai nguyên nhân thường gặp là mã
-nguồn và cấu hình không được công bố, và các quyết định phân tích được đưa ra sau khi đã thấy dữ liệu. Một biện pháp
-được dùng rộng rãi trong thử nghiệm lâm sàng là đăng ký giao thức trước: giả thuyết, dữ liệu, chỉ số và quy tắc quyết
-định được công bố trước khi thu thập hoặc xử lý dữ liệu. Biện pháp này ít được dùng trong nghiên cứu phân giai đoạn
-giấc ngủ tự động, nơi mô hình thường được chọn và so sánh trên cùng một tập kiểm thử. Khóa luận áp dụng tinh thần đó:
-giao thức xác nhận cho mẫu SHHS giữ lại được commit lên kho mã công khai trước khi bất kỳ bản ghi giữ lại nào được xử
-lý, và mọi phân tích bổ sung được gắn nhãn vai trò rõ ràng.
+Trong y sinh học và học máy, nhiều kết quả công bố không tái lập được khi nhóm nghiên cứu khác thực hiện lại. Hai nguyên nhân
+thường gặp là mã nguồn và cấu hình không được công bố, và các quyết định phân tích được đưa ra sau khi đã biết kết quả. Để hạn
+chế nguyên nhân thứ hai, các thử nghiệm lâm sàng thường đăng ký trước giao thức nghiên cứu, trong đó giả thuyết, dữ liệu, chỉ số
+đánh giá và quy tắc kết luận được công bố trước khi thu thập hoặc xử lý dữ liệu. Biện pháp này ít được áp dụng trong nghiên cứu
+phân giai đoạn giấc ngủ tự động, nơi mô hình thường được lựa chọn và so sánh trên cùng một tập kiểm thử. Khóa luận vận dụng
+nguyên tắc trên: giao thức đánh giá trên tập kiểm chứng SHHS độc lập được đưa lên kho mã nguồn công khai trước khi xử lý bất kỳ
+bản ghi nào của tập này, và vai trò của mỗi phân tích bổ sung đều được nêu rõ.
 
 %------------------------------------------------------------------------------
 \section{Khoảng trống nghiên cứu}
 \label{sec:tq-khoangtrong}
 
-Từ tổng quan trên, khóa luận xác định ba khoảng trống:
+Từ các nghiên cứu đã trình bày, khóa luận xác định ba khoảng trống:
 \begin{enumerate}
-\item \leadin{Thiếu so sánh có kiểm soát giữa kiến trúc và tiền xử lý khi chuyển giao} Các công trình thường thay
-đổi nhiều thành phần cùng lúc và đánh giá trên đoàn hệ phát triển, nên chưa rõ lựa chọn nào quyết định khả năng
-chuyển giao. Đặc biệt, vai trò của tiền xử lý, như lọc thông dải hay chuẩn hóa biên độ, thường bị coi là chi tiết.
-\item \leadin{Thiếu xác nhận trên dữ liệu giữ lại theo giao thức cố định trước} Các kết luận về chuyển giao hiếm khi
-được kiểm tra trên dữ liệu chưa dùng trong phát triển, và biến thiên huấn luyện hiếm khi được báo cáo cùng.
-\item \leadin{Thiếu phân tích nguyên nhân của lỗi N3} Hiện tượng N3 bị đánh giá thấp đã được ghi nhận, nhưng chưa rõ
-thông tin cần để sửa nó có còn trong tín hiệu không và có thể phát hiện nó mà không cần nhãn không.
+\item \leadin{Thiếu so sánh có kiểm soát giữa ảnh hưởng của kiến trúc và của tiền xử lý đến khả năng chuyển giao} Nhiều công
+trình thay đổi đồng thời nhiều thành phần và chỉ đánh giá trên đoàn hệ dùng để phát triển mô hình, nên chưa xác định được yếu tố
+nào ảnh hưởng nhiều nhất đến khả năng chuyển giao. Vai trò của các bước tiền xử lý như lọc thông dải và chuẩn hóa biên độ cũng
+ít được khảo sát riêng.
+\item \leadin{Thiếu kiểm chứng trên dữ liệu độc lập theo giao thức xác định trước} Các kết luận về khả năng chuyển giao hiếm khi
+được kiểm chứng trên dữ liệu chưa sử dụng trong quá trình phát triển, và độ biến thiên giữa các lần huấn luyện ít khi được báo
+cáo.
+\item \leadin{Thiếu phân tích nguyên nhân bỏ sót N3} Hiện tượng này đã được ghi nhận, nhưng chưa rõ tín hiệu đích có còn đủ thông
+tin để phân biệt N3 với N2 hay không, và có thể nhận biết các bản ghi bị ảnh hưởng khi không có nhãn hay không.
 \end{enumerate}
 
-So với các hướng trên, khóa luận hẹp hơn về phạm vi: chỉ một đoàn hệ nguồn, không dùng nhãn đích, không đề xuất kiến
-trúc mới. Đổi lại, nó so sánh các lựa chọn trong cùng một giao thức, xác nhận trên dữ liệu giữ lại, báo cáo chi phí và
-biến thiên huấn luyện, và chẩn đoán lỗi chuyển giao chủ đạo.
+Trong phạm vi khóa luận, các mô hình chỉ được huấn luyện trên một đoàn hệ nguồn, không sử dụng nhãn của đoàn hệ đích, và không có
+kiến trúc mới nào được đề xuất. Khóa luận tập trung vào bốn nội dung: so sánh các kiến trúc và phương pháp tiền xử lý theo cùng
+một giao thức; kiểm chứng kết quả trên tập dữ liệu độc lập; đánh giá chi phí tính toán và độ biến thiên giữa các lần huấn luyện;
+và phân tích hiện tượng bỏ sót N3, dạng lỗi chủ yếu khi chuyển giao sang SHHS.

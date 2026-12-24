@@ -139,14 +139,26 @@ thành phần cao hơn bị gập về dải thấp (răng cưa, aliasing)~\cite
 50\,Hz. Khi chuyển một tín hiệu từ 125\,Hz về 100\,Hz, như với SHHS, cần lọc chống răng cưa để loại thành phần trên
 50\,Hz trước khi giảm tần số lấy mẫu.
 
-\subsection{Lấy mẫu lại đa pha}
+\subsection{Thay đổi tần số lấy mẫu}
 
-Lấy mẫu lại theo tỷ số hữu tỷ $L/M$ (ở đây $4/5$) gồm ba bước: chèn $L-1$ giá trị không giữa các mẫu, lọc thông thấp
-bằng một bộ lọc FIR, và giữ lại một trong mỗi $M$ mẫu. Cài đặt đa pha (polyphase) chỉ tính các mẫu đầu ra cần
-thiết nên hiệu quả hơn. Bộ lọc FIR thường được thiết kế bằng phương pháp cửa sổ, ví dụ cửa sổ Kaiser với tham số
-$\beta$ điều khiển đánh đổi giữa độ dốc dải chuyển tiếp và độ suy giảm dải chắn. Đáp ứng của bộ lọc này không phẳng
-đến tận tần số Nyquist mới: nó bắt đầu suy giảm trong dải chuyển tiếp ngay dưới 50\,Hz. Mục~\ref{sec:m-resampling}
-và~\ref{sec:kq-canh} xét liệu sự suy giảm đó có giải thích được khác biệt giữa các đoàn hệ hay không.
+Các mô hình trong khóa luận nhận tín hiệu ở tần số 100\,Hz, trong khi tín hiệu EEG của SHHS1 được ghi ở 125\,Hz. Vì vậy, tín hiệu
+SHHS1 cần được chuyển về 100\,Hz trước khi đưa vào mô hình; mỗi epoch 30 giây khi đó giảm từ 3\,750 xuống 3\,000 mẫu. Dữ liệu
+Sleep-EDF đã có tần số 100\,Hz nên không cần bước này.
+
+Tần số lấy mẫu được thay đổi theo tỷ số $L/M$, với $L$ và $M$ là các số nguyên; ở đây $L/M=100/125=4/5$. Quá trình gồm ba bước:
+\begin{enumerate}
+\item Chèn $L-1=3$ giá trị 0 vào giữa hai mẫu liên tiếp, đưa tần số lấy mẫu lên 500\,Hz.
+\item Áp dụng bộ lọc thông thấp có đáp ứng xung hữu hạn (FIR) để nội suy các giá trị vừa chèn và loại các thành phần trên 50\,Hz,
+tránh hiện tượng răng cưa.
+\item Giữ lại một trong mỗi $M=5$ mẫu, thu được tín hiệu 100\,Hz.
+\end{enumerate}
+Phương pháp lọc đa pha (polyphase) cho cùng kết quả nhưng chỉ tính những mẫu được giữ lại ở bước cuối, nhờ đó giảm số phép tính.
+Bộ lọc FIR được thiết kế bằng cửa sổ Kaiser, trong đó tham số $\beta$ điều chỉnh sự đánh đổi giữa độ dốc của dải chuyển tiếp và
+mức suy giảm ở dải chắn.
+
+Trên thực tế, bộ lọc này cũng làm suy giảm một phần các thành phần ngay dưới 50\,Hz. Dữ liệu SHHS1 vì vậy đã qua một bước lọc mà
+dữ liệu Sleep-EDF không có, và sự khác biệt này có thể ảnh hưởng đến kết quả so sánh giữa các phương pháp tiền xử lý. Khả năng
+đó được kiểm tra bằng một thí nghiệm đối chứng, trình bày ở Mục~\ref{sec:m-resampling} và~\ref{sec:kq-canh}.
 
 \subsection{Bộ lọc Butterworth}
 
