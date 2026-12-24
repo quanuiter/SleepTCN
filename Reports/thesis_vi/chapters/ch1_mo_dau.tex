@@ -4,129 +4,122 @@
 
 \section{Bối cảnh}
 
-Giấc ngủ chiếm khoảng một phần ba cuộc đời con người, và các rối loạn giấc ngủ như mất ngủ, ngưng thở khi ngủ
-hay chứng ngủ rũ liên quan đến nhiều bệnh lý tim mạch, chuyển hóa và thần kinh. Công cụ chuẩn để khảo sát giấc
-ngủ là đa ký giấc ngủ (polysomnography, PSG): người bệnh ngủ một đêm trong phòng thí nghiệm với các điện cực ghi
-điện não đồ (EEG), điện nhãn đồ (EOG), điện cơ đồ (EMG) cùng các tín hiệu hô hấp và tim mạch. Từ bản ghi này,
-kỹ thuật viên chia đêm ngủ thành các đoạn 30 giây, gọi là \emph{epoch}, và gán cho mỗi epoch một giai đoạn
-ngủ theo sổ tay của Viện Hàn lâm Y học Giấc ngủ Hoa Kỳ (AASM)~\cite{berry2017aasm,troester2023aasm}: thức (W),
-ba giai đoạn ngủ không chuyển động mắt nhanh N1, N2, N3, và giấc ngủ chuyển động mắt nhanh (REM). Chuỗi nhãn
-theo thời gian của cả đêm, gọi là \emph{hypnogram}, là cơ sở để tính các chỉ số lâm sàng như tổng thời gian
-ngủ, hiệu quả giấc ngủ, thời lượng ngủ sâu và độ trễ REM.
+Giấc ngủ chiếm khoảng một phần ba cuộc đời con người. Các rối loạn giấc ngủ như mất ngủ, ngưng thở khi ngủ hay chứng ngủ rũ có liên
+quan đến nhiều bệnh lý tim mạch, chuyển hóa và thần kinh. Phương pháp chuẩn để khảo sát giấc ngủ là đa ký giấc ngủ (polysomnography,
+PSG). Người bệnh ngủ một đêm tại phòng thí nghiệm giấc ngủ, trong khi các điện cực ghi điện não đồ (EEG), điện nhãn đồ (EOG), điện cơ
+đồ (EMG) cùng các tín hiệu hô hấp và tim mạch. Kỹ thuật viên chia bản ghi thành các đoạn 30 giây, gọi là \emph{epoch}, rồi gán cho mỗi
+epoch một giai đoạn ngủ theo sổ tay của Viện Hàn lâm Y học Giấc ngủ Hoa Kỳ (AASM)~\cite{berry2017aasm,troester2023aasm}. Các giai đoạn
+gồm thức (W), ba giai đoạn ngủ không chuyển động mắt nhanh (N1, N2, N3) và giấc ngủ chuyển động mắt nhanh (REM). Chuỗi nhãn theo thời
+gian của cả đêm được gọi là \emph{hypnogram}, là cơ sở để tính các chỉ số lâm sàng như tổng thời gian ngủ, hiệu quả giấc ngủ, thời
+lượng ngủ sâu và độ trễ REM.
 
-Chấm điểm thủ công có ba nhược điểm. Nó chậm: một bản ghi tám giờ có gần một nghìn epoch và mất nhiều giờ
-làm việc của người đã qua đào tạo. Nó tốn kém, nên khó mở rộng cho các nghiên cứu dịch tễ hàng nghìn người hay
-cho theo dõi tại nhà. Và nó không tái lập hoàn toàn: mức đồng thuận giữa các chuyên gia khác nhau theo giai
-đoạn, thấp nhất ở N1~\cite{rosenberg2013aasm}. Những lý do đó thúc đẩy nghiên cứu phân giai đoạn giấc ngủ tự
-động, đặc biệt là các mô hình chỉ dùng một kênh EEG, vì một kênh có thể ghi bằng thiết bị đeo nhỏ gọn ngoài
-phòng thí nghiệm.
+Việc gán nhãn thủ công có ba hạn chế. Thứ nhất, quá trình này tốn thời gian, vì một bản ghi tám giờ có gần một nghìn epoch và cần nhiều
+giờ làm việc của người được đào tạo chuyên môn. Thứ hai, chi phí cao khiến việc gán nhãn khó mở rộng cho các nghiên cứu dịch tễ trên
+hàng nghìn người hoặc cho việc theo dõi tại nhà. Thứ ba, kết quả không hoàn toàn nhất quán giữa các chuyên gia, trong đó mức đồng thuận
+thấp nhất ở giai đoạn N1~\cite{rosenberg2013aasm}. Các hạn chế này thúc đẩy nghiên cứu về phân giai đoạn giấc ngủ tự động, đặc biệt là
+các mô hình chỉ sử dụng một kênh EEG, vì tín hiệu một kênh có thể được ghi bằng thiết bị đeo nhỏ gọn ngoài phòng thí nghiệm.
 
-Trong khoảng mười năm gần đây, mạng nơ-ron sâu huấn luyện trên một kênh EEG đã tiệm cận mức đồng thuận của
-chuyên gia trên các bộ dữ liệu công khai như Sleep-EDF~\cite{supratak2017deepsleepnet,phan2019seqsleepnet,
-supratak2020tinysleepnet,phan2022xsleepnet,lee2024sleepyco}. Tuy nhiên, phần lớn các mô hình này được phát
-triển và đánh giá trên \emph{một} đoàn hệ (cohort), tức một tập người tham gia được ghi bằng cùng thiết bị,
-cùng vị trí điện cực và chấm bởi cùng nhóm chuyên gia. Các nghiên cứu đối sánh cho thấy lỗi của chúng thay đổi
-khi thiết bị ghi, cách đặt điện cực hoặc quần thể thay đổi~\cite{deirossi2025sleepyland}. Một bệnh viện hay
-một nghiên cứu mới muốn dùng mô hình công bố sẽ gặp đúng tình huống đó: dữ liệu của họ khác dữ liệu đã dùng để
-phát triển mô hình. Khi ấy, điều cần biết không chỉ là mô hình đạt bao nhiêu điểm trên bộ chuẩn, mà là độ chính
-xác, chi phí và kiểu lỗi của nó thay đổi ra sao ngoài đoàn hệ phát triển.
+Trong khoảng mười năm gần đây, các mạng nơ-ron sâu huấn luyện trên một kênh EEG đã đạt độ chính xác gần với mức đồng thuận giữa các
+chuyên gia trên những bộ dữ liệu công khai như Sleep-EDF~\cite{supratak2017deepsleepnet,phan2019seqsleepnet,
+supratak2020tinysleepnet,phan2022xsleepnet,lee2024sleepyco}. Tuy nhiên, phần lớn các mô hình này được phát triển và đánh giá trên
+\emph{một} đoàn hệ (cohort), tức một nhóm người tham gia được ghi bằng cùng thiết bị, cùng vị trí điện cực và được gán nhãn bởi cùng nhóm
+chuyên gia. Các nghiên cứu đánh giá so sánh cho thấy lỗi của mô hình thay đổi khi thiết bị ghi, cách đặt điện cực hoặc quần thể thay
+đổi~\cite{deirossi2025sleepyland}. Đây cũng là tình huống mà một bệnh viện hay một nhóm nghiên cứu gặp phải khi áp dụng mô hình đã công
+bố cho dữ liệu của mình. Trong trường hợp đó, bên cạnh kết quả trên bộ dữ liệu chuẩn, cần biết độ chính xác và các dạng lỗi của mô hình
+thay đổi như thế nào ngoài đoàn hệ phát triển, cũng như chi phí để huấn luyện và vận hành mô hình.
 
 \section{Phát biểu vấn đề}
 
-Một quy trình phân giai đoạn giấc ngủ gồm nhiều lựa chọn: cách tiền xử lý tín hiệu (lọc, cắt biên độ, chuẩn
-hóa), kiến trúc bộ mã hóa từng epoch, mô hình chuỗi nối các epoch, cách huấn luyện và cách chọn checkpoint.
-Khi một công trình mới báo cáo điểm cao hơn công trình trước, các lựa chọn này thường thay đổi cùng lúc, và bộ
-dữ liệu, cách chia đối tượng hay cửa sổ đánh giá cũng khác nhau~\cite{phan2022review}. Vì vậy, so sánh chéo các
-bảng kết quả không cho biết lựa chọn nào tạo ra khác biệt. Câu hỏi này càng khó trả lời khi xét chuyển giao,
-vì một lựa chọn có ích trên đoàn hệ phát triển chưa chắc còn có ích trên đoàn hệ khác.
+Một quy trình phân giai đoạn giấc ngủ gồm nhiều thành phần: tiền xử lý tín hiệu (lọc, cắt biên độ, chuẩn hóa), bộ mã hóa từng epoch, mô
+hình chuỗi kết hợp các epoch, thiết lập huấn luyện và cách chọn checkpoint. Khi một công trình mới báo cáo kết quả cao hơn công trình
+trước, các thành phần này thường thay đổi cùng lúc; bộ dữ liệu, cách chia đối tượng và cửa sổ đánh giá cũng có thể khác
+nhau~\cite{phan2022review}. Vì vậy, so sánh trực tiếp các bảng kết quả không cho biết thành phần nào tạo ra khác biệt. Vấn đề càng phức
+tạp khi xét đến khả năng chuyển giao, vì một phương án cải thiện kết quả trên đoàn hệ phát triển chưa chắc có tác dụng tương tự trên
+đoàn hệ khác.
 
-Có thêm một vấn đề phương pháp. Khi nhà nghiên cứu nhìn thấy kết quả trên dữ liệu đích rồi mới quyết định so
-sánh nào để báo cáo, các kết luận dễ bị thiên lệch theo dữ liệu. Để một phát biểu về chuyển giao đáng tin cậy,
-các so sánh và quy tắc quyết định cần được cố định \emph{trước} khi xử lý dữ liệu dùng để xác nhận, và dữ liệu
-đó không được tham gia vào bất kỳ bước phát triển nào.
+Bên cạnh đó còn có một vấn đề về phương pháp. Nếu các phép so sánh chỉ được lựa chọn sau khi đã biết kết quả trên dữ liệu đích, kết luận
+có thể bị thiên lệch. Để kết luận về khả năng chuyển giao đáng tin cậy, các phép so sánh và quy tắc kết luận cần được xác định
+\emph{trước} khi xử lý dữ liệu dùng để xác nhận, và dữ liệu này không được sử dụng trong bất kỳ bước phát triển nào.
 
 \section{Câu hỏi nghiên cứu}
 
 Khóa luận trả lời ba câu hỏi:
 \begin{enumerate}[label=\textbf{Q\arabic*.}]
-\item Trong một quy trình phân giai đoạn giấc ngủ từ EEG đơn kênh, lựa chọn nào, kiến trúc hay tiền xử lý,
-quyết định khả năng chuyển giao sang đoàn hệ mới khi không huấn luyện lại?
-\item Các lựa chọn đó tốn bao nhiêu về số tham số, thời gian huấn luyện và thời gian suy luận?
-\item Tác động của chúng có còn trên dữ liệu không tham gia vào quá trình phát triển, và lỗi lớn nhất còn lại
-sau chuyển giao là gì, có nhận diện hoặc sửa được mà không cần nhãn đích hay không?
+\item Trong một quy trình phân giai đoạn giấc ngủ từ EEG đơn kênh, kiến trúc hay tiền xử lý có ảnh hưởng lớn hơn đến khả năng chuyển
+giao sang đoàn hệ mới khi không huấn luyện lại?
+\item Các phương án khác nhau như thế nào về số tham số, thời gian huấn luyện và thời gian suy luận?
+\item Các kết quả có được xác nhận trên dữ liệu không sử dụng trong quá trình phát triển hay không? Dạng lỗi chủ yếu sau khi chuyển giao
+là gì, và có thể nhận biết hoặc khắc phục lỗi này khi không có nhãn của đoàn hệ đích hay không?
 \end{enumerate}
 
 \section{Mục tiêu}
 
 Để trả lời các câu hỏi trên, khóa luận đặt ra các mục tiêu cụ thể:
 \begin{enumerate}
-\item Tái lập mô hình đối chứng ZleepAnlystNet~\cite{jadhav2024zleepanlystnet} trên bộ ghi cassette Sleep-EDF
-trong một giao thức kiểm định chéo mười fold theo đối tượng, và so sánh kết quả với giá trị công bố.
-\item Xây dựng các cấu hình thay thế từng bước: thay mô hình chuỗi BiLSTM bằng TCN, thay bộ mã hóa 15-CNN bằng
-ResNet-1D, rồi thay đổi tiền xử lý (lọc thông dải, chuẩn hóa $z$-score), và so sánh chúng trên cùng các fold.
-\item Đo chi phí tính toán của từng cấu hình: số tham số, số phép tính, độ trễ suy luận trên GPU và CPU, thời
-gian và số bước tối ưu khi huấn luyện.
-\item Đánh giá chuyển giao không huấn luyện lại sang SHHS theo một giao thức xác nhận cam kết trước, trên 500
-người tham gia giữ lại, và sang đoàn hệ Sleep-EDF telemetry.
-\item Phân tích nguồn gốc lợi ích của bước lọc (tách hai cạnh của bộ lọc, đối chứng lấy mẫu lại) và lỗi chuyển
-giao chủ đạo (bỏ sót N3), thử các can thiệp không dùng nhãn đích.
-\item Xây dựng một ứng dụng minh họa để trực quan hóa dự đoán của mô hình trên một đêm ngủ.
+\item Tái lập mô hình đối chứng ZleepAnlystNet~\cite{jadhav2024zleepanlystnet} trên phần cassette của Sleep-EDF theo giao thức kiểm định
+chéo mười fold theo đối tượng, và so sánh với kết quả công bố.
+\item Xây dựng các cấu hình bằng cách thay đổi lần lượt từng thành phần: thay mô hình chuỗi BiLSTM bằng TCN, thay bộ mã hóa 15-CNN bằng
+ResNet-1D, sau đó thay đổi phương pháp tiền xử lý (lọc thông dải, chuẩn hóa $z$-score); so sánh các cấu hình trên cùng các fold.
+\item Đo chi phí tính toán của từng cấu hình, gồm số tham số, số phép tính, độ trễ suy luận trên GPU và CPU, thời gian huấn luyện và số
+bước cập nhật trọng số.
+\item Đánh giá khả năng chuyển giao không huấn luyện lại trên 500 người thuộc mẫu xác nhận SHHS theo một giao thức xác định trước, và trên
+đoàn hệ Sleep-EDF telemetry.
+\item Phân tích nguồn gốc của mức cải thiện do bước lọc (tách riêng thành phần thông cao và thông thấp, thí nghiệm đối chứng về thay đổi
+tần số lấy mẫu); phân tích hiện tượng bỏ sót N3 và thử nghiệm các phương pháp khắc phục không sử dụng nhãn đích.
+\item Xây dựng một ứng dụng minh họa để trực quan hóa dự đoán của mô hình trên từng bản ghi.
 \end{enumerate}
 
 \section{Đối tượng và phạm vi nghiên cứu}
 
-\leadin{Đối tượng} Các quy trình học sâu phân giai đoạn giấc ngủ năm lớp (W, N1, N2, N3, REM) từ một kênh EEG,
-gồm bộ mã hóa epoch, mô hình chuỗi và bước tiền xử lý tín hiệu.
+\leadin{Đối tượng nghiên cứu} Các quy trình học sâu phân giai đoạn giấc ngủ năm lớp (W, N1, N2, N3, REM) từ một kênh EEG, gồm tiền xử lý
+tín hiệu, bộ mã hóa epoch và mô hình chuỗi.
 
-\leadin{Dữ liệu} Ba đoàn hệ công khai: bộ ghi cassette Sleep-EDF Expanded (78 đối tượng, dùng để phát triển và
-huấn luyện), SHHS Visit 1 (đoàn hệ đích chính, 180 người trong mẫu phát triển và 500 người giữ lại) và bộ ghi
-telemetry Sleep-EDF Expanded (22 đối tượng, đoàn hệ đích thứ hai).
+\leadin{Dữ liệu} Ba đoàn hệ công khai được sử dụng: phần cassette của Sleep-EDF Expanded (78 đối tượng, dùng để phát triển và huấn luyện
+mô hình), SHHS Visit 1 (đoàn hệ đích chính, gồm 180 người trong mẫu thứ nhất và 500 người trong mẫu xác nhận) và phần telemetry của
+Sleep-EDF Expanded (22 đối tượng, đoàn hệ đích thứ hai).
 
-\leadin{Phạm vi} Mọi trọng số mô hình chỉ học trên Sleep-EDF; các đoàn hệ đích chỉ dùng để đánh giá, trừ các thí
-nghiệm thích nghi dùng một vài bản ghi đích không nhãn. Khóa luận không đề xuất kiến trúc mới, không huấn luyện
-lại các mô hình đã công bố khác ngoài mô hình đối chứng, và không xét các ứng dụng thời gian thực: mọi mô hình
-chạy ngoại tuyến trên cả đêm. Ứng dụng minh họa là công cụ trực quan hóa nghiên cứu, không phải thiết bị y tế.
+\leadin{Phạm vi} Trọng số của các mô hình chỉ được học trên Sleep-EDF. Các đoàn hệ đích chỉ dùng để đánh giá, trừ các thí nghiệm thích nghi
+sử dụng một số bản ghi đích không nhãn. Khóa luận không đề xuất kiến trúc mới, không huấn luyện lại các mô hình đã công bố khác ngoài mô
+hình đối chứng, và không xét các ứng dụng thời gian thực; mọi mô hình đều xử lý ngoại tuyến toàn bộ bản ghi. Ứng dụng minh họa là công cụ
+trực quan hóa phục vụ nghiên cứu, không phải thiết bị y tế.
 
 \section{Đóng góp của khóa luận}
 
 \begin{enumerate}
-\item \leadin{Tái lập và so sánh có kiểm soát} Mô hình đối chứng cài đặt lại đạt \mf\ trên Sleep-EDF cách giá
-trị công bố 0.0072. Trên cùng các fold và giao thức, ResNet-1D-TCN với lọc thông dải ngang bằng hoặc vượt mô
-hình này và huấn luyện nhanh hơn khoảng mười lần, vì mô hình đối chứng phải huấn luyện mười sáu mạng mỗi fold;
-bản thân kiến trúc, khi không lọc, không cho lợi ích phát hiện được. Các thành phần đều đã được biết; đóng góp
-nằm ở phép so sánh có kiểm soát giữa chúng và ở việc chỉ ra điều gì còn đúng khi chuyển giao.
-\item \leadin{Chuyển giao được xác nhận và giới hạn của nó} Trên 500 người tham gia SHHS giữ lại, ưu thế của
-quy trình lọc thông dải so với mô hình đối chứng, so với chuẩn hóa $z$-score theo bản ghi và so với đầu vào không
-lọc được xác nhận theo một giao thức cam kết từ trước. Ưu thế này lớn hơn khoảng dao động giữa năm seed huấn
-luyện, giữ nguyên chiều ở cả năm seed ghép cặp, và không tái hiện được khi huấn luyện mô hình không lọc qua bộ
-lọc lấy mẫu lại của SHHS. Tuy nhiên, trên đoàn hệ telemetry, mô hình đối chứng đạt điểm cao hơn, nên ưu thế khi
+\item \leadin{Tái lập và so sánh có kiểm soát} Mô hình đối chứng được cài đặt lại đạt \mf\ trên Sleep-EDF chênh 0.0072 so với giá trị công
+bố. Trên cùng các fold và giao thức, ResNet-1D-TCN kết hợp lọc thông dải đạt kết quả tương đương hoặc cao hơn mô hình đối chứng và huấn
+luyện nhanh hơn khoảng mười lần, vì mô hình đối chứng cần huấn luyện mười sáu mạng cho mỗi fold. Khi không lọc tín hiệu, việc thay kiến
+trúc không tạo ra cải thiện phát hiện được. Các thành phần sử dụng đều đã được công bố; đóng góp của khóa luận là so sánh chúng trong điều
+kiện được kiểm soát và xác định kết quả nào vẫn đúng khi chuyển giao.
+\item \leadin{Xác nhận khả năng chuyển giao và giới hạn của kết quả} Trên 500 người thuộc mẫu xác nhận SHHS, quy trình lọc thông dải đạt kết
+quả cao hơn mô hình đối chứng, chuẩn hóa $z$-score theo bản ghi và đầu vào không lọc, theo một giao thức xác định trước. Mức chênh lệch lớn
+hơn dao động giữa năm seed huấn luyện, cùng chiều ở cả năm seed, và không xuất hiện khi mô hình không lọc được huấn luyện trên dữ liệu đã
+qua bộ lọc thay đổi tần số lấy mẫu của SHHS. Tuy nhiên, trên đoàn hệ telemetry, mô hình đối chứng đạt kết quả cao hơn. Như vậy, ưu thế khi
 chuyển giao phụ thuộc vào đoàn hệ đích.
-\item \leadin{Chẩn đoán lỗi chuyển giao chủ đạo} Sau khi chuyển sang SHHS, mọi quy trình đều phân loại phần lớn
-epoch N3 thành N2. Tương phản biên độ giữa N3 và N2 vẫn còn trong tín hiệu đích, độ bất định của mô hình không
-đánh dấu được các bản ghi bị ảnh hưởng, còn một thống kê biên độ không cần nhãn thì làm được, với điều kiện tín
-hiệu được hiệu chuẩn theo microvolt. Các can thiệp thích nghi đã thử hoặc thất bại hoặc đánh đổi lỗi này với các
-giai đoạn khác.
-\item \leadin{Quy trình thực nghiệm tái lập được} Toàn bộ giao thức, sáu bản sửa đổi và chương trình phân tích
-được commit lên kho mã công khai trước khi chạy, kèm dấu thời gian do máy chủ GitHub ghi. Mã nguồn, cấu hình và
-các bảng tổng hợp có tại \url{https://github.com/quanuiter/SleepTCN}.
-\item \leadin{Ứng dụng minh họa} Một giao diện Streamlit cho phép chọn bản ghi hoặc tải tệp EDF, xem hypnogram
-dự đoán của cả đêm, đối chiếu hai mô hình với nhãn chuyên gia tới từng epoch, và theo dõi một epoch đi qua từng bước của mô hình.
+\item \leadin{Phân tích dạng lỗi chủ yếu khi chuyển giao} Khi chuyển giao sang SHHS, mọi cấu hình đều dự đoán phần lớn epoch N3 thành N2. Sự
+khác biệt về biên độ giữa N3 và N2 vẫn còn trong tín hiệu đích, nhưng độ bất định của mô hình không giúp nhận biết các bản ghi bị ảnh hưởng.
+Một đại lượng thống kê về biên độ không cần nhãn cho phép nhận biết các bản ghi này, với điều kiện tín hiệu được hiệu chuẩn theo microvolt.
+Các phương pháp thích nghi đã thử hoặc không khắc phục được lỗi, hoặc làm giảm kết quả ở các giai đoạn khác.
+\item \leadin{Quy trình thực nghiệm tái lập được} Toàn bộ giao thức, sáu bản sửa đổi và chương trình phân tích được đưa lên kho mã nguồn công
+khai trước khi chạy, kèm dấu thời gian do máy chủ GitHub ghi nhận. Mã nguồn, cấu hình và các bảng tổng hợp có tại
+\url{https://github.com/quanuiter/SleepTCN}.
+\item \leadin{Ứng dụng minh họa} Ứng dụng Streamlit cho phép chọn bản ghi hoặc tải lên tệp EDF, xem hypnogram dự đoán của cả đêm, đối chiếu hai
+mô hình với nhãn chuyên gia đến từng epoch, và quan sát quá trình suy luận của mô hình trên một epoch.
 \end{enumerate}
 
 \section{Bố cục khóa luận}
 
-Ngoài phần mở đầu này, khóa luận gồm sáu chương và phần phụ lục:
+Ngoài phần mở đầu, khóa luận gồm bảy chương và phần phụ lục:
 \begin{itemize}
-\item \textbf{Chương~\ref{ch:co-so}} trình bày cơ sở lý thuyết: sinh lý giấc ngủ và quy tắc chấm điểm, tín
-hiệu EEG và các phép xử lý tín hiệu số được dùng, các thành phần học sâu (CNN, ResNet, LSTM, TCN, chuẩn hóa),
-các chỉ số đánh giá, các phương pháp thống kê và các phương pháp thích nghi miền.
-\item \textbf{Chương~\ref{ch:tong-quan}} tổng quan các nghiên cứu liên quan về phân giai đoạn giấc ngủ tự
-động, chuyển giao giữa các đoàn hệ và lỗi N3, từ đó xác định khoảng trống mà khóa luận hướng tới.
-\item \textbf{Chương~\ref{ch:phuong-phap}} mô tả dữ liệu, tiền xử lý, các cấu hình mô hình, quy trình huấn
-luyện, giao thức đánh giá và các phân tích bổ sung.
-\item \textbf{Chương~\ref{ch:ket-qua}} trình bày kết quả thực nghiệm: hiệu năng trên Sleep-EDF, chi phí, chuyển
-giao sang SHHS và telemetry, nguồn gốc lợi ích của bước lọc, lỗi N3 và các can thiệp, cùng ứng dụng minh họa.
-\item \textbf{Chương~\ref{ch:thao-luan}} thảo luận ý nghĩa và giới hạn của các kết quả.
+\item \textbf{Chương~\ref{ch:co-so}} trình bày cơ sở lý thuyết: sinh lý giấc ngủ và quy tắc gán nhãn, tín hiệu EEG và các phương pháp xử lý
+tín hiệu số, các thành phần học sâu (CNN, ResNet, LSTM, TCN, chuẩn hóa), các chỉ số đánh giá, phương pháp thống kê và thích nghi miền.
+\item \textbf{Chương~\ref{ch:tong-quan}} tổng quan các nghiên cứu về phân giai đoạn giấc ngủ tự động, chuyển giao giữa các đoàn hệ và hiện
+tượng bỏ sót N3, từ đó xác định khoảng trống nghiên cứu.
+\item \textbf{Chương~\ref{ch:phuong-phap}} mô tả dữ liệu, tiền xử lý, các cấu hình mô hình, quy trình huấn luyện, giao thức đánh giá và các
+phân tích bổ sung.
+\item \textbf{Chương~\ref{ch:ket-qua}} trình bày kết quả thực nghiệm: hiệu năng trên Sleep-EDF, chi phí tính toán, khả năng chuyển giao sang
+SHHS và telemetry, nguồn gốc của mức cải thiện do bước lọc, hiện tượng bỏ sót N3, các phương pháp khắc phục và ứng dụng minh họa.
+\item \textbf{Chương~\ref{ch:thao-luan}} thảo luận ý nghĩa và hạn chế của các kết quả.
 \item \textbf{Chương~\ref{ch:ket-luan}} tổng kết các kết quả và đóng góp của khóa luận.
 \item \textbf{Chương~\ref{ch:huong-phat-trien}} đề xuất các hướng phát triển.
 \item \textbf{Phụ lục} mô tả tổ chức mã nguồn, lịch sử giao thức và các bảng kết quả bổ sung.

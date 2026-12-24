@@ -2,11 +2,10 @@
 \chapter{DỮ LIỆU VÀ PHƯƠNG PHÁP}
 \label{ch:phuong-phap}
 
-Chương này mô tả dữ liệu (Mục~\ref{sec:m-data}), tiền xử lý và các cấu hình mô hình (Mục~\ref{sec:m-configs}),
-kiến trúc chi tiết (Mục~\ref{sec:m-arch}), quy trình huấn luyện (Mục~\ref{sec:m-train}), giao thức đánh giá và
-thống kê (Mục~\ref{sec:protocols}), cách đo chi phí (Mục~\ref{sec:m-cost}) và các phân tích bổ sung
-(Mục~\ref{sec:m-n3}--\ref{sec:m-hauKiem}). Hình~\ref{fig:pipeline} tóm tắt các cấu hình mô hình và
-Hình~\ref{fig:protocol} tóm tắt cách huấn luyện và đánh giá chúng.
+Chương này mô tả dữ liệu (Mục~\ref{sec:m-data}), tiền xử lý và các cấu hình mô hình (Mục~\ref{sec:m-configs}), kiến trúc chi tiết
+(Mục~\ref{sec:m-arch}), quy trình huấn luyện (Mục~\ref{sec:m-train}), giao thức đánh giá và thống kê (Mục~\ref{sec:protocols}), cách đo chi phí
+tính toán (Mục~\ref{sec:m-cost}) và các phân tích bổ sung (Mục~\ref{sec:m-n3}--\ref{sec:m-hauKiem}). Hình~\ref{fig:pipeline} tóm tắt các cấu hình
+mô hình, còn Hình~\ref{fig:protocol} tóm tắt cách huấn luyện và đánh giá.
 
 \begin{figure}[!htbp]
     \centering
@@ -23,51 +22,47 @@ Hình~\ref{fig:protocol} tóm tắt cách huấn luyện và đánh giá chúng.
 
 \subsection{Sleep-EDF cassette (đoàn hệ phát triển)}
 
-Tập con Sleep Cassette của Sleep-EDF Expanded~\cite{kemp2000sleepEDF,physionetSleepEDF} gồm 153 bản ghi của 78 đối
-tượng khỏe mạnh, phần lớn có hai đêm ghi. Mỗi bản ghi kéo dài 17--24 giờ (trung vị 23 giờ) và gồm cả những đoạn
-ban ngày dài ngoài giấc ngủ. Khóa luận dùng kênh Fpz-Cz ở 100\,Hz với epoch 30\,s. Nhãn được chấm theo
-R\&K~\cite{rechtschaffen1968}; giai đoạn 3 và 4 được gộp thành N3. Epoch Movement và Unknown giữ nguyên vị trí
-trong chuỗi tín hiệu nhưng bị loại khỏi hàm mất mát và mọi chỉ số.
+Phần Sleep Cassette của Sleep-EDF Expanded~\cite{kemp2000sleepEDF,physionetSleepEDF} gồm 153 bản ghi của 78 đối tượng khỏe mạnh, phần lớn được ghi
+hai đêm. Mỗi bản ghi kéo dài 17--24 giờ (trung vị 23 giờ), bao gồm cả những khoảng thời gian dài ban ngày ngoài giấc ngủ. Khóa luận sử dụng kênh
+Fpz-Cz ở 100\,Hz với epoch 30\,s. Nhãn được gán theo R\&K~\cite{rechtschaffen1968}, trong đó giai đoạn 3 và 4 được gộp thành N3. Các epoch có nhãn
+Movement và Unknown được giữ nguyên vị trí trong chuỗi tín hiệu nhưng không được tính vào hàm mất mát và các chỉ số đánh giá.
 
 \subsection{SHHS Visit 1 (đoàn hệ đích chính)}
 
-SHHS~\cite{quan1997shhs} được truy cập qua NSRR~\cite{zhang2018nsrr} theo thỏa thuận sử dụng dữ liệu. Để chọn mẫu
-một cách tất định và tái lập được, mã của mọi người tham gia SHHS Visit 1 được xếp hạng theo giá trị băm SHA-256 với
-seed 42. Thứ hạng quyết định vai trò:
+Dữ liệu SHHS~\cite{quan1997shhs} được truy cập qua NSRR~\cite{zhang2018nsrr} theo thỏa thuận sử dụng dữ liệu. Để việc chọn mẫu có thể tái lập, mã của
+tất cả người tham gia SHHS Visit 1 được xếp hạng theo giá trị băm SHA-256 với seed 42. Vai trò của mỗi người được xác định theo thứ hạng:
 \begin{itemize}
-\item Trong 220 người đầu tiên: năm bản ghi không nhãn dành cho thí nghiệm thích nghi, 15 bản ghi để kiểm tra kỹ
-thuật, 180 bản ghi tạo thành \emph{mẫu SHHS1 thứ nhất} (tuổi $63.3\pm11.5$; 93 nam và 87 nữ) và 20 bản ghi được
-giữ dự phòng. Mọi phân tích lỗi và can thiệp được phát triển trên mẫu thứ nhất.
-\item Người xếp hạng 221--720 tạo thành \emph{mẫu SHHS1 giữ lại} (500 người; 249 nam và 251 nữ; tuổi
-$62.8\pm11.5$, từ 40 đến 90). Mẫu này không được dùng cho bất kỳ bước nào trước giao thức xác nhận. Một người (hạng
-490) không có bản ghi trên NSRR và được thay bằng người xếp hạng 721 trước khi xử lý. Cả 500 bản ghi đều qua kiểm tra
-kỹ thuật (giá trị băm của tệp EDF và tệp chú giải, kênh, tần số lấy mẫu, thời lượng) mà không phải thay thêm.
+\item Trong 220 người đầu tiên, năm bản ghi không nhãn được dùng cho thí nghiệm thích nghi, 15 bản ghi dùng để kiểm tra kỹ thuật, 180 bản ghi tạo thành
+\emph{mẫu SHHS1 thứ nhất} (tuổi $63.3\pm11.5$; 93 nam và 87 nữ) và 20 bản ghi được dự phòng. Mọi phân tích lỗi và phương pháp khắc phục được phát triển
+trên mẫu thứ nhất.
+\item Người có thứ hạng 221--720 tạo thành \emph{mẫu SHHS1 xác nhận} (500 người; 249 nam và 251 nữ; tuổi $62.8\pm11.5$, từ 40 đến 90). Đây là mẫu độc
+lập, không được sử dụng trong bất kỳ bước nào trước giao thức xác nhận. Một người (hạng 490) không có bản ghi trên NSRR và được thay bằng người có thứ
+hạng 721 trước khi xử lý. Cả 500 bản ghi đều đạt yêu cầu kiểm tra kỹ thuật (giá trị băm của tệp EDF và tệp chú giải, kênh, tần số lấy mẫu, thời lượng)
+mà không cần thay thế thêm.
 \end{itemize}
-Kênh EEG là C4-A1 ở 125\,Hz. Tín hiệu được lấy mẫu lại liên tục về 100\,Hz trước khi chia epoch, bằng lấy mẫu lại
-đa pha (lên 4, xuống 5, cửa sổ Kaiser $\beta=5$, đệm hằng). Bộ lọc chống răng cưa của bước này là bộ lọc FIR 101 hệ số
-ở 500\,Hz với tần số cắt 50\,Hz; nó làm suy giảm tối đa 0.1\,dB đến 43\,Hz, 3.0\,dB ở 48\,Hz và 6.0\,dB ở 50\,Hz. Bản
-ghi SHHS1 chỉ gồm đêm nằm trên giường (mẫu giữ lại: 5.5--9.1 giờ, trung vị 8.8 giờ).
+Kênh EEG được sử dụng là C4-A1, ghi ở 125\,Hz. Toàn bộ tín hiệu của mỗi bản ghi được lấy mẫu lại về 100\,Hz trước khi chia epoch bằng phương pháp lọc đa
+pha (tăng 4 lần, giảm 5 lần, cửa sổ Kaiser $\beta=5$, đệm hằng số). Bộ lọc chống răng cưa của bước này là bộ lọc FIR gồm 101 hệ số ở 500\,Hz với tần số
+cắt 50\,Hz, gây suy giảm không quá 0.1\,dB đến 43\,Hz, 3.0\,dB ở 48\,Hz và 6.0\,dB ở 50\,Hz. Bản ghi SHHS1 chỉ bao gồm thời gian nằm trên giường ban đêm;
+ở mẫu xác nhận, thời lượng là 5.5--9.1 giờ, trung vị 8.8 giờ.
 
 \subsection{Sleep-EDF telemetry (đoàn hệ đích thứ hai)}
 
-Tập con telemetry của Sleep-EDF Expanded gồm 44 bản ghi của 22 người lớn hơi khó vào giấc, mỗi người ghi một đêm
-dùng giả dược và một đêm dùng temazepam~\cite{kemp2000sleepEDF}. Nó có cùng kênh Fpz-Cz và cùng nhóm chấm điểm với dữ
-liệu huấn luyện, nhưng khác về đối tượng, máy ghi và quần thể; tín hiệu chỉ được chấm giữa lúc tắt đèn và bật đèn. Dữ
-liệu này chỉ được tải về và khảo sát sau khi kế hoạch phân tích (bản sửa đổi thứ ba, Mục~\ref{sec:protocols}) được
-commit. Cả 44 cặp tệp được kiểm tra theo giá trị SHA-256 công bố trên PhysioNet và tiền xử lý bằng đúng hàm của Sleep-EDF
-cassette. Ba điểm sai lệch định dạng được ghi nhận trước khi so nhãn với dự đoán: ở 29 bản ghi, 10 hoặc 20\,s cuối
-không đủ một epoch bị bỏ; 7 hypnogram có trường ngày bắt đầu trỏ về hôm trước được đọc bằng một bộ đọc chú giải tối
-giản, đã kiểm tra là cho kết quả giống bộ đọc chuẩn trên mọi hypnogram bộ đọc chuẩn đọc được; và ở 42 bản ghi, đoạn
-tín hiệu không có chú giải được gán Unknown và loại khỏi chỉ số, như với bộ ghi cassette.
+Phần telemetry của Sleep-EDF Expanded gồm 44 bản ghi của 22 người lớn khó vào giấc mức độ nhẹ. Mỗi người được ghi một đêm dùng giả dược và một đêm dùng
+temazepam~\cite{kemp2000sleepEDF}. Dữ liệu này có cùng kênh Fpz-Cz và cùng nhóm chuyên gia gán nhãn với dữ liệu huấn luyện, nhưng khác về đối tượng, thiết
+bị ghi và quần thể; nhãn chỉ có trong khoảng từ lúc tắt đèn đến lúc bật đèn. Dữ liệu được tải về và khảo sát sau khi kế hoạch phân tích (bản sửa đổi thứ
+ba, Mục~\ref{sec:protocols}) đã được commit. Cả 44 cặp tệp được kiểm tra theo giá trị SHA-256 công bố trên PhysioNet và được tiền xử lý bằng cùng một hàm
+với phần cassette. Ba trường hợp khác biệt về định dạng được ghi nhận trước khi so sánh nhãn với dự đoán. Ở 29 bản ghi, 10 hoặc 20\,s cuối không đủ một
+epoch nên bị loại. Có 7 hypnogram với trường ngày bắt đầu lệch về hôm trước; các tệp này được đọc bằng một chương trình đọc chú giải đơn giản, đã được kiểm
+tra là cho kết quả giống chương trình đọc chuẩn trên mọi hypnogram mà chương trình chuẩn đọc được. Ở 42 bản ghi, các đoạn tín hiệu không có chú giải được gán
+Unknown và không được tính vào chỉ số đánh giá, tương tự phần cassette.
 
 \subsection{Cửa sổ đánh giá và phân bố nhãn}
 
-Cửa sổ đánh giá, giống nhau cho mọi đoàn hệ, kéo dài từ 30 phút trước epoch đầu tiên đến 30 phút sau epoch cuối cùng
-được chấm N1, N2, N3 hoặc REM, cắt theo giới hạn bản ghi. Vì đặt mốc theo nhãn tham chiếu, đây là quy ước đối sánh
-để loại các đoạn thức dài ban ngày của Sleep-EDF, không phải một quy tắc có thể dùng khi triển khai.
-Bảng~\ref{tab:class-distribution} trình bày phân bố nhãn trong cửa sổ đánh giá. Cả hai mẫu SHHS1 có tỷ lệ N3 khoảng
-gấp đôi Sleep-EDF và tỷ lệ N1 chỉ bằng khoảng một phần ba; telemetry chỉ được chấm giữa lúc tắt và bật đèn nên ít
-thức hơn hẳn.
+Cửa sổ đánh giá được xác định giống nhau cho mọi đoàn hệ: bắt đầu 30 phút trước epoch đầu tiên và kết thúc 30 phút sau epoch cuối cùng có nhãn N1, N2, N3 hoặc
+REM, trong giới hạn của bản ghi. Vì được xác định theo nhãn tham chiếu, cửa sổ này là quy ước phục vụ việc so sánh, nhằm loại các đoạn thức dài ban ngày của
+Sleep-EDF, và không áp dụng được khi triển khai trên dữ liệu không có nhãn. Bảng~\ref{tab:class-distribution} trình bày phân bố nhãn trong cửa sổ đánh giá. So
+với Sleep-EDF, cả hai mẫu SHHS1 có tỷ lệ N3 cao gấp khoảng hai lần và tỷ lệ N1 chỉ bằng khoảng một phần ba. Telemetry có tỷ lệ thức thấp hơn rõ rệt vì chỉ được
+gán nhãn từ lúc tắt đèn đến lúc bật đèn.
 
 \begin{table}[!htbp]
 \centering
@@ -96,36 +91,32 @@ REM & 25\,835 & 13.2\% & 25\,934 & 15.3\% & 70\,434  & 15.4\% & 8\,349  & 19.7\%
 \section{Tiền xử lý và các cấu hình mô hình}
 \label{sec:m-configs}
 
-\subsection{Các điều kiện tín hiệu}
+\subsection{Các phương pháp tiền xử lý}
 
-Tín hiệu được đọc theo đơn vị vật lý microvolt. Mọi điều kiện tín hiệu được áp trên tín hiệu liên tục đã hiệu chuẩn,
-sau bước đọc và lấy mẫu lại riêng của từng đoàn hệ và trước khi chia epoch. Phép lọc dùng bộ lọc Butterworth bậc 4,
-cài đặt dưới dạng các khâu bậc hai và lọc xuôi--ngược (pha không). Các phép tính lọc và chuẩn hóa dùng số thực 64 bit,
-còn đầu vào mô hình được lưu ở 32 bit.
-Hình~\ref{fig:preprocessing} tóm tắt các bước theo từng cấu hình và minh họa chúng trên một epoch thật.
+Tín hiệu được đọc theo đơn vị microvolt. Các phương pháp tiền xử lý được áp dụng cho tín hiệu liên tục đã hiệu chuẩn, sau bước đọc và lấy mẫu lại của từng đoàn
+hệ và trước khi chia epoch. Bộ lọc được sử dụng là bộ lọc Butterworth bậc 4, cài đặt dưới dạng các khâu bậc hai và lọc theo hai chiều xuôi--ngược (pha không).
+Phép lọc và chuẩn hóa được tính bằng số thực 64 bit, còn đầu vào của mô hình được lưu ở 32 bit. Hình~\ref{fig:preprocessing} tóm tắt các bước của từng cấu hình
+và minh họa trên một epoch thật.
 \begin{itemize}
-\item \leadin{Không lọc (\Edc{}, \Ecnn{} và \Ekl{})} không lọc, không cắt, không đổi thang.
-\item \leadin{Chỉ lọc thông dải (\El{})} lọc thông dải 0.5--30\,Hz.
-\item \leadin{Lọc thông dải, cắt và chia 100 (\Elc{})} cùng bộ lọc, cắt cứng ở $\pm800\,\mu$V rồi chia cho 100.
-\item \leadin{$z$-score theo bản ghi (\Ezb{})} lọc thông dải và cắt, rồi trừ trung bình và chia cho độ lệch chuẩn tổng thể
-của toàn bộ bản ghi, kể cả phần ngoài cửa sổ đánh giá. Chương trình từ chối độ lệch chuẩn bằng 0 hoặc không hữu hạn
-thay vì cộng thêm một hằng số nhỏ.
-\item \leadin{$z$-score theo cửa sổ (\Ezc{})} như \Ezb{}, nhưng dùng trung bình và độ lệch chuẩn của một cửa sổ trượt 90 phút
-đặt ở giữa (cắt ngắn ở biên bản ghi, độ lệch chuẩn tối thiểu 1\,$\mu$V).
+\item \leadin{Không lọc (\Edc{}, \Ecnn{} và \Ekl{})} tín hiệu không được lọc, không cắt biên độ và không đổi thang.
+\item \leadin{Chỉ lọc thông dải (\El{})} tín hiệu được lọc thông dải 0.5--30\,Hz.
+\item \leadin{Lọc thông dải, cắt biên độ và chia 100 (\Elc{})} sử dụng cùng bộ lọc, giới hạn biên độ ở $\pm800\,\mu$V rồi chia cho 100.
+\item \leadin{$z$-score theo bản ghi (\Ezb{})} sau khi lọc thông dải và cắt biên độ, tín hiệu được trừ trung bình và chia cho độ lệch chuẩn tổng thể của toàn bộ bản
+ghi, kể cả phần ngoài cửa sổ đánh giá. Chương trình báo lỗi nếu độ lệch chuẩn bằng 0 hoặc không hữu hạn, thay vì cộng thêm một hằng số nhỏ.
+\item \leadin{$z$-score theo cửa sổ (\Ezc{})} tương tự \Ezb{}, nhưng trung bình và độ lệch chuẩn được tính trên một cửa sổ trượt 90 phút có tâm tại vị trí đang xét
+(cửa sổ được rút ngắn ở hai đầu bản ghi, độ lệch chuẩn tối thiểu là 1\,$\mu$V).
 \end{itemize}
 
-Bước cắt ở $\pm800\,\mu$V không bao giờ kích hoạt: sau khi lọc, không giá trị Sleep-EDF nào vượt $246\,\mu$V, mọi kênh
-EEG của mẫu SHHS1 giữ lại có dải vật lý $\pm125\,\mu$V, và kiểm tra tiền xử lý của mẫu thứ nhất không ghi nhận mẫu nào
-bị cắt. Lớp tích chập đầu tiên của ResNet-1D không có hệ số tự do và được theo sau bởi BN, nên theo
-Mục~\ref{sec:hoc-sau}, chia đầu vào cho 100 tương đương nhân hằng số $\varepsilon$ của lớp BN đó với $10^4$. Vì vậy \Elc{} chỉ
-khác \El{} một hệ số hằng, phần lớn bị BN triệt tiêu. Một cấu hình khác (thông dải và cắt, không chia) có trong giao thức
-ban đầu nhưng bị loại sau một lần kiểm tra đầu vào: vì bước cắt không kích hoạt, đầu vào của nó trùng từng bit với \El{}.
+Trên thực tế, bước cắt biên độ ở $\pm800\,\mu$V không làm thay đổi dữ liệu. Sau khi lọc, không có giá trị nào của Sleep-EDF vượt $246\,\mu$V; mọi kênh EEG của mẫu
+SHHS1 xác nhận có dải vật lý $\pm125\,\mu$V; và ở mẫu thứ nhất, quá trình kiểm tra không ghi nhận giá trị nào bị cắt. Lớp tích chập đầu tiên của ResNet-1D không có
+hệ số tự do và được theo sau bởi BN, nên theo Mục~\ref{sec:hoc-sau}, việc chia đầu vào cho 100 tương đương với nhân hằng số $\varepsilon$ của lớp BN đó với $10^4$. Vì
+vậy, \Elc{} chỉ khác \El{} ở một hệ số hằng, và phần lớn ảnh hưởng của hệ số này được BN triệt tiêu. Giao thức ban đầu còn có một cấu hình khác (lọc thông dải và cắt
+biên độ, không chia). Cấu hình này được loại sau khi kiểm tra đầu vào, vì đầu vào trùng khớp hoàn toàn với \El{}.
 
-Với \Ezb{}, thống kê tính trên toàn bản ghi. Ở Sleep-EDF, bản ghi gồm nhiều giờ ban ngày, còn ở SHHS1 chỉ có đêm, nên \Ezb{}
-đưa đầu vào SHHS1 vào mô hình ở thang tương đối lớn hơn lúc huấn luyện: trong cửa sổ đánh giá, độ lệch chuẩn trung vị
-theo bản ghi của đầu vào \Ezb{} là 0.77 trên Sleep-EDF và khoảng 0.99 trên SHHS1. \Ezc{} được thêm (bản sửa đổi thứ hai) để loại sự
-lệch thang này. \Ezb{} dùng thống kê của bản ghi đích không nhãn; nó không cần nhãn nhưng phụ thuộc vào toàn bộ bản ghi
-đích, nên không hoàn toàn là suy luận độc lập từng epoch.
+Ở \Ezb{}, các thống kê được tính trên toàn bộ bản ghi. Bản ghi của Sleep-EDF gồm nhiều giờ ban ngày, còn bản ghi của SHHS1 chỉ gồm ban đêm. Do đó, đầu vào SHHS1 của
+\Ezb{} có thang tương đối lớn hơn so với lúc huấn luyện: trong cửa sổ đánh giá, trung vị của độ lệch chuẩn theo bản ghi là 0.77 trên Sleep-EDF và khoảng 0.99 trên
+SHHS1. Cấu hình \Ezc{} được bổ sung trong bản sửa đổi thứ hai để loại bỏ sự khác biệt về thang này. \Ezb{} không cần nhãn nhưng sử dụng thống kê của toàn bộ bản ghi đích,
+nên dự đoán cho mỗi epoch không hoàn toàn độc lập với phần còn lại của bản ghi.
 
 \begin{figure}[!htbp]
     \centering
@@ -138,12 +129,14 @@ lệch thang này. \Ezb{} dùng thống kê của bản ghi đích không nhãn;
     \label{fig:preprocessing}
 \end{figure}
 
-\subsection{Bảng cấu hình}
+\subsection{Các cấu hình mô hình}
 
-Bảng~\ref{tab:configs} liệt kê mọi cấu hình. Trong khóa luận, mỗi cấu hình được gọi bằng một tên ngắn in nghiêng, mô tả điều khác biệt của nó: \Edc{} cho mô hình đối chứng, \Ecnn{} cho mô hình giữ bộ mã hóa 15-CNN nhưng dùng TCN, và với các cấu hình ResNet-1D-TCN, tên chỉ điều kiện tín hiệu (\Ekl, \Elc, \El, \Ezb, \Ezc, \Ehp, \Elp, \Ers). Mã gốc (E0--E6 và các biến thể) chỉ dùng trong bảng này và ở phụ lục, để đối chiếu với mã nguồn và bài báo. Một chênh lệch như \Elc$-$\Edc{} là điểm của cấu hình thứ nhất trừ điểm của cấu hình thứ hai. \Edc{} là mô hình đối chứng cài đặt lại. \Ecnn{} thay BiLSTM bằng TCN, giữ nguyên
-bộ mã hóa và đặc trưng của \Edc{}. \Ekl{} thay bộ mã hóa 15-CNN bằng ResNet-1D chỉ nhìn epoch hiện tại. \Elc{}, \El{}, \Ezb{} thay đổi tiền
-xử lý trên kiến trúc của \Ekl{}. Các cấu hình \Ezc{}, \Ehp{}, \Elp{} và \Ers{} được thêm trong các bản sửa đổi sau. Mọi mô hình đều
-chạy ngoại tuyến: chúng dùng ngữ cảnh tương lai, và lọc pha không dùng mẫu tương lai.
+Bảng~\ref{tab:configs} liệt kê tất cả cấu hình. Mỗi cấu hình được gọi bằng một tên ngắn in nghiêng, thể hiện điểm khác biệt của cấu hình đó. \Edc{} là mô hình đối chứng
+được cài đặt lại. \Ecnn{} giữ nguyên bộ mã hóa 15-CNN và các đặc trưng của \Edc{}, nhưng thay BiLSTM bằng TCN. \Ekl{} thay bộ mã hóa 15-CNN bằng ResNet-1D, chỉ sử dụng epoch
+hiện tại. Các cấu hình còn lại có cùng kiến trúc với \Ekl{} và chỉ khác về tiền xử lý, gồm \Elc{}, \El{}, \Ezb{}, cùng bốn cấu hình được bổ sung trong các bản sửa đổi sau là
+\Ezc{}, \Ehp{}, \Elp{} và \Ers{}. Mã gốc (E0--E6 và các biến thể) chỉ được dùng trong bảng này và ở phụ lục để đối chiếu với mã nguồn và bài báo. Ký hiệu \Elc$-$\Edc{} chỉ
+hiệu số giữa kết quả của cấu hình thứ nhất và cấu hình thứ hai; các ký hiệu tương tự được hiểu theo cùng cách. Mọi mô hình đều xử lý ngoại tuyến vì sử dụng ngữ cảnh tương
+lai và phép lọc pha không.
 
 \begin{table}[!htbp]
 \centering
@@ -187,23 +180,20 @@ chữ gần nhất phía trên.
 \section{Kiến trúc chi tiết}
 \label{sec:m-arch}
 
-Mỗi bộ mã hóa nhận một epoch 30\,s gồm 3\,000 mẫu. Bảng~\ref{tab:architecture} cho kích thước từng lớp;
-Hình~\ref{fig:arch-baseline} vẽ kiến trúc đối chứng; Hình~\ref{fig:arch-resnet} vẽ tổng quan ResNet-1D-TCN, còn Hình~\ref{fig:arch-encoder} và~\ref{fig:arch-tcn} vẽ chi tiết hai phần của nó.
+Mỗi bộ mã hóa nhận một epoch 30\,s gồm 3\,000 mẫu. Bảng~\ref{tab:architecture} trình bày kích thước từng lớp. Hình~\ref{fig:arch-baseline} mô tả kiến trúc đối chứng,
+Hình~\ref{fig:arch-resnet} mô tả tổng quan ResNet-1D-TCN, Hình~\ref{fig:arch-encoder} và~\ref{fig:arch-tcn} trình bày chi tiết bộ mã hóa và mô hình chuỗi của kiến trúc này.
 
-\leadin{Bộ mã hóa của \Edc{} và \Ecnn{}} Bộ mã hóa gồm 15 CNN huấn luyện riêng: ba nhóm ngữ cảnh (epoch hiện tại, trước và sau;
-viết tắt C/P/N) nhân với năm hàm mất mát chuyên biệt theo lớp. Mỗi CNN có đầu ra năm lớp, không phải đầu ra nhị phân.
-Nối đầu ra softmax của chúng theo thứ tự C/P/N cho 75 đặc trưng mỗi epoch. Đầu vào P và N được dịch trong từng bản ghi
-và được huấn luyện với nhãn của epoch trung tâm; ở biên bản ghi, epoch đầu hoặc cuối được lặp lại, và ngữ cảnh không
-vượt qua ranh giới bản ghi.
+\leadin{Bộ mã hóa của \Edc{} và \Ecnn{}} Bộ mã hóa gồm 15 CNN được huấn luyện riêng, tương ứng với ba vị trí ngữ cảnh (epoch hiện tại, trước và sau; ký hiệu C, P, N) và năm hàm
+mất mát, mỗi hàm ưu tiên một giai đoạn. Mỗi CNN có đầu ra năm lớp, không phải đầu ra nhị phân. Các đầu ra softmax được ghép theo thứ tự C/P/N thành 75 đặc trưng cho mỗi epoch.
+Đầu vào P và N được lấy bằng cách dịch chuỗi epoch trong từng bản ghi và được huấn luyện với nhãn của epoch trung tâm. Ở hai đầu bản ghi, epoch đầu hoặc cuối được lặp lại; ngữ
+cảnh không vượt qua ranh giới bản ghi.
 
-\leadin{Bộ mã hóa ResNet-1D} Bộ mã hóa ResNet-1D tạo một biểu diễn 128 chiều của riêng epoch hiện tại, lấy trước lớp
-dropout. Bộ mã hóa được huấn luyện và chọn trước khi huấn luyện mô hình chuỗi; checkpoint được chọn chạy ở chế độ suy
-luận và đặc trưng được lưu đệm không kèm gradient.
+\leadin{Bộ mã hóa ResNet-1D} Bộ mã hóa ResNet-1D tạo vectơ đặc trưng 128 chiều chỉ từ epoch hiện tại, lấy trước lớp dropout. Bộ mã hóa được huấn luyện và chọn checkpoint trước
+khi huấn luyện mô hình chuỗi. Sau đó, checkpoint được chọn chạy ở chế độ suy luận để tính và lưu sẵn đặc trưng; trọng số của bộ mã hóa không được cập nhật thêm.
 
-\leadin{Mô hình chuỗi} BiLSTM của \Edc{} có một lớp hai chiều, 128 đơn vị ẩn mỗi chiều. TCN của \Ecnn{} và mọi cấu hình ResNet-1D-TCN có sáu khối dư,
-trường tiếp nhận 253 epoch theo Phương trình~\eqref{eq:rf}. Bản ghi đầy đủ là đơn vị chuỗi cho cả huấn luyện và suy
-luận; vị trí đệm của lô được che sau mỗi lớp con, và nhãn Unknown/Movement bị loại khỏi hàm mất mát nhưng giữ vị trí
-trong chuỗi.
+\leadin{Mô hình chuỗi} BiLSTM của \Edc{} có một lớp hai chiều với 128 đơn vị ẩn ở mỗi chiều. TCN của \Ecnn{} và các cấu hình ResNet-1D-TCN có sáu khối phần dư với trường tiếp nhận
+253 epoch theo Phương trình~\eqref{eq:rf}. Cả khi huấn luyện và suy luận, mỗi bản ghi đầy đủ được xử lý như một chuỗi. Các vị trí đệm trong lô được che sau mỗi lớp; các nhãn
+Unknown và Movement không được tính vào hàm mất mát nhưng vẫn giữ vị trí trong chuỗi.
 
 \begin{figure}[!htbp]
     \centering
@@ -274,20 +264,17 @@ cho từng epoch, GELU và dropout 0.2. Kết nối tắt đồng nhất. Dropou
 \section{Huấn luyện}
 \label{sec:m-train}
 
-\subsection{Phân hoạch dữ liệu}
+\subsection{Phân chia dữ liệu}
 
-Tập 78 đối tượng Sleep-EDF được chia thành mười fold theo đối tượng, không giao nhau. Ở mỗi vòng, một fold là fold
-kiểm thử, fold kế tiếp là fold kiểm định và tám fold còn lại để huấn luyện; cùng phân hoạch được dùng cho mọi cấu hình.
-Fold kiểm thử của mỗi chiến dịch huấn luyện chỉ được mở một lần, sau khi mọi lần chạy đã qua kiểm tra.
+Tập 78 đối tượng của Sleep-EDF được chia thành mười fold theo đối tượng, không giao nhau. Ở mỗi vòng, một fold được dùng để kiểm thử, fold kế tiếp để kiểm định và tám fold còn lại để
+huấn luyện. Mọi cấu hình sử dụng cùng cách chia này. Trong mỗi đợt huấn luyện, kết quả trên fold kiểm thử chỉ được tính một lần, sau khi tất cả các lần chạy đã được kiểm tra.
 
-\subsection{Công thức huấn luyện}
+\subsection{Thiết lập huấn luyện}
 
-Bộ mã hóa được huấn luyện trước với trọng số lớp và chọn trên dữ liệu kiểm định; đặc trưng của nó được lưu đệm, và mô
-hình chuỗi được khớp trên bộ đệm và chọn theo \mf\ kiểm định. Với một CNN chuyên biệt cho lớp $c$, trọng số của lớp $c$
-là $0.5/(n_c/N)$ và của mỗi lớp khác là $0.5/((N-n_c)/N)$, với $n_c$ là số epoch lớp $c$ và $N$ là tổng số epoch huấn
-luyện. ResNet dùng trọng số $N/(5n_c)$, cũng chỉ tính từ đối tượng huấn luyện. Mô hình chuỗi dùng entropy chéo không
-trọng số. Không dùng làm mịn nhãn, tăng cường dữ liệu hay lịch tốc độ học. Bảng~\ref{tab:training} cho các siêu tham
-số.
+Bộ mã hóa được huấn luyện trước với trọng số lớp và chọn checkpoint trên tập kiểm định. Đặc trưng của bộ mã hóa được lưu lại để huấn luyện mô hình chuỗi, và checkpoint của mô hình chuỗi
+được chọn theo \mf\ trên tập kiểm định. Đối với CNN ưu tiên lớp $c$, trọng số của lớp $c$ là $0.5/(n_c/N)$ và trọng số của mỗi lớp còn lại là $0.5/((N-n_c)/N)$, với $n_c$ là số epoch của
+lớp $c$ và $N$ là tổng số epoch huấn luyện. ResNet sử dụng trọng số $N/(5n_c)$, cũng chỉ được tính từ các đối tượng huấn luyện. Mô hình chuỗi sử dụng entropy chéo không trọng số. Các kỹ
+thuật làm mịn nhãn, tăng cường dữ liệu và điều chỉnh tốc độ học theo lịch không được sử dụng. Bảng~\ref{tab:training} trình bày các siêu tham số.
 
 \begin{table}[!htbp]
 \centering
@@ -315,39 +302,34 @@ Cắt chuẩn gradient & Không & 1.0 & Không & 1.0 \\
 
 \subsection{Quan hệ giữa \Edc{} và ZleepAnlystNet gốc}
 
-\Edc{} theo đúng thiết kế công bố của ZleepAnlystNet: 15 CNN C/P/N chuyên biệt theo lớp với kích thước lớp và trọng số mất
-mát $0.5/p_i$, cách lặp epoch ở biên cho đầu vào P và N, BiLSTM 128 đơn vị trên 75 đặc trưng softmax, và bộ tối ưu, tốc
-độ học, kích thước lô, độ kiên nhẫn, số epoch tối đa của cả hai giai đoạn. Bản cài đặt lại khác bản gốc ở năm điểm:
+\Edc{} tuân theo thiết kế công bố của ZleepAnlystNet: 15 CNN cho các vị trí ngữ cảnh C/P/N, mỗi CNN ưu tiên một lớp, với cùng kích thước lớp và trọng số mất mát $0.5/p_i$; cách lặp epoch ở hai
+đầu bản ghi cho đầu vào P và N; BiLSTM 128 đơn vị trên 75 đặc trưng softmax; cùng bộ tối ưu, tốc độ học, kích thước lô, độ kiên nhẫn và số epoch tối đa ở cả hai giai đoạn. Bản cài đặt lại
+khác bản gốc ở năm điểm:
 \begin{enumerate}[label=(\roman*)]
-\item Dùng PyTorch với tích chập không hệ số tự do và, cho BiLSTM, cắt chuẩn gradient ở 1.0.
-\item Dữ liệu kiểm định là một fold đối tượng tách riêng, trong khi bản gốc lấy ngẫu nhiên theo epoch 70/30 (CNN)
-hoặc 90/10 (BiLSTM) từ dữ liệu huấn luyện.
-\item Kiểm định chạy cuối mỗi epoch thay vì sau mỗi 150 (CNN) hoặc 10 (BiLSTM) vòng lặp, và checkpoint được chọn theo
-Bảng~\ref{tab:training}.
-\item Epoch Movement và Unknown bị che khỏi mất mát của BiLSTM thay vì gán nhãn lại thành W.
-\item Mỗi vòng dùng tám fold huấn luyện, một fold kiểm định và một fold kiểm thử.
+\item Mô hình được cài đặt bằng PyTorch với tích chập không có hệ số tự do; riêng BiLSTM được giới hạn chuẩn gradient ở 1.0.
+\item Tập kiểm định là một fold đối tượng riêng, trong khi bản gốc chọn ngẫu nhiên theo epoch từ dữ liệu huấn luyện với tỷ lệ 70/30 (CNN) hoặc 90/10 (BiLSTM).
+\item Việc kiểm định được thực hiện cuối mỗi epoch thay vì sau mỗi 150 (CNN) hoặc 10 (BiLSTM) vòng lặp, và checkpoint được chọn theo Bảng~\ref{tab:training}.
+\item Các epoch Movement và Unknown không được tính vào hàm mất mát của BiLSTM, thay vì được gán lại thành W.
+\item Mỗi vòng sử dụng tám fold huấn luyện, một fold kiểm định và một fold kiểm thử.
 \end{enumerate}
-Kết quả chính của bản gốc (độ chính xác 0.8702, \mf\ 0.8209) là trên Sleep-EDF-13 và không so sánh được trực tiếp; kết
-quả Sleep-EDF-18 Fpz-Cz của nó, thu bằng kiểm định chéo mười fold theo đối tượng trên gần như cùng các epoch đã chấm,
-được so với \Edc{} ở Mục~\ref{sec:edf}.
+Kết quả chính của bản gốc (độ chính xác 0.8702, \mf\ 0.8209) thu được trên Sleep-EDF-13 nên không so sánh trực tiếp được. Kết quả trên Sleep-EDF-18 Fpz-Cz của bản gốc thu được bằng kiểm định
+chéo mười fold theo đối tượng trên tập epoch gần như trùng với tập epoch của khóa luận, và được so sánh với \Edc{} ở Mục~\ref{sec:edf}.
 
 \subsection{Seed huấn luyện}
 
-Mọi cấu hình được huấn luyện với seed 42 và 123; seed 42 là chiến dịch chính, seed 123 là lần lặp đầy đủ để đánh giá
-độ nhạy theo khởi tạo. \El{} được huấn luyện thêm ba seed 2025, 2027 và 2029 trong bản sửa đổi thứ hai, và \Ekl{} thêm cùng ba seed
-đó trong bản sửa đổi thứ sáu, để hai cấu hình có chung năm seed. Seed của các nhánh CNN là seed chiến dịch cộng chỉ số nhánh;
-ResNet và mô hình chuỗi dùng seed chiến dịch.
+Mọi cấu hình được huấn luyện với seed 42 và 123, trong đó seed 42 là đợt huấn luyện chính, seed 123 là lần lặp lại đầy đủ để đánh giá ảnh hưởng của khởi tạo ngẫu nhiên. \El{} được huấn luyện
+thêm với ba seed 2025, 2027 và 2029 trong bản sửa đổi thứ hai, và \Ekl{} được huấn luyện thêm với cùng ba seed này trong bản sửa đổi thứ sáu, để hai cấu hình có chung năm seed. Seed của mỗi
+nhánh CNN bằng seed của đợt huấn luyện cộng với chỉ số nhánh; ResNet và mô hình chuỗi sử dụng seed của đợt huấn luyện.
 
 %------------------------------------------------------------------------------
 \section{Đánh giá, thống kê và giao thức xác định trước}
 \label{sec:protocols}
 
-\subsection{Cách chấm các đoàn hệ}
+\subsection{Cách dự đoán trên từng đoàn hệ}
 
-Trên Sleep-EDF, dự đoán ngoài fold được gộp lại: mỗi đối tượng được chấm bởi mô hình không huấn luyện trên người đó. Các
-đoàn hệ đích được chấm bằng tổ hợp mười mô hình fold: xác suất lớp của mười mô hình được lấy trung bình ở độ chính xác
-64 bit trước khi chọn lớp. Không mô hình nào được khớp hay chọn trên dữ liệu đích. Vì Sleep-EDF dùng dự đoán ngoài fold
-còn đích dùng tổ hợp, chênh lệch điểm giữa hai loại đoàn hệ không phải là tác động riêng của dịch chuyển miền.
+Trên Sleep-EDF, kết quả được tính từ dự đoán ngoài fold, tức mỗi đối tượng được dự đoán bởi mô hình không được huấn luyện trên dữ liệu của người đó. Trên các đoàn hệ đích, dự đoán được đưa ra bởi
+tổ hợp của mười mô hình từ mười fold: xác suất của mười mô hình được lấy trung bình bằng số thực 64 bit trước khi chọn lớp. Không có mô hình nào được huấn luyện hoặc lựa chọn trên dữ liệu đích. Vì
+Sleep-EDF sử dụng dự đoán ngoài fold còn các đoàn hệ đích sử dụng mô hình tổ hợp, chênh lệch kết quả giữa hai loại đoàn hệ không chỉ phản ánh ảnh hưởng của dịch chuyển miền.
 
 \begin{figure}[!htbp]
     \centering
@@ -361,47 +343,39 @@ còn đích dùng tổ hợp, chênh lệch điểm giữa hai loại đoàn h�
 
 \subsection{Chỉ số và thống kê}
 
-Điểm \mf\ gộp và \mf\ trung bình theo đối tượng được tính như ở Mục~\ref{sec:chi-so}, với năm lớp cố định và F1 bằng 0
-cho lớp vắng mặt ở cả nhãn tham chiếu lẫn dự đoán của một người. Chênh lệch giữa hai cấu hình được báo cáo kèm khoảng
-bootstrap phân vị theo cụm đối tượng, ghép cặp, với 10\,000 lần lấy mẫu lại, lấy cả hai đêm của người được chọn. Mỗi
-phân tích dùng một seed bootstrap riêng được lưu cùng kết quả (ví dụ 2026 cho phân tích chính trên Sleep-EDF, 2040 cho
-giao thức xác nhận). Kiểm định Wilcoxon hai phía bỏ các hiệu bằng 0 khỏi xếp hạng và không hiệu chỉnh liên tục; hiệu
-chỉnh Holm áp cho giá trị $p$ trong từng họ đối chiếu đã nêu, không áp cho khoảng bootstrap. Các khoảng này coi mô hình
-đã huấn luyện là cố định; biến thiên giữa các lần huấn luyện được báo cáo riêng qua các seed.
+\mf\ gộp và \mf\ trung bình theo đối tượng được tính theo định nghĩa ở Mục~\ref{sec:chi-so}, luôn trên năm lớp, với F1 bằng 0 cho lớp không xuất hiện trong cả nhãn tham chiếu và dự đoán của một
+người. Chênh lệch giữa hai cấu hình được báo cáo kèm khoảng tin cậy bootstrap phân vị theo cụm đối tượng, ghép cặp, với 10\,000 lần chọn mẫu; khi một người được chọn, dữ liệu của cả hai đêm được sử
+dụng. Mỗi phân tích có một seed bootstrap riêng, được lưu cùng kết quả (ví dụ 2026 cho phân tích chính trên Sleep-EDF, 2040 cho giao thức xác nhận). Kiểm định Wilcoxon hai phía bỏ qua các hiệu bằng
+0 và không hiệu chỉnh liên tục. Hiệu chỉnh Holm được áp dụng cho giá trị $p$ trong từng nhóm phép so sánh, không áp dụng cho khoảng tin cậy bootstrap. Các khoảng tin cậy này xem mô hình đã huấn luyện
+là cố định; độ biến thiên giữa các lần huấn luyện được báo cáo riêng qua các seed.
 
-\subsection{Các đối chiếu xác định trước trên Sleep-EDF}
+\subsection{Các phép so sánh xác định trước trên Sleep-EDF}
 
-Trước khi huấn luyện, giao thức Sleep-EDF cố định bốn đối chiếu từng bước trên \mf\ gộp ngoài fold, với hiệu chỉnh Holm
-trong họ bốn đối chiếu: \Ecnn{}$-$\Edc{} (thay mô hình chuỗi), \Ekl{}$-$\Ecnn{} (thay bộ mã hóa), \Elc{}$-$\Ekl{} (thêm tiền xử lý) và \Elc{}$-$\Ezb{}
-(chia hệ số cố định so với $z$-score). Lưu ý rằng \Ecnn{}$-$\Edc{} thay cả cấu hình mô hình chuỗi lẫn công thức huấn luyện, còn
-\Ekl{}$-$\Ecnn{} thay cả bộ mã hóa, gói ngữ cảnh C/P/N, số chiều đặc trưng và cách huấn luyện bộ mã hóa, nên chúng được diễn giải
-ở mức cấu hình, không phải tác động kiến trúc riêng lẻ.
+Trước khi huấn luyện, giao thức trên Sleep-EDF xác định bốn phép so sánh về \mf\ gộp ngoài fold, với hiệu chỉnh Holm trong nhóm bốn phép so sánh: \Ecnn{}$-$\Edc{} (thay mô hình chuỗi),
+\Ekl{}$-$\Ecnn{} (thay bộ mã hóa), \Elc{}$-$\Ekl{} (thêm tiền xử lý) và \Elc{}$-$\Ezb{} (chia cho hằng số so với $z$-score). Cần lưu ý rằng \Ecnn{}$-$\Edc{} thay đổi đồng thời mô hình chuỗi và thiết lập
+huấn luyện, còn \Ekl{}$-$\Ecnn{} thay đổi đồng thời bộ mã hóa, ngữ cảnh C/P/N, số chiều đặc trưng và cách huấn luyện bộ mã hóa. Vì vậy, kết quả được diễn giải ở mức cấu hình, không phải ảnh hưởng riêng
+của kiến trúc.
 
-\subsection{Giao thức xác nhận trên mẫu SHHS1 giữ lại}
+\subsection{Giao thức xác nhận trên mẫu SHHS1 xác nhận}
 
-Giao thức xác nhận cho mẫu giữ lại gồm một tài liệu và một tệp cấu hình, được commit lên kho mã công khai trước khi bất
-kỳ bản ghi giữ lại nào được xử lý; máy chủ GitHub ghi một lượt kiểm thử tự động trên commit này lúc 11:18:09 UTC ngày
-10 tháng 10 năm 2026, hai ngày trước khi chương trình phân tích được commit. Giao thức cố định ba đối chiếu seed 42
-của \mf\ trung bình theo đối tượng:
+Giao thức xác nhận gồm một tài liệu và một tệp cấu hình, được commit lên kho mã nguồn công khai trước khi xử lý bất kỳ bản ghi nào của mẫu xác nhận. Máy chủ GitHub ghi nhận một lượt kiểm thử tự động trên
+commit này lúc 11:18:09 UTC ngày 10 tháng 10 năm 2026, hai ngày trước khi chương trình phân tích được commit. Giao thức xác định ba phép so sánh về \mf\ trung bình theo đối tượng ở seed 42:
 \begin{enumerate}[label=\textbf{H\arabic*:}]
 \item \Elc{}$-$\Edc{}, quy trình lọc thông dải so với mô hình đối chứng.
-\item \Elc{}$-$\Ezb{}, chia hệ số cố định so với $z$-score theo bản ghi.
+\item \Elc{}$-$\Ezb{}, chia cho hằng số so với $z$-score theo bản ghi.
 \item \Elc{}$-$\Ekl{}, đầu vào lọc thông dải so với đầu vào không lọc.
 \end{enumerate}
-Một giả thuyết được xác nhận nếu giá trị $p$ hiệu chỉnh Holm của kiểm định Wilcoxon hai phía nhỏ hơn 0.05 \emph{và}
-khoảng bootstrap nằm hoàn toàn trên 0. Giao thức đánh giá mười hai nhánh với checkpoint đã khóa: \Edc{}, \Ekl{}, \Elc{}, \El{} và \Ezb{} ở
-seed 42 và 123, cùng hai nhánh ADAST và đối chứng của nó. Trước suy luận, mọi checkpoint được khôi phục từ lịch sử kho
-mã đã kiểm toán hoặc bản sao lưu đã xác minh và kiểm tra theo giá trị SHA-256 đã ghi. Không chỉ số nào được tính trước khi
-mọi nhánh chạy xong, và chương trình phân tích được commit trước khi chạy và chỉ chạy một lần. Giao thức còn xác định bảy
-phân tích phụ , trong đó có lặp lại ở seed 123, so sánh \El{}$-$\Elc{} với biến thiên giữa seed, ADAST, lỗi N3, \mf\
-chỉ trên các lớp có mặt, thang đầu vào của \Ezb{} và mô tả gộp hai mẫu.
+Một giả thuyết được xác nhận nếu giá trị $p$ hiệu chỉnh Holm của kiểm định Wilcoxon hai phía nhỏ hơn 0.05 \emph{và} khoảng tin cậy bootstrap nằm hoàn toàn trên 0. Giao thức đánh giá mười hai cấu hình với
+checkpoint cố định: \Edc{}, \Ekl{}, \Elc{}, \El{} và \Ezb{} ở seed 42 và 123, cùng ADAST và mô hình đối chứng của ADAST. Trước khi suy luận, mọi checkpoint được khôi phục từ lịch sử kho mã nguồn hoặc từ bản
+sao lưu đã xác minh, và được kiểm tra theo giá trị SHA-256 đã ghi. Các chỉ số chỉ được tính sau khi tất cả cấu hình đã chạy xong. Chương trình phân tích được commit trước khi chạy và chỉ chạy một lần. Giao
+thức còn xác định bảy phân tích phụ, trong đó có lặp lại ở seed 123, so sánh \El{}$-$\Elc{} với độ biến thiên giữa các seed, ADAST, hiện tượng bỏ sót N3, \mf\ chỉ tính trên các lớp có mặt, thang đầu vào của
+\Ezb{} và mô tả gộp hai mẫu.
 
 \subsection{Các bản sửa đổi và vai trò của từng phân tích}
 
-Sáu bản sửa đổi sau đó (sáu bản sửa đổi) đều được commit trước khi chạy và mang tính mô tả: chúng không kiểm định giả thuyết và
-không diễn giải lại ba giả thuyết xác nhận. Cổng biên độ được phát triển trên chính dữ liệu được báo cáo nên mang tính thăm dò, còn các
-phân tích bổ sung khi đã biết kết quả được ghi là hậu kiểm. Bảng~\ref{tab:roles} liệt kê vai trò của từng phân tích; mã
-commit và dấu thời gian được liệt kê ở Phụ lục~\ref{app:lich-su}.
+Sáu bản sửa đổi tiếp theo đều được commit trước khi chạy và có tính chất mô tả: các bản sửa đổi không kiểm định giả thuyết và không diễn giải lại ba giả thuyết xác nhận. Điều kiện kích hoạt theo biên độ được phát
+triển trên chính dữ liệu được báo cáo nên có tính chất thăm dò, còn các phân tích bổ sung sau khi đã biết kết quả được ghi là hậu kiểm. Bảng~\ref{tab:roles} liệt kê vai trò của từng phân tích; mã commit và dấu
+thời gian được liệt kê ở Phụ lục~\ref{app:lich-su}.
 
 \begin{table}[!htbp]
 \centering
@@ -453,139 +427,105 @@ sung khi đã biết kết quả trước đó.
 \section{Đo chi phí tính toán}
 \label{sec:m-cost}
 
-\leadin{Suy luận trên GPU} Phép đo dùng checkpoint fold 0, seed 42 trên một Tesla V100-PCIE-16GB (Python 3.10.13, PyTorch
-2.5.1+cu124, CUDA 12.4, cuDNN 9.1), với đầu vào tổng hợp kích thước $(1,100,1,3000)$, tức một chuỗi 100 epoch: 20 lượt
-khởi động và ba vòng, mỗi vòng 100 lượt đo, thứ tự mô hình thay đổi giữa các vòng và đồng bộ GPU quanh phép đo. Gồm cả
-bộ mã hóa và mô hình chuỗi; không gồm đọc đĩa, tiền xử lý và huấn luyện. Độ trễ là trung vị của các lượt đo.
+\leadin{Suy luận trên GPU} Phép đo sử dụng checkpoint fold 0, seed 42 trên một Tesla V100-PCIE-16GB (Python 3.10.13, PyTorch 2.5.1+cu124, CUDA 12.4, cuDNN 9.1) với đầu vào tổng hợp có kích thước $(1,100,1,3000)$,
+tức một chuỗi 100 epoch. Mỗi phép đo gồm 20 lượt khởi động và ba vòng, mỗi vòng 100 lượt đo; thứ tự mô hình được thay đổi giữa các vòng và GPU được đồng bộ trước và sau mỗi lượt. Thời gian đo bao gồm bộ mã hóa và
+mô hình chuỗi, không bao gồm đọc dữ liệu, tiền xử lý và huấn luyện. Độ trễ được báo cáo là trung vị của các lượt đo.
 
-\leadin{Suy luận cả đêm trên CPU} Hàm suy luận của giao thức xác nhận (mã hóa epoch theo lô 256, chạy mô hình chuỗi trên
-cả đêm, lấy softmax) được đo cho mô hình fold 0, seed 42 của \Edc{} và \Elc{} trên bản ghi giữ lại có độ dài trung vị (932 epoch,
-7.8 giờ), trên một bộ xử lý máy tính xách tay Intel Core i5-13500H (Windows 11, Python 3.11.9, PyTorch 2.5.1 bản CPU): một
-lượt khởi động không tính và năm lượt đo cho mỗi mô hình, xen kẽ thứ tự, với một và bốn luồng.
+\leadin{Suy luận toàn bộ bản ghi trên CPU} Hàm suy luận của giao thức xác nhận (mã hóa epoch theo lô 256, chạy mô hình chuỗi trên toàn bộ bản ghi, tính softmax) được đo cho mô hình fold 0, seed 42 của \Edc{} và \Elc{}. Bản ghi
+được chọn có độ dài bằng trung vị của mẫu xác nhận (932 epoch, 7.8 giờ). Phép đo được thực hiện trên bộ xử lý Intel Core i5-13500H của máy tính xách tay (Windows 11, Python 3.11.9, PyTorch 2.5.1 bản CPU) với một và bốn
+luồng; mỗi mô hình có một lượt khởi động và năm lượt đo, xen kẽ thứ tự.
 
-\leadin{Huấn luyện} Chi phí huấn luyện là thời gian thực của huấn luyện và kiểm định qua mười fold trong chiến dịch seed
-123, với mọi cấu hình huấn luyện tuần tự trên cùng GPU. Bản sửa đổi thứ hai phân rã thời gian này thành số bước tối ưu, đọc từ
-checkpoint cuối của mọi giai đoạn, nhân với thời gian mỗi bước đo trên GPU qua chính vòng lặp huấn luyện (20 bước khởi
-động, ba vòng 200 bước). Số phép tính dấu phẩy động được đếm hậu kiểm từ kiến trúc cho một lượt lan truyền xuôi của một
-chuỗi 100 epoch, với một phép nhân--cộng tính là 2 FLOP.
+\leadin{Huấn luyện} Chi phí huấn luyện là thời gian thực của quá trình huấn luyện và kiểm định qua mười fold trong đợt huấn luyện seed 123, với mọi cấu hình được huấn luyện tuần tự trên cùng một GPU. Bản sửa đổi thứ hai phân
+tích thời gian này thành tích của số bước cập nhật trọng số, đọc từ checkpoint cuối của mọi giai đoạn, và thời gian mỗi bước, đo trên GPU bằng chính vòng lặp huấn luyện (20 bước khởi động, ba vòng 200 bước). Số phép tính dấu
+phẩy động được tính sau từ kiến trúc cho một lượt lan truyền xuôi của một chuỗi 100 epoch, trong đó một phép nhân--cộng được tính là 2 FLOP.
 
 %------------------------------------------------------------------------------
-\section{Phân tích lỗi N3 và các can thiệp}
+\section{Phân tích hiện tượng bỏ sót N3 và các phương pháp khắc phục}
 \label{sec:m-n3}
 
-\subsection{Mô tả lỗi}
+\subsection{Mô tả hiện tượng}
 
-Lỗi N3 được mô tả bằng độ thu hồi, độ chuẩn xác, F1 của N3 và tỷ lệ N3$\to$N2. Để biết lỗi xảy ra ở đâu, một phân tích
-hậu kiểm tách các epoch thành \emph{vùng biên}, gồm epoch $j-1$, $j$, $j+1$ quanh mỗi điểm đổi nhãn tham chiếu (với $j$ là
-epoch đầu tiên mang nhãn mới), và \emph{vùng ổn định}, gồm các epoch cách mọi điểm đổi nhãn ít nhất ba vị trí ở cả hai
-phía. Một phép sửa \emph{oracle} dùng nhãn tham chiếu để sửa riêng một ô của ma trận nhầm lẫn, cho biết ô đó chiếm bao
-nhiêu phần trong mức sụt điểm giữa hai đoàn hệ; đây là cách xếp hạng lỗi, không phải mức cải thiện đạt được.
+Hiện tượng bỏ sót N3 được mô tả bằng độ thu hồi, độ chuẩn xác, F1 của N3 và tỷ lệ N3$\to$N2. Để xác định vị trí xảy ra lỗi, một phân tích hậu kiểm chia các epoch thành hai vùng. \emph{Vùng biên} gồm các epoch $j-1$, $j$, $j+1$
+quanh mỗi điểm chuyển giai đoạn theo nhãn tham chiếu, với $j$ là epoch đầu tiên mang nhãn mới. \emph{Vùng ổn định} gồm các epoch cách mọi điểm chuyển giai đoạn ít nhất ba vị trí ở cả hai phía. Ngoài ra, phép hiệu chỉnh
+\emph{oracle} dùng nhãn tham chiếu để sửa riêng một ô của ma trận nhầm lẫn, qua đó ước tính tỷ trọng của dạng lỗi này trong mức suy giảm kết quả giữa hai đoàn hệ. Phép hiệu chỉnh này chỉ nhằm so sánh mức ảnh hưởng của các dạng
+lỗi, không phải mức cải thiện có thể đạt được trên thực tế.
 
 \subsection{Phân tích biên độ}
 
-\leadin{Quét biên độ và AdaBN (sửa đổi thứ nhất)} Đầu vào lọc thông dải của \El{} (seed 42) được nhân với 0.5, 0.75, 1.5 hoặc 2 trước bộ
-mã hóa, với thống kê BN đã lưu. Trong điều kiện AdaBN~\cite{li2018adabn}, 40 epoch được rút không hoàn lại từ mỗi bản ghi
-giữ lại (không đọc nhãn), và trung bình, phương sai trượt của mười lớp BN trong bộ mã hóa được thay lần lượt theo thứ
-tự xuôi bằng thống kê trên 20\,000 epoch đó; tham số affine và TCN giữ nguyên.
+\leadin{Thay đổi biên độ và AdaBN (sửa đổi thứ nhất)} Đầu vào lọc thông dải của \El{} (seed 42) được nhân với 0.5, 0.75, 1.5 hoặc 2 trước khi đưa vào bộ mã hóa, với các thống kê BN đã lưu được giữ nguyên. Trong thí nghiệm
+AdaBN~\cite{li2018adabn}, 40 epoch được chọn ngẫu nhiên không hoàn lại từ mỗi bản ghi của mẫu xác nhận mà không đọc nhãn. Trung bình trượt và phương sai trượt của mười lớp BN trong bộ mã hóa lần lượt được thay bằng thống kê trên
+20\,000 epoch này, theo thứ tự lan truyền xuôi; tham số affine và TCN được giữ nguyên.
 
-\leadin{Biên độ theo giai đoạn (hậu kiểm)} Với mỗi epoch N2 và N3 tham chiếu, độ lệch chuẩn của đầu vào lọc thông dải
-(tính bằng microvolt) và công suất 0.5--4\,Hz (Welch, đoạn Hann 4\,s) được tính. Khả năng tách N3 khỏi N2 của mỗi đại
-lượng được tóm tắt bằng AUC và bằng ngưỡng tối đa hóa tổng độ nhạy và độ đặc hiệu trong 999 phân vị, rồi áp ngưỡng của
-Sleep-EDF cho SHHS1.
+\leadin{Biên độ theo giai đoạn (hậu kiểm)} Với mỗi epoch có nhãn N2 và N3, khóa luận tính độ lệch chuẩn của đầu vào lọc thông dải (theo microvolt) và công suất trong dải 0.5--4\,Hz (phương pháp Welch, cửa sổ Hann 4\,s). Khả năng phân
+biệt N3 với N2 của mỗi đại lượng được đánh giá bằng AUC và bằng ngưỡng có tổng độ nhạy và độ đặc hiệu lớn nhất trong 999 phân vị. Ngưỡng xác định trên Sleep-EDF sau đó được áp dụng cho SHHS1.
 
-\subsection{Các can thiệp phát triển trên mẫu SHHS1 thứ nhất}
+\subsection{Các phương pháp khắc phục được phát triển trên mẫu SHHS1 thứ nhất}
 
-Ba can thiệp được phát triển sau khi thấy lỗi N3 trên mẫu thứ nhất, mỗi can thiệp so với một đối chứng có cùng ngữ cảnh
-suy luận:
+Ba phương pháp sau được phát triển sau khi ghi nhận hiện tượng bỏ sót N3 trên mẫu thứ nhất. Mỗi phương pháp được so sánh với một mô hình đối chứng có cùng ngữ cảnh suy luận:
 \begin{itemize}
-\item \leadin{Hiệu chỉnh nhiệt độ và tiên nghiệm EM} Với mỗi fold \Elc{} seed 123, một nhiệt độ được khớp bằng tối thiểu hóa
-log-likelihood âm trên dự đoán kiểm định nguồn đã lưu (giới hạn $[0.05,20]$). Tiên nghiệm nguồn là trung bình hậu
-nghiệm kiểm định đã hiệu chỉnh. EM~\cite{saerens2002adjusting} ước lượng tiên nghiệm đích từ 4\,989 epoch của năm bản ghi
-thích nghi không nhãn (dung sai $10^{-8}$, tối đa 1\,000 vòng, sàn xác suất $10^{-12}$). Bản sửa đổi thứ hai lặp lại phép ước
-lượng với 20\,000 epoch, với cả 500 bản ghi giữ lại và với các tập con ngẫu nhiên 5, 20, 100 bản ghi.
-\item \leadin{Trọng số lớp} Với mỗi fold \Elc{} seed 123, bộ mã hóa được giữ cố định và hai mô hình chuỗi được huấn luyện mới
-từ cùng trọng số khởi tạo và cùng thứ tự lô: đối chứng không trọng số và can thiệp với trọng số $N/(5n_c)$.
-\item \leadin{ADAST} Bản cài đặt dùng các lớp mô hình và hàm phạt tương tự của mã nguồn ADAST~\cite{eldele2023adast}
-gốc, với tiền xử lý \Elc{} và phân hoạch nguồn của khóa luận. Đối chứng ``chỉ nguồn'' giữ hai bộ phân loại và ràng buộc
-tương tự nhưng không có lượt xuôi trên đích, mất mát đối kháng hay mất mát nhãn giả. Hai nhánh dùng cùng khởi tạo và
-thứ tự dữ liệu nguồn. Hai ngân sách được so sánh: giới hạn (1\,140 bước cập nhật) và toàn nguồn (30 lượt qua toàn bộ
-dữ liệu huấn luyện của fold, 35\,670--37\,620 bước). Checkpoint epoch 30 được dùng cho so sánh chính; không checkpoint
-nào được chọn theo điểm SHHS.
+\item \leadin{Hiệu chỉnh nhiệt độ và xác suất tiên nghiệm bằng EM} Với mỗi fold của \Elc{} seed 123, một hệ số nhiệt độ được ước lượng bằng cách tối thiểu hóa log-likelihood âm trên các dự đoán của tập kiểm định nguồn (giới hạn
+$[0.05,20]$). Xác suất tiên nghiệm của miền nguồn là trung bình xác suất hậu nghiệm đã hiệu chỉnh trên tập kiểm định. Thuật toán EM~\cite{saerens2002adjusting} ước lượng xác suất tiên nghiệm của miền đích từ 4\,989 epoch của năm bản ghi
+thích nghi không nhãn (dung sai $10^{-8}$, tối đa 1\,000 vòng, ngưỡng xác suất tối thiểu $10^{-12}$). Trong bản sửa đổi thứ hai, phép ước lượng được lặp lại với 20\,000 epoch, với cả 500 bản ghi của mẫu xác nhận và với các tập con ngẫu nhiên
+gồm 5, 20 và 100 bản ghi.
+\item \leadin{Trọng số lớp} Với mỗi fold của \Elc{} seed 123, bộ mã hóa được giữ cố định và hai mô hình chuỗi được huấn luyện từ cùng trọng số khởi tạo và cùng thứ tự lô: mô hình đối chứng không dùng trọng số lớp, và mô hình thử nghiệm dùng
+trọng số $N/(5n_c)$.
+\item \leadin{ADAST} Phương pháp được cài đặt dựa trên các lớp mô hình và hàm phạt độ tương tự trong mã nguồn gốc của ADAST~\cite{eldele2023adast}, với tiền xử lý của \Elc{} và cách chia dữ liệu nguồn của khóa luận. Mô hình đối chứng ``chỉ nguồn''
+giữ hai bộ phân loại và ràng buộc về độ tương tự, nhưng không sử dụng dữ liệu đích, hàm mất mát đối kháng và hàm mất mát theo nhãn giả. Hai mô hình có cùng khởi tạo và cùng thứ tự dữ liệu nguồn. Hai mức huấn luyện được so sánh: giới hạn (1\,140
+bước cập nhật) và toàn bộ dữ liệu nguồn (30 lượt qua toàn bộ dữ liệu huấn luyện của fold, 35\,670--37\,620 bước). So sánh chính sử dụng checkpoint ở epoch 30; không có checkpoint nào được chọn theo kết quả trên SHHS.
 \end{itemize}
 
-\subsection{Quy tắc dựa trên biên độ và cổng không cần nhãn}
+\subsection{Quy tắc dựa trên biên độ và điều kiện kích hoạt không cần nhãn}
 
-Quy tắc R1 của bản sửa đổi thứ ba gán lại thành N3 mọi epoch dự đoán N2 có độ lệch chuẩn thông dải đạt ngưỡng tối đa hóa
-độ chính xác cân bằng giữa N3 và N2 trên Sleep-EDF (16.51\,$\mu$V); trên Sleep-EDF, ngưỡng của mỗi fold được ước lượng
-không dùng fold đó. Không gì được khớp trên dữ liệu đích.
+Quy tắc biên độ R1 được xác định trong bản sửa đổi thứ ba. Mọi epoch được dự đoán là N2 nhưng có độ lệch chuẩn sau lọc thông dải đạt ngưỡng 16.51\,$\mu$V được gán lại thành N3. Đây là ngưỡng tối đa hóa độ chính xác cân bằng khi phân biệt N3 với N2 trên
+Sleep-EDF. Khi đánh giá trên Sleep-EDF, ngưỡng của mỗi fold được ước lượng mà không sử dụng fold đó. Dữ liệu đích không được dùng để ước lượng bất kỳ tham số nào.
 
-Trong một biến thể có cổng, phát triển sau kết quả bản sửa đổi thứ ba trên cùng các đoàn hệ, quy tắc chỉ được áp cho bản ghi có
-\emph{bất đồng biên độ} vượt phân vị 95 của các bản ghi Sleep-EDF. Bất đồng biên độ của một bản ghi là tỷ lệ epoch mà mô
-hình gọi là N2 trong số các epoch có độ lệch chuẩn thông dải từ 16.51\,$\mu$V và được dự đoán là N2 hoặc N3 (không xác
-định khi có dưới 20 epoch như vậy). Một cổng tương tự dựa trên entropy dự đoán trung bình của bản ghi được dùng để so
-sánh. Vì cổng được phát triển trên chính các đoàn hệ được báo cáo, kết quả mang tính thăm dò.
+Một biến thể của quy tắc này, được phát triển sau khi có kết quả của bản sửa đổi thứ ba trên cùng các đoàn hệ, chỉ áp dụng quy tắc cho những bản ghi thỏa mãn một điều kiện kích hoạt: \emph{mức bất đồng về biên độ} của bản ghi vượt phân vị 95 của các bản
+ghi Sleep-EDF. Đại lượng này được tính trên các epoch được dự đoán là N2 hoặc N3 và có độ lệch chuẩn sau lọc thông dải từ 16.51\,$\mu$V trở lên, và bằng tỷ lệ epoch được dự đoán là N2 trong số đó; đại lượng không xác định khi có dưới 20 epoch như vậy. Một
+điều kiện kích hoạt tương tự dựa trên entropy trung bình của dự đoán được dùng để so sánh. Vì điều kiện kích hoạt được phát triển trên chính các đoàn hệ được báo cáo, kết quả chỉ có tính chất thăm dò.
 
-Bản sửa đổi thứ năm xác định một đánh giá độc lập của cổng trên nhóm con I của ISRUC-Sleep ở kênh C4-A1 và F4-A1. Trước khi
-xử lý toàn bộ đoàn hệ, bộ đọc được thử trên đối tượng 1 và 26. Cả hai khai báo kênh EEG $\pm25\,\mu$V, nhưng độ lệch
-chuẩn thông dải trung vị của epoch N3 ở C4-A1 chỉ là 2.1 và 1.2 đơn vị và biên độ đỉnh--đỉnh trung vị 15.4 và 8.5 đơn
-vị, thấp hơn mức 75\,$\mu$V mà việc chấm N3 đòi hỏi và khác nhau giữa hai người; bộ lọc thông cao phần cứng khai báo là
-0.3\,Hz ở đối tượng 1 và 1\,Hz ở đối tượng 26. Vì quy tắc và các cấu hình không dùng $z$-score phụ thuộc biên độ tuyệt đối và đầu vào
-không lọc, đánh giá ISRUC bị hủy trước khi tính bất kỳ dự đoán nào.
+Bản sửa đổi thứ năm xác định một đánh giá độc lập của điều kiện kích hoạt trên nhóm con I của ISRUC-Sleep ở kênh C4-A1 và F4-A1. Trước khi xử lý toàn bộ đoàn hệ, chương trình đọc dữ liệu được thử trên đối tượng 1 và 26. Cả hai tệp đều khai báo dải đo của kênh
+EEG là $\pm25\,\mu$V, nhưng ở C4-A1, trung vị của độ lệch chuẩn sau lọc thông dải của epoch N3 chỉ là 2.1 và 1.2 đơn vị, và trung vị của biên độ đỉnh--đỉnh là 15.4 và 8.5 đơn vị. Các giá trị này thấp hơn nhiều so với mức 75\,$\mu$V mà tiêu chí N3 yêu cầu và
+khác nhau giữa hai người. Tần số cắt khai báo của bộ lọc thông cao phần cứng cũng khác nhau: 0.3\,Hz ở đối tượng 1 và 1\,Hz ở đối tượng 26. Vì quy tắc biên độ và các cấu hình không dùng $z$-score phụ thuộc vào biên độ tuyệt đối và đầu vào không lọc, đánh giá trên
+ISRUC-Sleep được hủy trước khi tính bất kỳ dự đoán nào.
 
 %------------------------------------------------------------------------------
-\section{Tách hai cạnh của bộ lọc}
+\section{Tách riêng hai thành phần của bộ lọc}
 \label{sec:m-edges}
 
-Để tìm nguồn gốc tác động của lọc thông dải, trước hết phổ công suất của đầu vào không lọc và lọc thông dải được so
-sánh giữa Sleep-EDF và mẫu SHHS1 giữ lại (Welch, đoạn Hann 20\,s, chồng lấn 50\%; hậu kiểm, không dùng mô hình). Sau
-đó, bản sửa đổi thứ tư huấn luyện hai cấu hình ResNet-1D-TCN với một cạnh của cùng bộ lọc: chỉ thông cao 0.5\,Hz (\Ehp{}) và
-chỉ thông thấp 30\,Hz (\Elp{}), đều bậc 4, ở seed 42 và 123, với cùng các fold và công thức huấn luyện như \El{}, và chấm
-chúng trên cả hai đoàn hệ đích. Theo quy tắc cố định trong bản sửa đổi, một cạnh được coi là mang lợi ích chuyển giao
-trên một đoàn hệ nếu, ở cả hai seed, cấu hình của nó vượt \Ekl{} với khoảng nằm trên 0 \emph{và} \El{} không vượt nó với
-khoảng nằm trên 0. Fold kiểm thử Sleep-EDF của 40 lần chạy được đánh giá một lần, sau khi mọi lần chạy đều qua kiểm tra
-(giá trị băm của checkpoint, dự đoán và chỉ số so với bản kê).
+Để tìm nguyên nhân của mức cải thiện do lọc thông dải, trước hết phổ công suất của đầu vào không lọc và đầu vào lọc thông dải được so sánh giữa Sleep-EDF và mẫu SHHS1 xác nhận (phương pháp Welch, cửa sổ Hann 20\,s, chồng lấn 50\%; phân tích hậu kiểm, không sử dụng
+mô hình). Sau đó, bản sửa đổi thứ tư huấn luyện hai cấu hình ResNet-1D-TCN, mỗi cấu hình chỉ sử dụng một thành phần của bộ lọc: chỉ lọc thông cao 0.5\,Hz (\Ehp{}) và chỉ lọc thông thấp 30\,Hz (\Elp{}). Cả hai bộ lọc có bậc 4; mô hình được huấn luyện ở seed 42 và 123 với
+cùng các fold và thiết lập huấn luyện như \El{}, rồi được đánh giá trên cả hai đoàn hệ đích. Theo quy tắc xác định trước trong bản sửa đổi, một thành phần được xem là tạo ra mức cải thiện trên một đoàn hệ nếu ở cả hai seed, cấu hình chỉ dùng thành phần đó cao hơn \Ekl{}
+với khoảng tin cậy nằm trên 0 \emph{và} \El{} không cao hơn cấu hình đó với khoảng tin cậy nằm trên 0. Kết quả của 40 lần chạy trên fold kiểm thử Sleep-EDF được tính một lần, sau khi mọi lần chạy đã được kiểm tra (giá trị băm của checkpoint, dự đoán và chỉ số so với bản kê).
 
 %------------------------------------------------------------------------------
-\section{Đối chứng lấy mẫu lại và thêm seed cho mô hình không lọc}
+\section{Thí nghiệm đối chứng về lấy mẫu lại và bổ sung seed cho mô hình không lọc}
 \label{sec:m-resampling}
 
-SHHS1 được ghi ở 125\,Hz và đi qua bộ lọc chống răng cưa khi chuyển về 100\,Hz, còn Sleep-EDF được ghi ở 100\,Hz. Nếu
-lợi ích của cạnh thông thấp chỉ đến từ việc làm Sleep-EDF giống SHHS1 ở vùng gần 50\,Hz, thì huấn luyện mô hình không
-lọc trên Sleep-EDF đã qua cùng bộ lọc cũng sẽ cho lợi ích đó. Vì vậy, bản sửa đổi thứ sáu tạo cấu hình \Ers{}: mỗi cửa sổ
-Sleep-EDF được đưa qua chuỗi 100$\to$125\,Hz (lên 5, xuống 4) rồi 125$\to$100\,Hz bằng bộ lọc của SHHS1, còn lại giống
-\Ekl{} (seed 42 và 123). Chuỗi này áp bộ lọc chống răng cưa hai lần: đáp ứng tổng phẳng đến 42\,Hz và $-1.3$, $-4.6$,
-$-5.9$\,dB ở 45, 48 và 49.5\,Hz, trong khi bước lấy mẫu lại của SHHS1 chỉ làm giảm 0.7, 3.0 và 5.1\,dB ở cùng các tần số,
-nên đối chứng lọc dữ liệu huấn luyện mạnh hơn mức SHHS1 đã bị lọc, tức là một phép thử thận trọng. bản sửa đổi thứ sáu đồng thời huấn
-luyện \Ekl{} ở seed 2025, 2027 và 2029.
+Tín hiệu SHHS1 được ghi ở 125\,Hz và đi qua bộ lọc chống răng cưa khi chuyển về 100\,Hz, còn Sleep-EDF được ghi ở 100\,Hz. Giả sử mức cải thiện do lọc thông thấp chỉ xuất phát từ việc làm cho phổ của Sleep-EDF gần với SHHS1 ở vùng gần 50\,Hz. Khi đó, mô hình không lọc được
+huấn luyện trên dữ liệu Sleep-EDF đã qua cùng bộ lọc chống răng cưa cũng sẽ đạt mức cải thiện tương tự. Để kiểm tra khả năng này, bản sửa đổi thứ sáu xây dựng cấu hình \Ers{}: mỗi cửa sổ Sleep-EDF được chuyển từ 100 lên 125\,Hz (tăng 5 lần, giảm 4 lần) rồi từ 125 về 100\,Hz bằng
+bộ lọc đã dùng cho SHHS1; các thiết lập khác giống \Ekl{} (seed 42 và 123). Do bộ lọc chống răng cưa được áp dụng hai lần, đáp ứng tổng hợp phẳng đến 42\,Hz và đạt $-1.3$, $-4.6$, $-5.9$\,dB ở 45, 48 và 49.5\,Hz, trong khi bước lấy mẫu lại của SHHS1 chỉ làm giảm 0.7, 3.0 và
+5.1\,dB ở các tần số này. Như vậy, dữ liệu huấn luyện của \Ers{} được lọc mạnh hơn dữ liệu SHHS1, và đây là một phép kiểm tra thận trọng. Bản sửa đổi thứ sáu đồng thời huấn luyện \Ekl{} ở seed 2025, 2027 và 2029.
 
-Các quy tắc diễn giải được cố định trong bản sửa đổi. Trên mẫu giữ lại, lợi ích của cạnh thông thấp được coi là
-\emph{không} do lệch lấy mẫu lại nếu \Elp{}$-$\Ers{} có khoảng nằm trên 0 ở cả hai seed, và được coi là do lệch đó nếu
-\Ers{}$-$\Ekl{} nằm trên 0 còn \Elp{}$-$\Ers{} thì không; các trường hợp khác là giải thích một phần. Chiều của lợi ích lọc được
-coi là ổn định nếu \El{}$-$\Ekl{} có khoảng nằm trên 0 ở cả năm seed. Cả 50 lần chạy được khóa trước khi huấn luyện và fold
-kiểm thử Sleep-EDF của chúng được đánh giá một lần.
+Các quy tắc diễn giải được xác định trước trong bản sửa đổi. Trên mẫu xác nhận, mức cải thiện do lọc thông thấp được xem là \emph{không} xuất phát từ bước lấy mẫu lại nếu \Elp{}$-$\Ers{} có khoảng tin cậy nằm trên 0 ở cả hai seed. Mức cải thiện được xem là xuất phát từ bước lấy
+mẫu lại nếu \Ers{}$-$\Ekl{} có khoảng tin cậy nằm trên 0 còn \Elp{}$-$\Ers{} thì không. Các trường hợp khác được xem là giải thích một phần. Chiều của mức cải thiện do lọc được xem là ổn định nếu \El{}$-$\Ekl{} có khoảng tin cậy nằm trên 0 ở cả năm seed. Cấu hình của cả 50 lần chạy
+được cố định trước khi huấn luyện, và kết quả trên fold kiểm thử Sleep-EDF được tính một lần.
 
 %------------------------------------------------------------------------------
 \section{Các phân tích hậu kiểm}
 \label{sec:m-hauKiem}
 
-Bốn phân tích được thêm trong quá trình chỉnh sửa, sau mọi kết quả khác, và mang tính mô tả:
+Bốn phân tích sau được bổ sung trong quá trình chỉnh sửa, khi các kết quả khác đã có, và có tính chất mô tả:
 \begin{itemize}
-\item \leadin{Điều kiện dùng thuốc} Loại đêm (giả dược hay temazepam) của mỗi bản ghi telemetry được lấy từ tệp mô tả đối
-tượng của PhysioNet; mỗi điều kiện có 22 bản ghi.
-\item \leadin{Chỉ số giấc ngủ} TST, thời lượng từng giai đoạn, WASO, SE và độ trễ REM được tính trong cửa sổ đánh giá từ
-hypnogram tham chiếu và từ dự đoán tổ hợp, và so sánh bằng độ lệch, giới hạn đồng thuận 95\% và ICC(A,1).
-\item \leadin{Nhóm con} Tuổi, giới và AHI (ngưỡng giảm bão hòa oxy 3\%) của 500 người giữ lại được đọc từ bộ dữ liệu SHHS1
-của NSRR; không giá trị cấp người tham gia nào được công bố lại.
-\item \leadin{Telemetry theo giai đoạn với \Ecnn{}} Các checkpoint \Ecnn{} seed 42 và 123 được khôi phục từ lịch sử kho mã và chấm trên
-44 bản ghi telemetry bằng cùng thủ tục tổ hợp, để tách tác động của thay mô hình chuỗi và thay bộ mã hóa.
+\item \leadin{Điều kiện dùng thuốc} Loại đêm (giả dược hay temazepam) của mỗi bản ghi telemetry được lấy từ tệp mô tả đối tượng của PhysioNet; mỗi điều kiện có 22 bản ghi.
+\item \leadin{Chỉ số giấc ngủ} TST, thời lượng từng giai đoạn, WASO, SE và độ trễ REM được tính trong cửa sổ đánh giá từ hypnogram tham chiếu và từ dự đoán của mô hình tổ hợp, rồi được so sánh bằng độ lệch, giới hạn đồng thuận 95\% và ICC(A,1).
+\item \leadin{Nhóm con} Tuổi, giới tính và AHI (ngưỡng giảm bão hòa oxy 3\%) của 500 người trong mẫu xác nhận được lấy từ bộ dữ liệu SHHS1 của NSRR; khóa luận không công bố lại giá trị của từng người tham gia.
+\item \leadin{Telemetry theo giai đoạn với \Ecnn{}} Các checkpoint \Ecnn{} seed 42 và 123 được khôi phục từ lịch sử kho mã nguồn và dự đoán trên 44 bản ghi telemetry theo cùng cách tổ hợp, nhằm tách ảnh hưởng của việc thay mô hình chuỗi và thay bộ mã hóa.
 \end{itemize}
 
 \section{Môi trường thực nghiệm}
 
-Mã nguồn viết bằng Python, dùng PyTorch cho mô hình, NumPy, SciPy và scikit-learn cho xử lý tín hiệu, thống kê và chỉ số,
-và pyEDFlib để đọc tệp EDF; mọi phiên bản thư viện được cố định trong tệp cấu hình gói. Bảng~\ref{tab:env} tóm tắt phần cứng đã dùng. Các chiến dịch huấn luyện chính chạy trên một Tesla V100;
-một số bản sửa đổi chạy trên GPU T4 của Google Colab với thuật toán tất định; suy luận các đoàn hệ đích chạy trên CPU,
-thiết bị được giao thức chỉ định, trừ các sai lệch được ghi lại ở Phụ lục~\ref{app:lich-su}.
+Mã nguồn được viết bằng Python, sử dụng PyTorch cho mô hình; NumPy, SciPy và scikit-learn cho xử lý tín hiệu, thống kê và tính chỉ số; pyEDFlib để đọc tệp EDF. Phiên bản của các thư viện được cố định trong tệp cấu hình. Bảng~\ref{tab:env} tóm tắt phần cứng đã sử dụng. Các đợt huấn luyện
+chính chạy trên một Tesla V100, một số bản sửa đổi chạy trên GPU T4 của Google Colab với thuật toán tất định. Suy luận trên các đoàn hệ đích chạy trên CPU theo quy định của giao thức, trừ các sai lệch được ghi ở Phụ lục~\ref{app:lich-su}.
 
 \begin{table}[!htbp]
 \centering
