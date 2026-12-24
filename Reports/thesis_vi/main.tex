@@ -44,8 +44,8 @@
 \newcommand{\Nganh}{HỆ THỐNG THÔNG TIN}
 \newcommand{\GVHDMot}{\todo{Học hàm, học vị, họ tên GVHD 1}}
 \newcommand{\GVHDHai}{\todo{Học hàm, học vị, họ tên GVHD 2}}
-\newcommand{\SVMot}{Ngô Nhật Quân -- 23521258}
-\newcommand{\SVHai}{Phạm Thái Sơn -- 23521361}
+\newcommand{\SVMot}{Ngô Nhật Quân - 23521258}
+\newcommand{\SVHai}{Phạm Thái Sơn - 23521361}
 \newcommand{\NamBaoVe}{2026}
 
 %---------------------------------------------------------------- định dạng chung
@@ -110,6 +110,14 @@
 \makeatother
 \newcommand{\nguon}[1]{\textit{Nguồn: #1.}}
 \newcommand{\noteitem}{\item[\hspace{-\fontdimen2\font}]}
+
+% Cho phép hình và bảng chiếm nhiều trang hơn, tránh trang trống
+\renewcommand{\topfraction}{0.9}
+\renewcommand{\bottomfraction}{0.8}
+\renewcommand{\textfraction}{0.07}
+\renewcommand{\floatpagefraction}{0.75}
+\setcounter{topnumber}{3}
+\setcounter{totalnumber}{5}
 
 \graphicspath{{figures/}}
 
