@@ -29,10 +29,10 @@ tương tự cách chuyên gia xem xét ngữ cảnh khi gán nhãn. DeepSleepNe
 hình đầu tiên theo hướng này, gồm hai nhánh CNN có kích thước nhân nhỏ và lớn để trích xuất đặc trưng thời gian và tần số,
 tiếp nối bởi BiLSTM và được huấn luyện qua hai giai đoạn. TinySleepNet~\cite{supratak2020tinysleepnet} rút gọn thiết kế trên
 còn một CNN nhỏ và một LSTM một chiều, kết hợp tăng cường dữ liệu, nhờ đó giảm đáng kể số tham số.
-SleepEEGNet~\cite{mousavi2019sleepeegnet} kết hợp CNN với kiến trúc mã hóa--giải mã chuỗi sang chuỗi có cơ chế chú ý, đồng
+SleepEEGNet~\cite{mousavi2019sleepeegnet} kết hợp CNN với kiến trúc mã hóa-giải mã chuỗi sang chuỗi có cơ chế chú ý, đồng
 thời sử dụng hàm mất mát được thiết kế để giảm ảnh hưởng của mất cân bằng lớp.
 
-Một hướng khác sử dụng biểu diễn thời gian--tần số làm đầu vào. SeqSleepNet~\cite{phan2019seqsleepnet} nhận ảnh phổ của từng
+Một hướng khác sử dụng biểu diễn thời gian-tần số làm đầu vào. SeqSleepNet~\cite{phan2019seqsleepnet} nhận ảnh phổ của từng
 epoch, sử dụng một RNN hai chiều có cơ chế chú ý ở mức epoch và một RNN hai chiều ở mức chuỗi để dự đoán đồng thời nhiều
 epoch. XSleepNet~\cite{phan2022xsleepnet} kết hợp tín hiệu thô với ảnh phổ và điều chỉnh tốc độ học của từng nhánh nhằm tránh
 tình trạng một nhánh bị quá khớp sớm hơn nhánh còn lại. L-SeqSleepNet~\cite{phan2023lseqsleepnet} mở rộng ngữ cảnh đến độ dài

@@ -311,7 +311,7 @@ def preprocessing(L, data, names):
     S.panel(ax, 1, 71.5, 'b', L('One N2 epoch', 'Một epoch N2'))
     traces = [(raw, L('Raw', 'Thô'), 'µV', '#6B6B6B', (-100, 100)),
               (raw - bp, L('Removed by the filter', 'Phần bị lọc bỏ'), 'µV', ORANGE, (-100, 100)),
-              (bp, L('Band-pass 0.5–30 Hz', 'Lọc thông dải 0.5–30 Hz'), 'µV', BLUE, (-100, 100)),
+              (bp, L('Band-pass 0.5–30 Hz', 'Lọc thông dải 0.5-30 Hz'), 'µV', BLUE, (-100, 100)),
               (np.clip(bp, -800, 800) / 100, L('Clip, ÷ 100', 'Cắt, ÷ 100'), '', BLUE, (-1, 1)),
               (z, L('$z$-score, recording', '$z$-score bản ghi'), '', BLUE, (-5, 5))]
     for i, (sig, label, unit, color, lim) in enumerate(traces):

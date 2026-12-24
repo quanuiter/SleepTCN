@@ -3,7 +3,7 @@
 \label{app:lich-su}
 
 Bảng~\ref{tab:lich-su} liệt kê các mốc công bố giao thức trên kho mã nguồn. Thời điểm commit do máy của tác giả ghi, còn dấu thời gian của máy chủ GitHub (qua lượt kiểm thử tự động GitHub Actions hoặc thời điểm đẩy mã) là một bản ghi độc lập, cho phép kiểm tra rằng giao thức có trước dữ liệu mà giao thức áp dụng. Bảng sử dụng mã gốc như trong kho mã
-nguồn: A1--A6 là sáu bản sửa đổi (thứ nhất đến thứ sáu), H1--H3 là ba giả thuyết xác nhận, S1--S7 là bảy phân tích phụ, và mã cấu hình E0--E6 ứng với tên ở Bảng~\ref{tab:configs}.
+nguồn: A1-A6 là sáu bản sửa đổi (thứ nhất đến thứ sáu), H1-H3 là ba giả thuyết xác nhận, S1-S7 là bảy phân tích phụ, và mã cấu hình E0-E6 ứng với tên ở Bảng~\ref{tab:configs}.
 
 \begin{table}[!htbp]
 \centering
@@ -14,15 +14,15 @@ nguồn: A1--A6 là sáu bản sửa đổi (thứ nhất đến thứ sáu), H1
 \toprule
 \textbf{Mốc} & \textbf{Commit} & \textbf{Dấu thời gian máy chủ (UTC)} & \textbf{Nội dung} \\
 \midrule
-Giao thức xác nhận & \texttt{a275617} & 10/10/2026 11:18:09 (run 38047923110) & H1--H3, mười hai cấu hình, S1--S7, quy tắc kết luận; trước khi xử lý bản ghi nào của mẫu xác nhận \\
+Giao thức xác nhận & \texttt{a275617} & 10/10/2026 11:18:09 (run 38047923110) & H1-H3, mười hai cấu hình, S1-S7, quy tắc kết luận; trước khi xử lý bản ghi nào của mẫu xác nhận \\
 Chương trình phân tích & \texttt{2019b51} & hai ngày sau giao thức & Mã phân tích xác nhận, chạy đúng một lần \\
-A1 & \texttt{ad61aa0} & --- & Khảo sát hệ số biên độ, AdaBN; mã đóng gói GPU ở \texttt{e5a255a} \\
+A1 & \texttt{ad61aa0} & - & Khảo sát hệ số biên độ, AdaBN; mã đóng gói GPU ở \texttt{e5a255a} \\
 A2 & \texttt{38eb6dc} & 26/10/2026 06:28:06 (run 40279983451) & E6R, năm seed E4, mô hình đơn, cỡ mẫu EM, chi phí; công cụ ở \texttt{0954b8c} \\
 A3 & \texttt{872d4ef} & 11/11/2026 02:48:32 (run 42948516050) & Telemetry, quy tắc biên độ R1 \\
 A4 & \texttt{73a2050} & 11/11/2026 06:40:09 & E4HP, E4LP \\
 A5 & \texttt{28067f0} & 11/11/2026 08:38:29 (run 42988646746) & Đánh giá điều kiện kích hoạt trên ISRUC-Sleep (hủy trước suy luận) \\
 A6 & \texttt{381aedc} & 06/12/2026 12:10:10 & E2RS, E2 thêm ba seed \\
-Checkpoint E1 & \texttt{a005df3} & --- & Checkpoint dùng để đánh giá E1 trên telemetry (hậu kiểm) \\
+Checkpoint E1 & \texttt{a005df3} & - & Checkpoint dùng để đánh giá E1 trên telemetry (hậu kiểm) \\
 \bottomrule
 \end{tabularx}
 \end{table}
@@ -33,7 +33,7 @@ Checkpoint E1 & \texttt{a005df3} & --- & Checkpoint dùng để đánh giá E1 t
 lưu của mẫu thứ nhất với sai khác ở mức sai số làm tròn, và giai đoạn dự đoán giống hệt. Thứ hai, chương trình khởi chạy suy luận được khởi động lại hai lần khi các tiến trình trước vẫn đang chạy. Do đó, một số đơn vị được tính lại với kết quả giống hệt, và bốn tiến trình dừng vì lỗi quyền truy cập tệp khi ghi đè một kết quả đã được tiến trình khác ghi.
 Cả 60\,000 tệp dự đoán fold đều có mặt, không còn tệp tạm, và mỗi tệp được kiểm tra theo giá trị băm của đầu vào, cấu hình, fold và giá trị băm của giao thức khi tạo tổ hợp.
 
-\leadin{Bản sửa đổi thứ nhất} Để rút ngắn thời gian, cả 50 đơn vị điều kiện--fold được tính trên GPU (Tesla T4) thay vì CPU như bản sửa đổi quy định. Trước khi chạy, mã GPU tái tạo xác suất CPU đã lưu của \El{} trong lượt xác nhận cho hai bản ghi ở fold 0 và 9 với sai khác tối đa $1.6\times10^{-6}$, trong dung sai $10^{-5}$ đã xác định trước, và giai đoạn dự
+\leadin{Bản sửa đổi thứ nhất} Để rút ngắn thời gian, cả 50 đơn vị điều kiện-fold được tính trên GPU (Tesla T4) thay vì CPU như bản sửa đổi quy định. Trước khi chạy, mã GPU tái tạo xác suất CPU đã lưu của \El{} trong lượt xác nhận cho hai bản ghi ở fold 0 và 9 với sai khác tối đa $1.6\times10^{-6}$, trong dung sai $10^{-5}$ đã xác định trước, và giai đoạn dự
 đoán giống hệt. Một lượt chạy CPU với cùng các điều kiện dừng sau 833 tệp fold mà không báo lỗi; các tệp này chỉ được dùng để so sánh thiết bị. Trên 764\,196 epoch, xác suất CPU và GPU chênh lệch tối đa $1.4\times10^{-5}$, với giai đoạn dự đoán giống hệt.
 
 %==============================================================================
@@ -46,8 +46,8 @@ Phân tích hậu kiểm này chỉ sử dụng checkpoint được huấn luy�
 cùng trọng số tích chập và lô dữ liệu. Trong giới hạn lý tưởng $\varepsilon\to0$, đầu ra không phụ thuộc vào thang của $z$, nên gradient theo $w$ như nhau với hai đầu vào, và mọi lớp sau nhận đầu vào và gradient giống hệt. Ở chế độ đánh giá, các thống kê trượt còn cần được co theo $1/100$ và $1/10^4$, nhưng hai lượt huấn luyện khởi tạo phương sai trượt
 bằng cùng một giá trị. Vì vậy, với cùng seed, khởi tạo, thứ tự lô và thiết lập AdamW, lập luận này dự đoán hai lượt huấn luyện \emph{gần giống} nhưng không giống hệt nhau: $\varepsilon$ hữu hạn, cách khởi tạo thống kê trượt và số học dấu phẩy động có thể tạo ra sai khác, và khi đó cơ chế dừng sớm có thể chọn epoch khác nhau.
 
-\leadin{Trọng số đã huấn luyện} Bảng~\ref{tab:e3e4} so sánh checkpoint của bộ mã hóa và TCN được chọn của \Elc{} và \El{} theo từng seed và fold. Qua 20 cặp seed--fold, nhân tích chập đầu của \Elc{} và \El{} có độ tương đồng cosine 0.909--0.974; trung vị độ tương đồng của bộ mã hóa là 0.696--0.863 và của TCN là 0.920--0.993. Trong khi đó, giữa hai seed của cùng
-một cấu hình, trung vị độ tương đồng của bộ mã hóa chỉ từ $-0.005$ đến 0.012. Khi hai lượt chọn cùng epoch, phương sai trượt của lớp đầu ở \El{} gấp 9\,208--10\,666 lần \Elc{}, phù hợp với giá trị kỳ vọng $10^4$. Như vậy, \Elc{} và \El{} gần như là cùng một mô hình, và chênh lệch giữa hai cấu hình trên dữ liệu đích (Mục~\ref{sec:holdout}, \ref{sec:telemetry})
+\leadin{Trọng số đã huấn luyện} Bảng~\ref{tab:e3e4} so sánh checkpoint của bộ mã hóa và TCN được chọn của \Elc{} và \El{} theo từng seed và fold. Qua 20 cặp seed-fold, nhân tích chập đầu của \Elc{} và \El{} có độ tương đồng cosine 0.909-0.974; trung vị độ tương đồng của bộ mã hóa là 0.696-0.863 và của TCN là 0.920-0.993. Trong khi đó, giữa hai seed của cùng
+một cấu hình, trung vị độ tương đồng của bộ mã hóa chỉ từ $-0.005$ đến 0.012. Khi hai lượt chọn cùng epoch, phương sai trượt của lớp đầu ở \El{} gấp 9\,208-10\,666 lần \Elc{}, phù hợp với giá trị kỳ vọng $10^4$. Như vậy, \Elc{} và \El{} gần như là cùng một mô hình, và chênh lệch giữa hai cấu hình trên dữ liệu đích (Mục~\ref{sec:holdout}, \ref{sec:telemetry})
 phản ánh mức nhiễu do huấn luyện.
 
 \begin{table}[!htbp]
@@ -194,7 +194,7 @@ Toàn bộ mã nguồn, giao thức, cách phân chia dữ liệu và các kết
 \texttt{shhs\_preprocessing.py} & Đọc và lấy mẫu lại bản ghi SHHS1 \\
 \texttt{models.py} & Các kiến trúc CNN, ResNet-1D, BiLSTM và TCN \\
 \texttt{engine.py}, \texttt{training.py} & Vòng lặp huấn luyện, kiểm định và checkpoint \\
-\texttt{experiment.py} & Điều phối các cấu hình (E0--E6) \\
+\texttt{experiment.py} & Điều phối các cấu hình (E0-E6) \\
 \texttt{metrics.py}, \texttt{statistics.py} & Chỉ số, bootstrap theo cụm đối tượng, Wilcoxon, Holm \\
 \texttt{amendment\_a*.py} & Thực thi các sửa đổi thứ hai, thứ tư và thứ sáu \\
 \texttt{demo.py}, \texttt{demo\_trace.py} & Logic của ứng dụng minh họa; phổ và kích hoạt để hiển thị \\

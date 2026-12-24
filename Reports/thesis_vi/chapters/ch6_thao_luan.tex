@@ -8,10 +8,10 @@ Chương này diễn giải các kết quả của Chương~\ref{ch:ket-qua} the
 \section{Trả lời các câu hỏi nghiên cứu}
 
 \leadin{Câu hỏi 1, kiến trúc và tiền xử lý} Câu trả lời phụ thuộc vào đoàn hệ đích. Trên SHHS1, khác biệt về khả năng chuyển giao gắn với lọc thông dải, không phải với kiến trúc: ResNet-1D-TCN không lọc đạt kết quả gần với mô hình đối chứng, còn việc thêm lọc thông dải (\Elc{}, \El{})
-cải thiện khoảng 0.03--0.07 về \mf\ trung bình theo đối tượng. Trên telemetry, kết quả có chiều ngược lại: lọc thông dải không mang lại mức cải thiện phát hiện được, còn việc thay bộ mã hóa 15-CNN bằng ResNet-1D đi kèm kết quả thấp hơn khoảng 0.05. Trên dữ liệu phát triển
+cải thiện khoảng 0.03-0.07 về \mf\ trung bình theo đối tượng. Trên telemetry, kết quả có chiều ngược lại: lọc thông dải không mang lại mức cải thiện phát hiện được, còn việc thay bộ mã hóa 15-CNN bằng ResNet-1D đi kèm kết quả thấp hơn khoảng 0.05. Trên dữ liệu phát triển
 Sleep-EDF, không lựa chọn nào mang lại mức cải thiện lớn: các thay đổi về kiến trúc có khoảng tin cậy chứa 0, và lọc thông dải chỉ làm tăng \mf\ 0.007. Vì vậy, thứ hạng trên đoàn hệ phát triển không dự báo được thứ hạng sau khi chuyển giao.
 
-\leadin{Câu hỏi 2, chi phí} ResNet-1D-TCN có nhiều tham số và phép tính hơn mô hình đối chứng, nhưng suy luận nhanh hơn khoảng 3.8 lần trên GPU và 3.1--3.2 lần trên CPU. Thời gian huấn luyện giảm khoảng mười lần, chủ yếu vì mô hình đối chứng phải huấn luyện mười lăm mạng CNN trong mỗi fold. Lợi
+\leadin{Câu hỏi 2, chi phí} ResNet-1D-TCN có nhiều tham số và phép tính hơn mô hình đối chứng, nhưng suy luận nhanh hơn khoảng 3.8 lần trên GPU và 3.1-3.2 lần trên CPU. Thời gian huấn luyện giảm khoảng mười lần, chủ yếu vì mô hình đối chứng phải huấn luyện mười lăm mạng CNN trong mỗi fold. Lợi
 thế về chi phí này không phụ thuộc vào đoàn hệ đích.
 
 \leadin{Câu hỏi 3, kết quả xác nhận và loại lỗi còn lại} Cả ba giả thuyết đều được xác nhận trên 500 người thuộc mẫu xác nhận, với ước lượng gần với mẫu phát triển. Loại lỗi lớn nhất khi chuyển sang SHHS1 là bỏ sót N3 và xuất hiện ở mọi quy trình: khoảng 72\% epoch N3 bị phân loại thành N2. Không
@@ -41,7 +41,7 @@ Khi tách riêng hai thành phần của bộ lọc trên SHHS1, thành phần t
 này không xuất hiện. Do đó, khác biệt về bộ lọc chống răng cưa, vốn giữ nguyên dải dưới 42\,Hz, không phải là nguyên nhân. Khóa luận chưa xác định được phần khác biệt còn lại xuất phát từ hoạt động cơ, thiết bị ghi hay đạo trình.
 
 Một cách giải thích là mô hình được huấn luyện trên tín hiệu không lọc có thể sử dụng mọi thành phần tần số hữu ích trên dữ liệu nguồn, kể cả các thành phần nằm ngoài dải tần chính của giấc ngủ (chẳng hạn hoạt động cơ trên 30\,Hz hoặc trôi đường nền dưới 0.5\,Hz). Các thành phần này phụ thuộc vào thiết bị và điều kiện ghi. Vì
-vậy, khi chuyển sang một hệ thống ghi khác, mô hình nhận đầu vào có phổ khác với dữ liệu huấn luyện ở những vùng này. Lọc thông dải giới hạn đầu vào trong dải 0.5--30\,Hz, là dải tần mà quy tắc gán nhãn AASM dựa vào (Mục~\ref{sec:giac-ngu}) và ổn định hơn giữa các đoàn hệ. Cách giải thích này phù hợp với kết quả phân tích phổ,
+vậy, khi chuyển sang một hệ thống ghi khác, mô hình nhận đầu vào có phổ khác với dữ liệu huấn luyện ở những vùng này. Lọc thông dải giới hạn đầu vào trong dải 0.5-30\,Hz, là dải tần mà quy tắc gán nhãn AASM dựa vào (Mục~\ref{sec:giac-ngu}) và ổn định hơn giữa các đoàn hệ. Cách giải thích này phù hợp với kết quả phân tích phổ,
 nhưng khóa luận chưa kiểm định trực tiếp cơ chế này.
 
 \subsection{Ảnh hưởng của chuẩn hóa $z$-score}
@@ -84,7 +84,7 @@ cố định lấy từ Sleep-EDF vẫn nhận ra 84\% epoch N3. Như vậy, th�
 có hệ số chung nào khắc phục được lỗi. Điều này gợi ý rằng mô hình sử dụng biên độ kết hợp với các đặc trưng khác (hình dạng sóng, phân bố tần số) có biểu hiện khác đi trên SHHS1. Khác biệt về phổ và vị trí ghi của sóng chậm giữa C4-A1 và Fpz-Cz (Mục~\ref{sec:eeg}), cùng với khác biệt giữa các chuyên gia gán nhãn, cũng là những nguyên nhân
 có thể mà thiết kế hiện tại chưa tách riêng được.
 
-Lỗi này có ảnh hưởng đáng kể trong thực tế. Trên mẫu xác nhận, thời lượng N3 được ước lượng thấp hơn 42--45 phút mỗi đêm so với trung bình tham chiếu 62 phút, với ICC chỉ 0.24--0.29 (Bảng~\ref{tab:sleep-params}). Nếu một nghiên cứu dịch tễ sử dụng các mô hình này để đo giấc ngủ sâu trên SHHS mà không kiểm tra lại, kết luận về lượng N3 của
+Lỗi này có ảnh hưởng đáng kể trong thực tế. Trên mẫu xác nhận, thời lượng N3 được ước lượng thấp hơn 42-45 phút mỗi đêm so với trung bình tham chiếu 62 phút, với ICC chỉ 0.24-0.29 (Bảng~\ref{tab:sleep-params}). Nếu một nghiên cứu dịch tễ sử dụng các mô hình này để đo giấc ngủ sâu trên SHHS mà không kiểm tra lại, kết luận về lượng N3 của
 quần thể sẽ sai lệch. Ngoài ra, lỗi lớn nhất ở các nhóm có nhiều N3 nhất (nữ, AHI thấp), nên các so sánh giữa những nhóm này cũng có thể bị sai lệch.
 
 Các phương pháp thích nghi với dữ liệu đích không nhãn không khắc phục được hiện tượng bỏ sót N3 hoặc làm giảm kết quả ở các giai đoạn khác. AdaBN làm giảm kết quả ở thức và REM. Hiệu chỉnh xác suất tiên nghiệm bằng EM làm lỗi tăng thêm vì giả định dịch chuyển nhãn không được thỏa mãn. Trọng số lớp chỉ dịch chuyển ranh giới giữa N2 và N3.
@@ -108,7 +108,7 @@ Ngược lại, quy tắc có điều kiện kích hoạt cho kết quả khả 
 
 Từ các kết quả trên, khóa luận đưa ra một số khuyến nghị khi áp dụng mô hình phân giai đoạn giấc ngủ từ EEG đơn kênh trên dữ liệu mới:
 \begin{enumerate}
-\item \leadin{Sử dụng lọc thông dải đầy đủ làm thiết lập mặc định} Trong các bộ lọc đã thử nghiệm, chỉ lọc thông dải 0.5--30\,Hz không cho kết quả thấp hơn đầu vào không lọc ở đoàn hệ đích nào.
+\item \leadin{Sử dụng lọc thông dải đầy đủ làm thiết lập mặc định} Trong các bộ lọc đã thử nghiệm, chỉ lọc thông dải 0.5-30\,Hz không cho kết quả thấp hơn đầu vào không lọc ở đoàn hệ đích nào.
 \item \leadin{Giữ biên độ đã hiệu chuẩn} Nên tránh $z$-score theo bản ghi hoặc theo cửa sổ. Việc chia cho một hệ số cố định là đủ, vì BN tự học thang của đầu vào. Trước khi suy luận, cần kiểm tra đơn vị và việc hiệu chuẩn biên độ của dữ liệu đích.
 \item \leadin{Báo cáo lỗi theo giai đoạn, không chỉ \mf} Một giá trị \mf\ chấp nhận được vẫn có thể đi kèm một giai đoạn bị bỏ sót phần lớn, như N3 trên SHHS1. Vì vậy, cần kiểm tra ma trận nhầm lẫn và các chỉ số giấc ngủ như thời lượng N3.
 \item \leadin{Đánh giá độ biến thiên giữa các lần huấn luyện} Nên huấn luyện với nhiều seed và so sánh khác biệt giữa các mô hình với khác biệt giữa các seed, đặc biệt trên dữ liệu đích.

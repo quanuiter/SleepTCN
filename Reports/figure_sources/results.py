@@ -121,7 +121,7 @@ def psd(L, data, n):
             a.legend(loc='lower left', bbox_to_anchor=(0.02, 0), labelspacing=.5)
         else:
             a.set_yticklabels([])
-            S.text(a, 3.9, -27, L('pass-band 0.5–30 Hz', 'dải thông 0.5–30 Hz'), SMALL, color=MUTED)
+            S.text(a, 3.9, -27, L('pass-band 0.5–30 Hz', 'dải thông 0.5-30 Hz'), SMALL, color=MUTED)
     return fig
 
 

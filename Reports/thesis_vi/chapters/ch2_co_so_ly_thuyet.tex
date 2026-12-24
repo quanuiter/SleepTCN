@@ -15,7 +15,7 @@ số đánh giá (Mục~\ref{sec:chi-so}), phương pháp thống kê (Mục~\re
 
 Giấc ngủ gồm hai trạng thái sinh lý luân phiên nhau: giấc ngủ không chuyển động mắt nhanh (non-REM) và giấc ngủ chuyển động mắt nhanh
 (REM). Giấc ngủ non-REM được chia theo độ sâu thành ba giai đoạn: ngủ nông N1, N2 và ngủ sâu N3, còn gọi là giấc ngủ sóng chậm. Một đêm
-ngủ của người trưởng thành gồm nhiều chu kỳ non-REM--REM, mỗi chu kỳ kéo dài khoảng 90 phút. Giấc ngủ sâu N3 tập trung ở các chu kỳ đầu
+ngủ của người trưởng thành gồm nhiều chu kỳ non-REM-REM, mỗi chu kỳ kéo dài khoảng 90 phút. Giấc ngủ sâu N3 tập trung ở các chu kỳ đầu
 đêm, trong khi các giai đoạn REM dài dần về cuối đêm. Tỷ lệ các giai đoạn thay đổi theo tuổi: người cao tuổi thường có ít N3 hơn và thức
 giữa đêm nhiều hơn~\cite{ohayon2004metaanalysis}. Vì vậy, phân bố nhãn khác nhau giữa các đoàn hệ có độ tuổi và bệnh nền khác nhau, như
 trình bày ở Chương~\ref{ch:phuong-phap}.
@@ -28,7 +28,7 @@ dài 30 giây, mỗi epoch được gán đúng một giai đoạn. Ở tần s�
 giờ có 960 epoch. Như vậy, phân giai đoạn giấc ngủ tự động là bài toán phân loại chuỗi: cho chuỗi epoch $x_1,\dots,x_T$ của một bản ghi,
 cần dự đoán chuỗi nhãn $y_1,\dots,y_T$ với $y_t\in\{\mathrm{W},\mathrm{N1},\mathrm{N2},\mathrm{N3},\mathrm{REM}\}$.
 
-\subsection{Quy tắc gán nhãn Rechtschaffen--Kales và AASM}
+\subsection{Quy tắc gán nhãn Rechtschaffen-Kales và AASM}
 
 Bộ quy tắc gán nhãn đầu tiên được chuẩn hóa và sử dụng rộng rãi là sổ tay của Rechtschaffen và Kales (R\&K) năm
 1968~\cite{rechtschaffen1968}, gồm sáu giai đoạn: thức, giai đoạn 1, 2, 3, 4 và REM, cùng nhãn \emph{movement time} cho các đoạn bị nhiễu
@@ -38,8 +38,8 @@ nguyên tiêu chí sóng chậm của N3. Vì Sleep-EDF được gán nhãn theo
 dụng khi so sánh với dữ liệu gán nhãn theo AASM.
 
 Bảng~\ref{tab:aasm} tóm tắt đặc điểm EEG chính của năm giai đoạn theo AASM, trong đó có hai điểm liên quan trực tiếp đến các chương sau. Thứ
-nhất, N3 được định nghĩa dựa trên \emph{biên độ}: một epoch được gán nhãn N3 khi ít nhất 20\% thời lượng chứa sóng chậm 0.5--2\,Hz có biên
-độ đỉnh--đỉnh trên 75\,$\mu$V, đo ở vùng trán. Do biên độ sóng chậm thay đổi theo vị trí trên da đầu~\cite{massimini2004travelling}, ranh
+nhất, N3 được định nghĩa dựa trên \emph{biên độ}: một epoch được gán nhãn N3 khi ít nhất 20\% thời lượng chứa sóng chậm 0.5-2\,Hz có biên
+độ đỉnh-đỉnh trên 75\,$\mu$V, đo ở vùng trán. Do biên độ sóng chậm thay đổi theo vị trí trên da đầu~\cite{massimini2004travelling}, ranh
 giới giữa N2 và N3 phụ thuộc vào thang biên độ của tín hiệu và vị trí điện cực. Thứ hai, N1 là giai đoạn chuyển tiếp và có ít đặc điểm
 riêng. Đây là giai đoạn có mức đồng thuận giữa các chuyên gia thấp nhất~\cite{rosenberg2013aasm} và cũng khó phân loại nhất đối với các
 mô hình tự động.
@@ -53,15 +53,15 @@ mô hình tự động.
 \toprule
 \textbf{Giai đoạn} & \textbf{Đặc điểm EEG} & \textbf{Đặc điểm khác} \\
 \midrule
-W & Nhịp alpha (8--13\,Hz) ở vùng chẩm khi nhắm mắt; hoạt động tần số cao khi mở mắt & Chớp mắt, chuyển động
+W & Nhịp alpha (8-13\,Hz) ở vùng chẩm khi nhắm mắt; hoạt động tần số cao khi mở mắt & Chớp mắt, chuyển động
 mắt nhanh khi thức, trương lực cơ cao \\
 \rowgap
-N1 & Hoạt động biên độ thấp, tần số hỗn hợp, chủ yếu 4--7\,Hz thay cho nhịp alpha; sóng nhọn đỉnh & Chuyển
+N1 & Hoạt động biên độ thấp, tần số hỗn hợp, chủ yếu 4-7\,Hz thay cho nhịp alpha; sóng nhọn đỉnh & Chuyển
 động mắt chậm \\
 \rowgap
-N2 & Phức hợp K và thoi ngủ (khoảng 11--16\,Hz, kéo dài từ 0.5\,s) trên nền biên độ thấp & Trương lực cơ giảm \\
+N2 & Phức hợp K và thoi ngủ (khoảng 11-16\,Hz, kéo dài từ 0.5\,s) trên nền biên độ thấp & Trương lực cơ giảm \\
 \rowgap
-N3 & Sóng chậm 0.5--2\,Hz, biên độ đỉnh--đỉnh trên 75\,$\mu$V ở vùng trán, chiếm từ 20\% epoch & Không có
+N3 & Sóng chậm 0.5-2\,Hz, biên độ đỉnh-đỉnh trên 75\,$\mu$V ở vùng trán, chiếm từ 20\% epoch & Không có
 chuyển động mắt \\
 \rowgap
 REM & Hoạt động biên độ thấp, tần số hỗn hợp; có thể có sóng răng cưa & Chuyển động mắt nhanh, trương lực cơ cằm
@@ -101,21 +101,21 @@ lâm sàng:
 
 EEG ghi hiệu điện thế giữa các điện cực trên da đầu, phản ánh hoạt động đồng bộ của hàng triệu nơ-ron vỏ não. Ở người trưởng thành, biên độ
 EEG vào khoảng vài chục microvolt và các thành phần tần số chủ yếu nằm dưới 30\,Hz. EEG thường được chia thành các dải tần: delta (dưới
-4\,Hz), theta (4--8\,Hz), alpha (8--13\,Hz), sigma (khoảng 12--15\,Hz, dải tần của thoi ngủ) và beta (trên 13\,Hz). Các giai đoạn ngủ
+4\,Hz), theta (4-8\,Hz), alpha (8-13\,Hz), sigma (khoảng 12-15\,Hz, dải tần của thoi ngủ) và beta (trên 13\,Hz). Các giai đoạn ngủ
 khác nhau chủ yếu ở dải tần chiếm ưu thế và biên độ (Bảng~\ref{tab:aasm}).
 
 Tín hiệu EEG còn chứa nhiều thành phần không bắt nguồn từ não: trôi đường nền ở tần số rất thấp do mồ hôi và chuyển động điện cực, nhiễu cơ
 ở tần số cao, nhiễu điện lưới 50 hoặc 60\,Hz, và nhiễu do chuyển động mắt. Các thành phần này phụ thuộc vào thiết bị ghi, bộ lọc phần
 cứng, loại điện cực và điều kiện ghi, nên là một nguyên nhân quan trọng tạo ra khác biệt giữa các đoàn hệ.
 
-\subsection{Hệ thống 10--20 và đạo trình}
+\subsection{Hệ thống 10-20 và đạo trình}
 
-Điện cực được đặt theo hệ thống quốc tế 10--20. Trong hệ thống này, chữ cái chỉ vùng (Fp: trán cực, F: trán, C: trung tâm, P: đỉnh, O: chẩm,
+Điện cực được đặt theo hệ thống quốc tế 10-20. Trong hệ thống này, chữ cái chỉ vùng (Fp: trán cực, F: trán, C: trung tâm, P: đỉnh, O: chẩm,
 A hoặc M: tai hoặc xương chũm), chữ số lẻ chỉ bên trái, chữ số chẵn chỉ bên phải, và chữ \emph{z} chỉ đường giữa. Một \emph{đạo trình}
 (derivation) là hiệu điện thế giữa hai điện cực. Khóa luận sử dụng hai đạo trình:
 \begin{itemize}
 \item \textbf{Fpz-Cz} (Sleep-EDF): hiệu điện thế giữa điểm trán cực và điểm trung tâm trên đường giữa, là đạo trình lưỡng cực ở vùng
-trán--trung tâm.
+trán-trung tâm.
 \item \textbf{C4-A1} (SHHS): hiệu điện thế giữa điểm trung tâm bên phải và xương chũm bên trái, là đạo trình tham chiếu theo dạng AASM
 khuyến nghị cho vùng trung tâm.
 \end{itemize}
@@ -162,7 +162,7 @@ Bộ lọc Butterworth bậc $n$ có đáp ứng biên độ phẳng tối đa t
 \label{eq:butter}
 \end{equation}
 trong đó $\omega_c$ là tần số cắt, tại đó biên độ giảm 3\,dB. Bậc của bộ lọc càng cao thì dải chuyển tiếp càng dốc. Bộ lọc thông dải
-0.5--30\,Hz gồm hai thành phần: thành phần thông cao 0.5\,Hz loại trôi đường nền và các tần số rất thấp, và thành phần thông thấp 30\,Hz
+0.5-30\,Hz gồm hai thành phần: thành phần thông cao 0.5\,Hz loại trôi đường nền và các tần số rất thấp, và thành phần thông thấp 30\,Hz
 loại nhiễu cơ và nhiễu điện lưới. Ảnh hưởng của mỗi thành phần được khảo sát riêng ở Mục~\ref{sec:m-edges}.
 
 Bộ lọc Butterworth thuộc loại đáp ứng xung vô hạn (IIR) và có đáp ứng pha phi tuyến, khiến các thành phần tần số khác nhau bị trễ khác nhau.
@@ -323,7 +323,7 @@ với $p_o$ là độ chính xác và $p_e=\sum_c (\text{tỷ lệ tham chiếu 
 \subsection{Đánh giá chỉ số giấc ngủ: độ lệch, giới hạn đồng thuận và ICC}
 
 Để so sánh một chỉ số giấc ngủ (ví dụ thời lượng N3) tính từ hypnogram dự đoán với giá trị tham chiếu, khóa luận sử dụng phân tích
-Bland--Altman~\cite{bland1986}. Trong phân tích này, độ lệch là trung bình của hiệu giữa giá trị dự đoán và giá trị tham chiếu, còn giới hạn đồng
+Bland-Altman~\cite{bland1986}. Trong phân tích này, độ lệch là trung bình của hiệu giữa giá trị dự đoán và giá trị tham chiếu, còn giới hạn đồng
 thuận 95\% là độ lệch $\pm1.96$ lần độ lệch chuẩn của hiệu. Hệ số tương quan nội lớp ICC(A,1), theo mô hình hai chiều ngẫu nhiên, đồng thuận tuyệt
 đối, một phép đo~\cite{mcgraw1996icc}, đo mức đồng thuận tuyệt đối giữa hai cách đo; giá trị gần 1 cho thấy hai cách đo gần như có thể thay thế cho
 nhau.
