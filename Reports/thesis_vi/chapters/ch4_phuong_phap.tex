@@ -180,7 +180,7 @@ chữ gần nhất phía trên.
 \section{Kiến trúc chi tiết}
 \label{sec:m-arch}
 
-Mỗi bộ mã hóa nhận một epoch 30\,s gồm 3\,000 mẫu. Bảng~\ref{tab:architecture} trình bày kích thước từng lớp. Hình~\ref{fig:arch-baseline} mô tả kiến trúc đối chứng,
+Mỗi bộ mã hóa nhận một epoch 30\,s gồm 3\,000 mẫu. Bảng~\ref{tab:architecture} (Phụ lục~\ref{app:cai-dat}) trình bày kích thước từng lớp. Hình~\ref{fig:arch-baseline} mô tả kiến trúc đối chứng,
 Hình~\ref{fig:arch-resnet} mô tả tổng quan ResNet-1D-TCN, Hình~\ref{fig:arch-encoder} và~\ref{fig:arch-tcn} trình bày chi tiết bộ mã hóa và mô hình chuỗi của kiến trúc này.
 
 \leadin{Bộ mã hóa của \Edc{} và \Ecnn{}} Bộ mã hóa gồm 15 CNN được huấn luyện riêng, tương ứng với ba vị trí ngữ cảnh (epoch hiện tại, trước và sau; ký hiệu C, P, N) và năm hàm
@@ -228,38 +228,6 @@ Unknown và Movement không được tính vào hàm mất mát nhưng vẫn gi�
     \label{fig:arch-tcn}
 \end{figure}
 
-\begin{table}[!htbp]
-\centering
-\caption[{Kích thước các lớp. Mục tích chập ghi số kênh vào/ra, nhân $k$, bước $s$ và đệm $p$; $d$ là độ giãn. Mọi bộ
-phân loại cuối có năm đầu ra.}]{Kích thước các lớp. Mục tích chập ghi số kênh vào/ra, nhân $k$, bước $s$ và đệm $p$; $d$ là độ giãn. Mọi bộ
-phân loại cuối có năm đầu ra. \nguon{nhóm thực hiện; kích thước lớp của \Edc{} theo thiết kế công bố của~\cite{jadhav2024zleepanlystnet}}}
-\label{tab:architecture}
-\small
-\begin{tabularx}{\textwidth}{@{}p{2.6cm}Y@{}}
-\toprule
-\textbf{Thành phần} & \textbf{Các lớp và phép toán} \\
-\midrule
-Một CNN đối chứng & Conv1d $1\!\to\!10$, $k=55,s=1,p=27$, không hệ số tự do; ReLU; BN; max-pool $k=s=16$. Conv1d
-$10\!\to\!5$, $k=25,s=1,p=12$, không hệ số tự do; ReLU; BN; max-pool như trên. Làm phẳng $5\times12=60$; tuyến tính
-$60\!\to\!10$; ReLU; tuyến tính $10\!\to\!5$. \\
-\rowgap
-Thân ResNet & Conv1d $1\!\to\!32$, $k=50,s=5,p=25$, không hệ số tự do; BN; ReLU; max-pool $k=3,s=2,p=1$. \\
-\rowgap
-Khối ResNet & Ba khối phần dư: $32\!\to\!64$ ($s=1$), $64\!\to\!128$ ($s=2$), $128\!\to\!128$ ($s=2$). Mỗi khối có hai tích
-chập $k=7,p=3$ không hệ số tự do, bước ghi ở tích chập đầu và 1 ở tích chập sau; BN sau mỗi tích chập, ReLU sau tích
-chập đầu và sau phép cộng dư. Kết nối tắt là phép chiếu $k=1$ cùng bước, theo sau là BN. \\
-\rowgap
-Đầu ra ResNet & GAP cho 128 đặc trưng. Chỉ khi huấn luyện bộ mã hóa: dropout 0.5 rồi tuyến tính $128\!\to\!5$. \\
-\rowgap
-BiLSTM & Một lớp LSTM hai chiều, đầu vào 75, ẩn 128 mỗi chiều; tuyến tính $256\!\to\!5$. \\
-\rowgap
-TCN & Chiếu tuyến tính $75$ hoặc $128\!\to\!128$; chuẩn hóa theo lớp; GELU. Sáu khối phần dư, mỗi khối hai tích chập
-$128\!\to\!128$ không hệ số tự do, $k=3,s=1,p=d$, $d\in\{1,2,4,8,16,32\}$; sau mỗi tích chập là chuẩn hóa theo lớp
-cho từng epoch, GELU và dropout 0.2. Kết nối tắt đồng nhất. Dropout cuối 0.2 và tuyến tính $128\!\to\!5$. \\
-\bottomrule
-\end{tabularx}
-\end{table}
-
 %------------------------------------------------------------------------------
 \section{Huấn luyện}
 \label{sec:m-train}
@@ -274,31 +242,7 @@ huấn luyện. Mọi cấu hình sử dụng cùng cách chia này. Trong mỗi
 Bộ mã hóa được huấn luyện trước với trọng số lớp và chọn checkpoint trên tập kiểm định. Đặc trưng của bộ mã hóa được lưu lại để huấn luyện mô hình chuỗi, và checkpoint của mô hình chuỗi
 được chọn theo \mf\ trên tập kiểm định. Đối với CNN ưu tiên lớp $c$, trọng số của lớp $c$ là $0.5/(n_c/N)$ và trọng số của mỗi lớp còn lại là $0.5/((N-n_c)/N)$, với $n_c$ là số epoch của
 lớp $c$ và $N$ là tổng số epoch huấn luyện. ResNet sử dụng trọng số $N/(5n_c)$, cũng chỉ được tính từ các đối tượng huấn luyện. Mô hình chuỗi sử dụng entropy chéo không trọng số. Các kỹ
-thuật làm mịn nhãn, tăng cường dữ liệu và điều chỉnh tốc độ học theo lịch không được sử dụng. Bảng~\ref{tab:training} trình bày các siêu tham số.
-
-\begin{table}[!htbp]
-\centering
-\caption[{Thiết lập huấn luyện. Độ kiên nhẫn là số lần kiểm định cuối epoch liên tiếp không cải thiện trước khi dừng.
-\Ecnn{} dùng lại bộ mã hóa của \Edc{}; mọi cặp bộ mã hóa/mô hình chuỗi khác được huấn luyện riêng cho điều kiện tín hiệu tương ứng.}]{Thiết lập huấn luyện. Độ kiên nhẫn là số lần kiểm định cuối epoch liên tiếp không cải thiện trước khi dừng.
-\Ecnn{} dùng lại bộ mã hóa của \Edc{}; mọi cặp bộ mã hóa/mô hình chuỗi khác được huấn luyện riêng cho điều kiện tín hiệu tương ứng. \nguon{nhóm thực hiện}}
-\label{tab:training}
-\small
-\begin{tabularx}{\textwidth}{l*{4}{>{\raggedright\arraybackslash}X}}
-\toprule
-\textbf{Thiết lập} & \textbf{CNN15 (\Edc, \Ecnn)} & \textbf{BiLSTM (\Edc{})} & \textbf{ResNet-1D} & \textbf{TCN} \\
-\midrule
-Bộ tối ưu & Adam & Adam & AdamW & Adam \\
-Tốc độ học & $10^{-3}$ & $10^{-2}$ & $10^{-3}$ & $5\times10^{-4}$ \\
-Suy giảm trọng số & 0 & 0 & $10^{-4}$ & 0 \\
-Kích thước lô & 64 epoch & 4 bản ghi & 64 epoch & 8 bản ghi \\
-Số epoch tối đa & 1\,000 & 1\,000 & 40 & 300 \\
-Độ kiên nhẫn & 10 & 10 & 8 & 30 \\
-Tiêu chí chọn & Mất mát kiểm định có trọng số nhỏ nhất & \mf\ kiểm định lớn nhất & \mf\ kiểm định lớn nhất & \mf\
-kiểm định lớn nhất \\
-Cắt chuẩn gradient & Không & 1.0 & Không & 1.0 \\
-\bottomrule
-\end{tabularx}
-\end{table}
+thuật làm mịn nhãn, tăng cường dữ liệu và điều chỉnh tốc độ học theo lịch không được sử dụng. Bảng~\ref{tab:training} (Phụ lục~\ref{app:cai-dat}) trình bày các siêu tham số.
 
 \subsection{Quan hệ giữa \Edc{} và ZleepAnlystNet gốc}
 
@@ -308,7 +252,7 @@ khác bản gốc ở năm điểm:
 \begin{enumerate}[label=(\roman*)]
 \item Mô hình được cài đặt bằng PyTorch với tích chập không có hệ số tự do; riêng BiLSTM được giới hạn chuẩn gradient ở 1.0.
 \item Tập kiểm định là một fold đối tượng riêng, trong khi bản gốc chọn ngẫu nhiên theo epoch từ dữ liệu huấn luyện với tỷ lệ 70/30 (CNN) hoặc 90/10 (BiLSTM).
-\item Việc kiểm định được thực hiện cuối mỗi epoch thay vì sau mỗi 150 (CNN) hoặc 10 (BiLSTM) vòng lặp, và checkpoint được chọn theo Bảng~\ref{tab:training}.
+\item Việc kiểm định được thực hiện cuối mỗi epoch thay vì sau mỗi 150 (CNN) hoặc 10 (BiLSTM) vòng lặp, và checkpoint được chọn theo Bảng~\ref{tab:training} (Phụ lục~\ref{app:cai-dat}).
 \item Các epoch Movement và Unknown không được tính vào hàm mất mát của BiLSTM, thay vì được gán lại thành W.
 \item Mỗi vòng sử dụng tám fold huấn luyện, một fold kiểm định và một fold kiểm thử.
 \end{enumerate}
@@ -524,23 +468,6 @@ Bốn phân tích sau được bổ sung trong quá trình chỉnh sửa, khi c�
 
 \section{Môi trường thực nghiệm}
 
-Mã nguồn được viết bằng Python, sử dụng PyTorch cho mô hình; NumPy, SciPy và scikit-learn cho xử lý tín hiệu, thống kê và tính chỉ số; pyEDFlib để đọc tệp EDF. Phiên bản của các thư viện được cố định trong tệp cấu hình. Bảng~\ref{tab:env} tóm tắt phần cứng đã sử dụng. Các đợt huấn luyện
+Mã nguồn được viết bằng Python, sử dụng PyTorch cho mô hình; NumPy, SciPy và scikit-learn cho xử lý tín hiệu, thống kê và tính chỉ số; pyEDFlib để đọc tệp EDF. Phiên bản của các thư viện được cố định trong tệp cấu hình. Bảng~\ref{tab:env} (Phụ lục~\ref{app:cai-dat}) tóm tắt phần cứng đã sử dụng. Các đợt huấn luyện
 chính chạy trên một Tesla V100, một số bản sửa đổi chạy trên GPU T4 của Google Colab với thuật toán tất định. Suy luận trên các đoàn hệ đích chạy trên CPU theo quy định của giao thức, trừ các sai lệch được ghi ở Phụ lục~\ref{app:lich-su}.
 
-\begin{table}[!htbp]
-\centering
-\caption[{Môi trường thực nghiệm.}]{Môi trường thực nghiệm. \nguon{nhóm thực hiện}}
-\label{tab:env}
-\small
-\begin{tabularx}{\textwidth}{lY}
-\toprule
-\textbf{Hạng mục} & \textbf{Cấu hình} \\
-\midrule
-GPU huấn luyện chính & Tesla V100-PCIE-16GB; Python 3.10-3.11; PyTorch 2.5.1 (CUDA 12.1/12.4) \\
-GPU bổ sung & Tesla T4 (Google Colab), PyTorch 2.11.0, thuật toán tất định \\
-CPU suy luận và đo thời gian & Intel Core i5-13500H, Windows 11, Python 3.11.9, PyTorch 2.5.1 bản CPU \\
-Quản lý thí nghiệm & Kho Git công khai; cấu hình JSON/YAML; bản kê SHA-256 cho đầu vào, checkpoint và dự đoán \\
-Kiểm thử & Bộ kiểm thử tự động (pytest) chạy trên GitHub Actions ở mỗi lần đẩy mã \\
-\bottomrule
-\end{tabularx}
-\end{table}
