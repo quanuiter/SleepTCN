@@ -16,11 +16,11 @@ Trên chính dữ liệu phát triển Sleep-EDF, không lựa chọn nào cho l
 thông dải chỉ thêm 0.007. Thứ hạng trên đoàn hệ phát triển vì vậy không dự báo được thứ hạng sau khi chuyển giao.
 
 \leadin{Câu hỏi 2, chi phí} ResNet-1D-TCN có nhiều tham số và phép tính hơn mô hình đối chứng, nhưng chạy nhanh hơn khoảng 3.8
-lần trên GPU và 3.1--3.2 lần trên CPU, và huấn luyện nhanh hơn khoảng mười lần, chủ yếu vì mô hình đối chứng phải huấn
+lần trên GPU và khoảng 3 lần trên CPU, và huấn luyện nhanh hơn khoảng mười lần, chủ yếu vì mô hình đối chứng phải huấn
 luyện mười lăm mạng CNN mỗi fold. Lợi thế chi phí này không phụ thuộc vào đoàn hệ đích.
 
 \leadin{Câu hỏi 3, xác nhận và lỗi còn lại} Cả ba giả thuyết xác nhận đều đứng vững trên 500 người giữ lại, với ước lượng gần
-mẫu phát triển. Lỗi lớn nhất còn lại sau khi chuyển sang SHHS1 là bỏ sót N3, chung cho mọi quy trình: khoảng 72\% epoch N3
+mẫu phát triển. Lỗi lớn nhất còn lại sau khi chuyển sang SHHS1 là bỏ sót N3, chung cho mọi quy trình: hơn 70\% epoch N3
 bị chấm thành N2. Không phương pháp thích nghi nào đã thử sửa được lỗi này mà không gây hại ở nơi khác. Một thống kê biên
 độ không cần nhãn nhận ra được các bản ghi bị ảnh hưởng ở nơi độ bất định của mô hình không làm được, nhưng kết quả đó mới
 mang tính thăm dò.
@@ -39,7 +39,7 @@ dựa trên một nền đáng tin cậy.
 ResNet-1D-TCN lọc thông dải ngang bằng hoặc vượt mô hình đối chứng trên Sleep-EDF với khoảng một phần mười thời gian
 huấn luyện và một phần ba thời gian suy luận. Vì mọi biến thể tiền xử lý, seed và fold đều phải huấn luyện lại, mức giảm
 chi phí này là lợi thế thực tế quan trọng nhất cho chính nghiên cứu: nó là điều kiện để chạy được hàng chục cấu hình,
-năm seed và các bản sửa đổi sáu bản sửa đổi trong khuôn khổ một khóa luận. Phân rã ở Bảng~\ref{tab:train-cost} cho thấy mức tăng tốc
+năm seed và sáu bản sửa đổi trong khuôn khổ một khóa luận. Phân rã ở Bảng~\ref{tab:train-cost} cho thấy mức tăng tốc
 đến từ số bước tối ưu chứ không phải hiệu quả từng bước, nên nó là đặc tính của hai quy trình như đã định nghĩa; nó chưa
 được so với các mô hình gọn nhẹ khác.
 
@@ -58,6 +58,8 @@ Tách hai cạnh cho thấy trên SHHS1, cạnh thông thấp chiếm phần l�
 40\,Hz, nhưng vẫn cần lọc thông dải đầy đủ để đạt toàn bộ lợi ích. Huấn luyện mô hình không lọc qua chuỗi lấy mẫu lại của
 SHHS1 không tái hiện được lợi ích này, nên sự lệch bộ lọc chống răng cưa, vốn giữ nguyên dải dưới 42\,Hz, không giải thích
 được nó. Phần khác biệt còn lại phản ánh hoạt động cơ, phần cứng ghi hay đạo trình thì chưa tách được ở đây.
+Tài liệu thiết bị của NSRR còn nêu một mô phỏng mạch thực hiện sau này với tần số cắt thông thấp không quá 30.5\,Hz ở các ngõ
+vào EEG được mô phỏng, nên phần cứng có thể góp phần vào khác biệt này, nhưng điều đó chưa được kiểm tra.
 
 Có thể hiểu kết quả này như sau: một mô hình học trên tín hiệu không lọc được tự do dùng mọi thành phần tần số có ích trên
 dữ liệu nguồn, kể cả các thành phần ngoài dải sinh lý của giấc ngủ (chẳng hạn hoạt động cơ trên 30\,Hz hay trôi đường nền
@@ -178,8 +180,8 @@ như N3 trên SHHS1. Ma trận nhầm lẫn và các chỉ số giấc ngủ nh�
 các seed, đặc biệt trên dữ liệu đích.
 \item \leadin{Xác nhận trên dữ liệu giữ lại của đoàn hệ đích} Thứ hạng trên đoàn hệ phát triển và trên một đoàn hệ đích khác
 không chuyển được sang đoàn hệ dự kiến.
-\item \leadin{Cân nhắc chi phí} Với cùng hoặc tốt hơn độ chính xác, ResNet-1D-TCN chấm một đêm trên CPU một luồng trong khoảng
-14\,s với tổ hợp mười mô hình, đủ nhanh để chạy trên máy tính thông thường.
+\item \leadin{Cân nhắc chi phí} Với cùng hoặc tốt hơn độ chính xác, ResNet-1D-TCN chấm một đêm trên CPU một luồng trong chưa
+đến một phút với tổ hợp mười mô hình, đủ nhanh để chạy trên máy tính thông thường.
 \end{enumerate}
 
 %------------------------------------------------------------------------------

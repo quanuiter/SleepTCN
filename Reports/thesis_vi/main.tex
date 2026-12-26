@@ -27,7 +27,7 @@
 \usepackage[flushleft]{threeparttable}
 \usepackage{xcolor}
 \usepackage{enumitem}
-\usepackage{xurl}
+\usepackage{url}
 \usepackage{titlesec}
 \usepackage{titletoc}
 \usepackage{fancyhdr}
@@ -138,6 +138,8 @@
 \addcontentsline{toc}{chapter}{TÀI LIỆU THAM KHẢO}
 \begingroup
 \small\setstretch{1.15}
+\def\UrlBreakPenalty{10000}\def\UrlBigBreakPenalty{10000}   % giữ mỗi DOI trên một dòng
+\sloppy
 \bibliographystyle{IEEEtranS}   % IEEE, xếp theo alphabet tên tác giả
 \bibliography{references}
 \endgroup

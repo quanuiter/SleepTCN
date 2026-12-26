@@ -37,7 +37,7 @@ seed 42. Thứ hạng quyết định vai trò:
 \begin{itemize}
 \item Trong 220 người đầu tiên: năm bản ghi không nhãn dành cho thí nghiệm thích nghi, 15 bản ghi để kiểm tra kỹ
 thuật, 180 bản ghi tạo thành \emph{mẫu SHHS1 thứ nhất} (tuổi $63.3\pm11.5$; 93 nam và 87 nữ) và 20 bản ghi được
-giữ dự phòng. Mọi phân tích lỗi và can thiệp được phát triển trên mẫu thứ nhất.
+giữ dự phòng. Mọi phân tích lỗi và can thiệp được phát triển trên mẫu 180 người này.
 \item Người xếp hạng 221--720 tạo thành \emph{mẫu SHHS1 giữ lại} (500 người; 249 nam và 251 nữ; tuổi
 $62.8\pm11.5$, từ 40 đến 90). Mẫu này không được dùng cho bất kỳ bước nào trước giao thức xác nhận. Một người (hạng
 490) không có bản ghi trên NSRR và được thay bằng người xếp hạng 721 trước khi xử lý. Cả 500 bản ghi đều qua kiểm tra
@@ -45,7 +45,9 @@ kỹ thuật (giá trị băm của tệp EDF và tệp chú giải, kênh, tầ
 \end{itemize}
 Kênh EEG là C4-A1 ở 125\,Hz. Tín hiệu được lấy mẫu lại liên tục về 100\,Hz trước khi chia epoch, bằng lấy mẫu lại
 đa pha (lên 4, xuống 5, cửa sổ Kaiser $\beta=5$, đệm hằng). Bộ lọc chống răng cưa của bước này là bộ lọc FIR 101 hệ số
-ở 500\,Hz với tần số cắt 50\,Hz; nó làm suy giảm tối đa 0.1\,dB đến 43\,Hz, 3.0\,dB ở 48\,Hz và 6.0\,dB ở 50\,Hz. Bản
+ở 500\,Hz với tần số cắt 50\,Hz; nó làm suy giảm tối đa 0.1\,dB đến 43\,Hz, 3.0\,dB ở 48\,Hz và 6.0\,dB ở 50\,Hz.
+\href{https://sleepdata.org/datasets/shhs/pages/08-equipment-shhs1.md}{Tài liệu thiết bị của NSRR} ghi bộ lọc thông cao phần cứng 0.15\,Hz cho các kênh EEG của SHHS1 và cho biết không thể
+đặt bộ lọc thông thấp khi ghi. Bản
 ghi SHHS1 chỉ gồm đêm nằm trên giường (mẫu giữ lại: 5.5--9.1 giờ, trung vị 8.8 giờ).
 
 \subsection{Sleep-EDF telemetry (đoàn hệ đích thứ hai)}
@@ -393,12 +395,12 @@ khoảng bootstrap nằm hoàn toàn trên 0. Giao thức đánh giá mười ha
 seed 42 và 123, cùng hai nhánh ADAST và đối chứng của nó. Trước suy luận, mọi checkpoint được khôi phục từ lịch sử kho
 mã đã kiểm toán hoặc bản sao lưu đã xác minh và kiểm tra theo giá trị SHA-256 đã ghi. Không chỉ số nào được tính trước khi
 mọi nhánh chạy xong, và chương trình phân tích được commit trước khi chạy và chỉ chạy một lần. Giao thức còn xác định bảy
-phân tích phụ , trong đó có lặp lại ở seed 123, so sánh \El{}$-$\Elc{} với biến thiên giữa seed, ADAST, lỗi N3, \mf\
+phân tích phụ, trong đó có lặp lại ở seed 123, so sánh \El{}$-$\Elc{} với biến thiên giữa seed, ADAST, lỗi N3, \mf\
 chỉ trên các lớp có mặt, thang đầu vào của \Ezb{} và mô tả gộp hai mẫu.
 
 \subsection{Các bản sửa đổi và vai trò của từng phân tích}
 
-Sáu bản sửa đổi sau đó (sáu bản sửa đổi) đều được commit trước khi chạy và mang tính mô tả: chúng không kiểm định giả thuyết và
+Sáu bản sửa đổi sau đó đều được commit trước khi chạy và mang tính mô tả: chúng không kiểm định giả thuyết và
 không diễn giải lại ba giả thuyết xác nhận. Cổng biên độ được phát triển trên chính dữ liệu được báo cáo nên mang tính thăm dò, còn các
 phân tích bổ sung khi đã biết kết quả được ghi là hậu kiểm. Bảng~\ref{tab:roles} liệt kê vai trò của từng phân tích; mã
 commit và dấu thời gian được liệt kê ở Phụ lục~\ref{app:lich-su}.
@@ -461,7 +463,9 @@ bộ mã hóa và mô hình chuỗi; không gồm đọc đĩa, tiền xử lý 
 \leadin{Suy luận cả đêm trên CPU} Hàm suy luận của giao thức xác nhận (mã hóa epoch theo lô 256, chạy mô hình chuỗi trên
 cả đêm, lấy softmax) được đo cho mô hình fold 0, seed 42 của \Edc{} và \Elc{} trên bản ghi giữ lại có độ dài trung vị (932 epoch,
 7.8 giờ), trên một bộ xử lý máy tính xách tay Intel Core i5-13500H (Windows 11, Python 3.11.9, PyTorch 2.5.1 bản CPU): một
-lượt khởi động không tính và năm lượt đo cho mỗi mô hình, xen kẽ thứ tự, với một và bốn luồng.
+lượt khởi động không tính và năm lượt đo cho mỗi mô hình, xen kẽ thứ tự, với một và bốn luồng. Trong một lần đo sau trên cùng máy,
+năm cấu hình \Edc{}, \Ekl{}, \Elc{}, \El{} và \Ezb{} được đo chung với một luồng. Vì thời gian tuyệt đối thay đổi giữa hai lần đo,
+khóa luận so sánh các cấu hình bằng tỷ số so với \Edc{} trong cùng một lần đo.
 
 \leadin{Huấn luyện} Chi phí huấn luyện là thời gian thực của huấn luyện và kiểm định qua mười fold trong chiến dịch seed
 123, với mọi cấu hình huấn luyện tuần tự trên cùng GPU. Bản sửa đổi thứ hai phân rã thời gian này thành số bước tối ưu, đọc từ

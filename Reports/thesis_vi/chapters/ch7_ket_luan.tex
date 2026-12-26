@@ -19,7 +19,7 @@ giải thích được bằng bước lấy mẫu lại, và vượt biến thi�
 \item \leadin{Chuyển giao sang telemetry} Trên telemetry, mô hình đối chứng đạt điểm cao hơn các quy trình lọc thông dải; mức
 kém này đi cùng việc thay bộ mã hóa 15-CNN bằng ResNet-1D, và F1 giảm nhiều nhất ở REM. Cạnh lọc có ích khác nhau giữa hai
 đích, và trong các bộ lọc đã thử, chỉ lọc thông dải đầy đủ không cho điểm thấp hơn đầu vào không lọc ở đích nào.
-\item \leadin{Lỗi N3} Khi chuyển sang SHHS1, mọi quy trình đều phân loại khoảng 72\% epoch N3 thành N2 dù dấu hiệu biên độ vẫn
+\item \leadin{Lỗi N3} Khi chuyển sang SHHS1, mọi quy trình đều phân loại hơn 70\% epoch N3 thành N2 dù dấu hiệu biên độ vẫn
 còn, làm thời lượng N3 bị ước lượng thiếu hơn 40 phút mỗi đêm. Độ bất định của mô hình không chỉ ra các bản ghi bị ảnh hưởng;
 các phương pháp thích nghi đã thử hoặc thất bại hoặc đánh đổi lỗi này với các giai đoạn khác, còn một thống kê biên độ không
 cần nhãn nhận ra được chúng trong phân tích thăm dò.
@@ -53,6 +53,7 @@ lân cận vào bộ mã hóa ResNet-1D, để biết mức kém ở REM có do 
 trên cùng các fold, để đặt chi phí và khả năng chuyển giao của ResNet-1D-TCN vào bối cảnh rộng hơn.
 \item \leadin{Suy luận nhân quả và thời gian thực} Xây dựng biến thể chỉ dùng ngữ cảnh quá khứ (TCN nhân quả) để có thể chấm
 điểm trong lúc ghi, ví dụ cho các thiết bị đeo hoặc kích thích âm thanh theo giai đoạn ngủ.
-\item \leadin{Hoàn thiện ứng dụng} Hỗ trợ thêm kênh, tần số lấy mẫu và định dạng; hiển thị xác suất và mức tin cậy theo epoch;
+\item \leadin{Hoàn thiện ứng dụng} Hỗ trợ thêm kênh, tần số lấy mẫu và định dạng; cảnh báo các bản ghi và epoch cần chuyên
+gia kiểm tra lại;
 và đánh giá khả năng sử dụng với kỹ thuật viên giấc ngủ.
 \end{enumerate}

@@ -223,23 +223,22 @@ của ba cấu hình chính.
 \toprule
 & & & \multicolumn{2}{c}{\textbf{Suy luận}} & \multicolumn{2}{c}{\textbf{Huấn luyện}} \\
 \cmidrule(lr){4-5}\cmidrule(lr){6-7}
-\textbf{Cấu hình} & \textbf{Tham số} & \textbf{GFLOPs} & \textbf{GPU (ms)} & \textbf{CPU (s)} & \textbf{Thời gian} & \textbf{Số bước} \\
+\textbf{Cấu hình} & \textbf{Tham số} & \textbf{GFLOPs} & \textbf{GPU (ms)} & \textbf{CPU} & \textbf{Thời gian} & \textbf{Số bước} \\
 \midrule
-\Edc{} & 248\,630 & 5.74 & 13.43 & 4.31 & 33 giờ 36 phút & 10\,692\,557 \\
-\Ecnn{} & 640\,950 & 5.78 & 12.51 & --- & 14 phút\tnote{c} & --- \\
-\Ekl{} & 1\,085\,578 & 12.20 & 3.58 & 1.38\tnote{b} & 2 giờ 45 phút & 401\,776 \\
-\Elc{} & 1\,085\,578 & 12.20 & 3.57 & 1.38 & 3 giờ 17 phút & 474\,809 \\
-\El{} & 1\,085\,578 & 12.20 & 3.57\tnote{a} & 1.38\tnote{b} & 2 giờ 56 phút & 425\,612 \\
-\Ezb{} & 1\,085\,578 & 12.20 & 3.58 & 1.38\tnote{b} & 2 giờ 25 phút & 344\,928 \\
+\Edc{} & 248\,630 & 5.74 & 13.43 & 1.00$\times$ & 33 giờ 36 phút & 10\,692\,557 \\
+\Ecnn{} & 640\,950 & 5.78 & 12.51 & --- & 14 phút\tnote{b} & --- \\
+\Ekl{} & 1\,085\,578 & 12.20 & 3.58 & 2.91$\times$ & 2 giờ 45 phút & 401\,776 \\
+\Elc{} & 1\,085\,578 & 12.20 & 3.57 & 2.95$\times$ & 3 giờ 17 phút & 474\,809 \\
+\El{} & 1\,085\,578 & 12.20 & 3.57\tnote{a} & 3.00$\times$ & 2 giờ 56 phút & 425\,612 \\
+\Ezb{} & 1\,085\,578 & 12.20 & 3.58 & 2.92$\times$ & 2 giờ 25 phút & 344\,928 \\
 \bottomrule
 \end{tabular}
 \begin{tablenotes}
-\noteitem GPU: độ trễ trên Tesla V100, một chuỗi 100 epoch, fold 0, seed 42. CPU: một mô hình fold, đêm 932 epoch, một
-luồng (Intel Core i5-13500H). Huấn luyện: thời gian thực qua mười fold, seed 123, cùng GPU. GFLOPs: một lượt lan truyền
+\noteitem GPU: độ trễ trên Tesla V100, một chuỗi 100 epoch, fold 0, seed 42. CPU: tốc độ so với \Edc{} của một mô hình fold, đêm
+932 epoch, một luồng (Intel Core i5-13500H), đo chung trong một lần (Bảng~\ref{tab:cpu}). Huấn luyện: thời gian thực qua mười fold, seed 123, cùng GPU. GFLOPs: một lượt lan truyền
 xuôi cho một chuỗi 100 epoch. ---: không đo hoặc không tổng hợp.
 \item[a] Không đo riêng: \El{} dùng đúng mạng của \Elc{}, và \Ekl{}, \Elc{}, \Ezb{} chênh nhau tối đa 0.01\,ms.
-\item[b] Giá trị của \Elc{}: trong một lần đo sau trên cùng bộ xử lý, thời gian của \Ekl{}, \El{} và \Ezb{} nằm trong 1.5\% so với \Elc{}.
-\item[c] Chỉ mô hình chuỗi; \Ecnn{} dùng lại bộ mã hóa của \Edc{}.
+\item[b] Chỉ mô hình chuỗi; \Ecnn{} dùng lại bộ mã hóa của \Edc{}.
 \end{tablenotes}
 \end{threeparttable}
 \end{table}
@@ -253,9 +252,10 @@ xuôi cho một chuỗi 100 epoch. ---: không đo hoặc không tổng hợp.
     \label{fig:speedup}
 \end{figure}
 
-Trên CPU, một mô hình fold chấm một đêm 932 epoch trong 4.31\,s với \Edc{} và 1.38\,s với \Elc{} khi dùng một luồng, và 1.75\,s
-so với 0.55\,s khi dùng bốn luồng (Bảng~\ref{tab:cpu}); tỷ số giữa hai mô hình ổn định ở khoảng 3.1--3.2 lần. Tổ hợp mười
-mô hình \Elc{} vì vậy chấm một đêm trong khoảng 14\,s với một luồng, không cần GPU.
+Trên CPU, một mô hình fold của \Elc{} chấm một đêm 932 epoch nhanh hơn \Edc{} khoảng ba lần: 3.13 lần với một luồng và 3.18 lần
+với bốn luồng ở lần đo thứ nhất, 2.95 lần ở lần đo thứ hai (Bảng~\ref{tab:cpu}). Ở lần thứ hai, máy chạy chậm hơn 3.7--3.9 lần,
+nên chỉ tỷ số trong cùng một lần đo là so sánh được, còn thời gian tuyệt đối thì không. Ngay cả ở lần đo chậm hơn, tổ hợp mười
+mô hình \Elc{} chấm một đêm trong chưa đến một phút với một luồng, không cần GPU.
 
 \begin{table}[!htbp]
 \centering
@@ -264,13 +264,21 @@ mô hình \Elc{} vì vậy chấm một đêm trong khoảng 14\,s với một l
 \small
 \begin{tabular}{llrrr}
 \toprule
-\textbf{Luồng} & \textbf{Cấu hình} & \textbf{Thời gian (s)} & \textbf{Epoch/giây} & \textbf{\Edc{} / \Elc{}} \\
+\textbf{Luồng} & \textbf{Cấu hình} & \textbf{Thời gian (s)} & \textbf{Epoch/giây} & \textbf{Nhanh hơn \Edc{} (lần)} \\
 \midrule
+\multicolumn{5}{l}{\textit{Lần đo thứ nhất}} \\
 1 & \Edc{} & 4.31 [4.27, 4.34] & 216 & \\
 1 & \Elc{} & 1.38 [1.35, 1.39] & 676 & 3.13 \\
 \addlinespace
 4 & \Edc{} & 1.75 [1.74, 1.86] & 534 & \\
 4 & \Elc{} & 0.55 [0.54, 0.57] & 1\,699 & 3.18 \\
+\midrule
+\multicolumn{5}{l}{\textit{Lần đo thứ hai, năm cấu hình đo chung}} \\
+1 & \Edc{} & 16.08 [15.58, 17.97] & 58 & \\
+1 & \Ekl{} & 5.52 [5.40, 5.56] & 169 & 2.91 \\
+1 & \Elc{} & 5.45 [5.37, 5.62] & 171 & 2.95 \\
+1 & \El{} & 5.37 [5.23, 5.56] & 174 & 3.00 \\
+1 & \Ezb{} & 5.50 [5.39, 5.59] & 169 & 2.92 \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -511,7 +519,8 @@ $1.8\times10^{-18}$).
 \end{tabular*}
 \begin{tablenotes}
 \noteitem GT: giả thuyết. Khoảng: bootstrap theo cụm đối tượng. T/H/K: số người có chênh lệch dương/bằng 0/âm. Mẫu 1:
-ước lượng ở seed 42 trên mẫu SHHS1 thứ nhất. ba giả thuyết xác nhận dùng seed 42 và họ Holm ba giả thuyết; seed 123 là phân tích phụ lặp lại ở seed 123.
+ước lượng ở seed 42 trên mẫu SHHS1 thứ nhất. Ba giả thuyết xác nhận dùng seed 42 và họ Holm gồm ba giả thuyết; seed 123 là
+phân tích phụ.
 \end{tablenotes}
 \end{threeparttable}
 \end{table}
@@ -535,7 +544,8 @@ như sau:
 \begin{itemize}
 \item \leadin{\mf\ chỉ trên lớp có mặt} 39 trên 500 người thiếu ít nhất một lớp tham chiếu (N1: 16, N3: 34, REM: 21).
 Khi \mf\ chỉ lấy trung bình trên các lớp có mặt trong nhãn tham chiếu của từng người, cả ba đối chiếu vẫn được xác
-nhận: 0.0482, 0.0296 và 0.0535 (Holm $p\le3.7\times10^{-22}$).
+nhận: 0.0482 (\ci\ [0.0416, 0.0549]), 0.0296 ([0.0231, 0.0359]) và 0.0535 ([0.0476, 0.0595]), với Holm
+$p\le3.7\times10^{-22}$.
 \item \leadin{thang đầu vào của \Ezb{}} Trong cửa sổ đánh giá, độ lệch chuẩn trung vị theo bản ghi của đầu vào \Ezb{} là 0.992
 (khoảng tứ phân vị 0.855--1.000) trên mẫu giữ lại, so với 0.77 trên Sleep-EDF.
 \item \leadin{mô tả gộp} Gộp hai mẫu SHHS1 (680 người) cho ước lượng gần với từng mẫu: 0.0452, 0.0288 và 0.0504 cho
@@ -576,7 +586,10 @@ Trên dữ liệu đích, biến thiên huấn luyện cùng bậc với một s
 seed của cùng một cấu hình chênh nhau 0.005--0.020 về \mf\ trung bình theo đối tượng trên mẫu giữ lại, trong khi trên
 Sleep-EDF chúng gần như không đổi (Bảng~\ref{tab:edf-seeds}). Năm seed của \El{} trải từ 0.5634 đến 0.5822 (trung bình 0.5720,
 độ lệch chuẩn 0.0077; chênh lệch cặp lớn nhất 0.0189) và năm seed của \Ekl{} từ 0.5041 đến 0.5321 (độ lệch chuẩn 0.0103;
-chênh lệch lớn nhất 0.0279), nên hai dải không chồng lên nhau. Chín trên mười chênh lệch cặp giữa các seed \El{} có khoảng
+chênh lệch lớn nhất 0.0279), nên hai dải không chồng lên nhau (các chênh lệch được tính từ điểm chưa làm tròn). Trong ba
+giả thuyết xác nhận, \Elc{}$-$\Ezb{} kém bền nhất trước biến thiên huấn luyện: ở seed 123 nó là 0.0129, nằm trong khoảng dao động
+của \El{}, còn \Elc{}$-$\Edc{} (0.0375) và \Elc{}$-$\Ekl{} (0.0270) vượt khoảng đó, dù \Elc{}$-$\Ekl{} không vượt khoảng dao động của
+\Ekl{}. Chín trên mười chênh lệch cặp giữa các seed \El{} có khoảng
 không chứa 0, tức là khác biệt giữa các seed là thật đối với những người này, không phải nhiễu lấy mẫu
 (Bảng~\ref{tab:seeds-e4}).
 
@@ -634,9 +647,10 @@ dạng khóa luận khuyến nghị dùng thay cho \Elc{}.
 \begin{figure}[!htbp]
     \centering
     \includegraphics[width=\textwidth]{fig_seeds.pdf}
-    \caption[{Điểm của mọi cấu hình và seed huấn luyện}]{\textbf{Điểm của mọi cấu hình và seed huấn luyện.} (a) \mf\ gộp ngoài fold trên Sleep-EDF. (b) \mf\
+    \caption[{Điểm theo cấu hình và seed huấn luyện}]{\textbf{Điểm theo cấu hình và seed huấn luyện.} (a) \mf\ gộp ngoài fold trên Sleep-EDF. (b) \mf\
     trung bình theo đối tượng của tổ hợp mười mô hình trên mẫu SHHS1 giữ lại; \Ecnn{} không được đánh giá trên mẫu giữ lại.
-    Mỗi điểm là một lần huấn luyện đủ mười fold; \Ekl{} và \El{} có năm seed. Thanh xám nối điểm thấp nhất và cao nhất. Cả hai trục ngang trải 0.09. \nguon{nhóm thực hiện}}
+    Mỗi điểm là một lần huấn luyện đủ mười fold; \Ekl{} và \El{} có năm seed. Thanh xám nối điểm thấp nhất và cao nhất. Cả hai trục ngang trải 0.09.
+    Điểm của \Ers{}, \Ehp{} và \Elp{} có trong Bảng~\ref{tab:edges}. \nguon{nhóm thực hiện}}
     \label{fig:seeds}
 \end{figure}
 
@@ -1082,7 +1096,7 @@ bootstrap theo cụm đối tượng. \nguon{nhóm thực hiện}}
 \subsection{Hệ quả trên các chỉ số giấc ngủ}
 
 Xét theo các chỉ số giấc ngủ của \Edc{}, \Elc{} và \El{} (hậu kiểm, trong cửa sổ đánh giá; Bảng~\ref{tab:sleep-params}), cả ba quy trình
-đều đánh giá thấp thời lượng N3 trên mẫu giữ lại 42--45 phút mỗi đêm so với trung bình tham chiếu 62 phút, với ICC(A,1) chỉ
+đều đánh giá thấp thời lượng N3 trên mẫu giữ lại 42--45 phút mỗi đêm (43.7 phút với \Elc{} ở seed 42) so với trung bình tham chiếu 62 phút, với ICC(A,1) chỉ
 0.24--0.29 qua hai seed. Phần N3 bị mất chủ yếu chuyển sang N2, trong khi N1 và REM bị ước lượng thừa. Tổng thời gian ngủ được
 \Elc{} và \El{} ước lượng lệch trung bình 3--8 phút (ICC 0.76--0.77) nhưng bị \Edc{} ước lượng cao 35--37 phút. Trên telemetry, nơi N3
 không bị bỏ sót, thời lượng N3 lệch so với tham chiếu từ $+5$ đến $+10$ phút và ICC của TST đạt 0.82--0.88. Lỗi này không chỉ
@@ -1230,7 +1244,7 @@ AdaBN & 0.4570 [0.4458, 0.4681] & 0.5104 & 0.6054 & 0.4497 & 0.7125 & 0.2671 & 0
 \section{Các cách sửa lỗi N3}
 \label{sec:kq-can-thiep}
 
-Bảng~\ref{tab:interventions} tóm tắt mọi cách sửa đã thử, mỗi cách so với đối chứng tương ứng. Không cách nào giải quyết
+Bảng~\ref{tab:interventions} tóm tắt mọi cách sửa đã thử, mỗi cách so với đối chứng tương ứng. Không cách nào trong số này giải quyết
 trọn vẹn lỗi N3 mà không gây hại ở nơi khác.
 
 \begin{table}[!htbp]
@@ -1240,32 +1254,33 @@ trọn vẹn lỗi N3 mà không gây hại ở nơi khác.
 \footnotesize
 \setlength{\tabcolsep}{3pt}
 \begin{threeparttable}
-\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{2.7cm}>{\raggedright\arraybackslash}p{1.8cm}llrrY@{}}
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{2.4cm}>{\raggedright\arraybackslash}p{1.8cm}>{\raggedright\arraybackslash}p{1.9cm}rrY@{}}
 \toprule
-& & & & \multicolumn{2}{c}{$\boldsymbol{\Delta}$} & \\
-\cmidrule(lr){5-6}
-\textbf{Can thiệp} & \textbf{Dữ liệu đích} & \textbf{Mô hình} & \textbf{Mẫu} & \textbf{\mf\ (\ci)} & \textbf{N3 R} & \textbf{Ghi chú} \\
+& & & \multicolumn{2}{c}{$\boldsymbol{\Delta}$} & \\
+\cmidrule(lr){4-5}
+\textbf{Can thiệp} & \textbf{Dữ liệu đích} & \textbf{Mô hình, mẫu} & \textbf{\mf\ (\ci)} & \textbf{N3 R} & \textbf{Ghi chú} \\
 \midrule
-Hệ số đầu vào $\times$1.5 & Không & \El{} s42 & Giữ lại & $-$0.001 [$-$0.010, 0.008] & $+$0.082 & Hệ số lớn hơn chuyển N3 sang thức \\
+Hệ số đầu vào $\times$1.5 & Không & \El{} s42, giữ lại & $-$0.001 [$-$0.010, 0.008] & $+$0.082 & Hệ số lớn hơn chuyển N3 sang thức \\
 \rowgap
-AdaBN & Epoch không nhãn & \El{} s42 & Giữ lại & $-$0.121 [$-$0.130, $-$0.112] & $+$0.009 & F1 của W và REM giảm \\
+AdaBN & Epoch không nhãn & \El{} s42, giữ lại & $-$0.121 [$-$0.130, $-$0.112] & $+$0.009 & F1 của W và REM giảm \\
 \rowgap
-Tiên nghiệm EM & 500 đêm không nhãn & \Elc{} s123 & Giữ lại & $-$0.043\tnote{a} & $-$0.112 & Tiên nghiệm N3 0.03, tỷ lệ thật 0.13 \\
+Tiên nghiệm EM & 500 đêm không nhãn & \Elc{} s123, giữ lại & $-$0.043\tnote{a} & $-$0.112 & Tiên nghiệm N3 0.03, tỷ lệ thật 0.13 \\
 \rowgap
-Trọng số lớp & Không & \Elc{} s123 & Thứ nhất & $-$0.002 [$-$0.005, 0.002] & $+$0.088 & Độ thu hồi N2 giảm \\
+Trọng số lớp & Không & \Elc{} s123, thứ nhất & $-$0.002 [$-$0.005, 0.002] & $+$0.088 & Độ thu hồi N2 giảm \\
 \rowgap
-ADAST & Đêm không nhãn & Toàn nguồn & Giữ lại & $+$0.043 [0.037, 0.048] & $+$0.380 & $-$0.036 so với \El{}; F1 N1 $-$0.019 \\
+ADAST & Đêm không nhãn & Toàn nguồn, giữ lại & $+$0.043 [0.037, 0.048] & $+$0.380 & $-$0.036 so với \El{}; F1 N1 $-$0.019, N2 $-$0.045, REM $-$0.057 \\
 \rowgap
-Quy tắc biên độ\tnote{b} & Biên độ epoch & \El{} s42 & Giữ lại & $+$0.053 [0.048, 0.059] & $+$0.558 & Sleep-EDF $-$0.028, telemetry $-$0.077 \\
+Quy tắc biên độ\tnote{b} & Biên độ epoch & \El{} s42, giữ lại & $+$0.053 [0.048, 0.059] & $+$0.558 & Sleep-EDF $-$0.028, telemetry $-$0.077 \\
 \rowgap
-Quy tắc có cổng\tnote{b} & Biên độ epoch & \El{} s42 & Giữ lại & $+$0.038 [0.033, 0.043] & $+$0.325 & Sleep-EDF $-$0.001, telemetry $-$0.010 \\
+Quy tắc có cổng\tnote{c} & Biên độ epoch & \El{} s42, giữ lại & $+$0.038 [0.033, 0.043] & $+$0.325 & Sleep-EDF $-$0.001, telemetry $-$0.010 \\
 \bottomrule
 \end{tabularx}
 \begin{tablenotes}
 \noteitem $\Delta$: can thiệp trừ đối chứng, về \mf\ trung bình theo đối tượng và độ thu hồi N3 gộp. Giữ lại: 500 người SHHS1;
 thứ nhất: 180. s42, s123: seed 42, seed 123.
 \item[a] EM được báo cáo không kèm khoảng.
-\item[b] Hai quy tắc biên độ được phát triển trên chính các đoàn hệ này và mang tính thăm dò.
+\item[b] Được xác định trong bản sửa đổi thứ ba trước khi chạy; mang tính mô tả.
+\item[c] Được phát triển trên chính các đoàn hệ này; mang tính thăm dò.
 \end{tablenotes}
 \end{threeparttable}
 \end{table}
@@ -1441,10 +1456,16 @@ chỉ để minh họa; mọi kết luận của khóa luận dựa trên các p
 
 \subsection{Ba màn hình}
 
+Khi mở, ứng dụng chiếu một phần giới thiệu gồm năm phần: tín hiệu EEG theo thời gian thực, đặc điểm EEG của năm giai đoạn, toàn
+bộ epoch cần phân loại của bản ghi, tốc độ suy luận đo được và số epoch không khớp nhãn chuyên gia. Người xem có thể bỏ qua phần
+này để vào thẳng ba màn hình. Giao diện có tiếng Việt và tiếng Anh, đổi bằng một nút trên thanh đầu trang.
+
 Mỗi câu hỏi có một màn hình. Trang sóng EEG, phổ đồ và các hypnogram của hai màn đầu dùng chung một trục thời gian, nên một vị
 trí trong đêm luôn thẳng hàng ở mọi biểu đồ. Ví dụ trong các hình dưới đây là bản ghi SC4412E với mô hình của fold đầu tiên, seed 123.
+Các ảnh được chụp ở phiên bản giao diện trước, khi ba màn hình lần lượt mang tên ``Mô hình chấm gì?'', ``Sai ở đâu?'' và ``Kết quả
+từ đâu ra?''; thanh đầu trang và các nút điều khiển trong ảnh khác với phiên bản hiện tại.
 
-\leadin{Mô hình chấm gì} Màn thứ nhất (Hình~\ref{fig:demo-cham}) đi từ tín hiệu tới kết quả. Trang EEG gốc ở trên cùng có nền là
+\leadin{Phân loại toàn đêm} Màn thứ nhất (Hình~\ref{fig:demo-cham}) đi từ tín hiệu tới kết quả. Trang EEG gốc ở trên cùng có nền là
 giai đoạn mô hình dự đoán. Bên dưới là phổ đồ tính bằng phương pháp Welch cho từng epoch, hypnogram dự đoán, năm xác suất theo
 thời gian và thời lượng của từng giai đoạn. Khi phát, hypnogram được vẽ dần từ đầu đến cuối đêm. Đây là bản phát lại dự đoán đã
 tính trên cả đêm, không phải chấm theo thời gian thực, vì cả hai mô hình đều dùng ngữ cảnh tương lai.
@@ -1452,11 +1473,11 @@ tính trên cả đêm, không phải chấm theo thời gian thực, vì cả h
 \begin{figure}[!htb]
     \centering
     \includegraphics[width=\textwidth]{demo_cham.png}
-    \caption[{Màn hình ``Mô hình chấm gì?'' của ứng dụng minh họa}]{\textbf{Màn hình ``Mô hình chấm gì?'' của ứng dụng minh họa.} Bản ghi SC4412E đang được phát với dự đoán của \Elc{}. Màu nền của trang sóng và màu hypnogram là giai đoạn dự đoán; thời lượng ở bên phải tính tới vị trí đang phát. \nguon{nhóm thực hiện, dữ liệu từ Sleep-EDF~\cite{kemp2000sleepEDF,physionetSleepEDF}}}
+    \caption[{Màn hình ``Phân loại toàn đêm'' của ứng dụng minh họa}]{\textbf{Màn hình ``Phân loại toàn đêm'' của ứng dụng minh họa.} Bản ghi SC4412E đang được phát với dự đoán của \Elc{}. Màu nền của trang sóng và màu hypnogram là giai đoạn dự đoán; thời lượng ở bên phải tính tới vị trí đang phát. \nguon{nhóm thực hiện, dữ liệu từ Sleep-EDF~\cite{kemp2000sleepEDF,physionetSleepEDF}}}
     \label{fig:demo-cham}
 \end{figure}
 
-\leadin{Sai ở đâu} Màn thứ hai (Hình~\ref{fig:demo-sai}) đặt hypnogram của chuyên gia phía trên hypnogram của \Elc{} và \Edc{}. Epoch
+\leadin{Đối chiếu chuyên gia} Màn thứ hai (Hình~\ref{fig:demo-sai}) đặt hypnogram của chuyên gia phía trên hypnogram của \Elc{} và \Edc{}. Epoch
 khớp có màu trung tính. Epoch lệch có màu đỏ cam, nối từ mức chuyên gia chấm tới mức mô hình chấm. Bên phải là tỷ lệ khớp và các
 kiểu nhầm nhiều nhất của từng mô hình; chọn một kiểu nhầm sẽ đưa người xem qua từng epoch thuộc kiểu đó, kèm sóng EEG và năm xác
 suất của cả hai mô hình. Trong bản ghi ở Hình~\ref{fig:demo-sai}, \Edc{} khớp chuyên gia nhiều hơn \Elc{} (82.7\% so với 80.3\% số
@@ -1466,11 +1487,11 @@ hạng mô hình từ một đêm.
 \begin{figure}[!htb]
     \centering
     \includegraphics[width=\textwidth]{demo_sai.png}
-    \caption[{Màn hình ``Sai ở đâu?'' của ứng dụng minh họa}]{\textbf{Màn hình ``Sai ở đâu?'' của ứng dụng minh họa.} Bản ghi SC4412E tại một epoch chuyên gia chấm N2, \Elc{} chấm REM và \Edc{} chấm N2. Màu đỏ cam đánh dấu các epoch lệch; vạch đậm là mức chuyên gia chấm. \nguon{nhóm thực hiện, dữ liệu từ Sleep-EDF~\cite{kemp2000sleepEDF,physionetSleepEDF}}}
+    \caption[{Màn hình ``Đối chiếu chuyên gia'' của ứng dụng minh họa}]{\textbf{Màn hình ``Đối chiếu chuyên gia'' của ứng dụng minh họa.} Bản ghi SC4412E tại một epoch chuyên gia chấm N2, \Elc{} chấm REM và \Edc{} chấm N2. Màu đỏ cam đánh dấu các epoch lệch; vạch đậm là mức chuyên gia chấm. \nguon{nhóm thực hiện, dữ liệu từ Sleep-EDF~\cite{kemp2000sleepEDF,physionetSleepEDF}}}
     \label{fig:demo-sai}
 \end{figure}
 
-\leadin{Kết quả từ đâu ra} Màn thứ ba (Hình~\ref{fig:demo-trong}) cho cùng một epoch đi song song qua hai mô hình theo bốn bước: tín
+\leadin{Quá trình suy luận} Màn thứ ba (Hình~\ref{fig:demo-trong}) cho cùng một epoch đi song song qua hai mô hình theo bốn bước: tín
 hiệu vào, rút đặc trưng, nhìn ngữ cảnh và chọn giai đoạn. Các hình là kích hoạt thật, được ghi lại trong lúc mô hình chạy mà
 không thay đổi mô hình. Độ đậm được co giãn riêng cho từng lớp nên không so sánh được giữa các lớp. Màn hình này mô tả đường đi
 của tín hiệu, không phải bằng chứng nhân quả cho quyết định của mô hình.
@@ -1478,7 +1499,7 @@ của tín hiệu, không phải bằng chứng nhân quả cho quyết định 
 \begin{figure}[!htb]
     \centering
     \includegraphics[width=\textwidth]{demo_trong.png}
-    \caption[{Màn hình ``Kết quả từ đâu ra?'' của ứng dụng minh họa}]{\textbf{Màn hình ``Kết quả từ đâu ra?'' của ứng dụng minh họa.} Cùng epoch với Hình~\ref{fig:demo-sai}. Hàng trên: \Elc{} nhận tín hiệu đã lọc, đường bậc thang là trường tiếp nhận của TCN. Hàng dưới: \Edc{} nhận ba epoch gốc, qua 15 CNN rồi BiLSTM hai chiều. \nguon{nhóm thực hiện, dữ liệu từ Sleep-EDF~\cite{kemp2000sleepEDF,physionetSleepEDF}}}
+    \caption[{Màn hình ``Quá trình suy luận'' của ứng dụng minh họa}]{\textbf{Màn hình ``Quá trình suy luận'' của ứng dụng minh họa.} Cùng epoch với Hình~\ref{fig:demo-sai}. Hàng trên: \Elc{} nhận tín hiệu đã lọc, đường bậc thang là trường tiếp nhận của TCN. Hàng dưới: \Edc{} nhận ba epoch gốc, qua 15 CNN rồi BiLSTM hai chiều. \nguon{nhóm thực hiện, dữ liệu từ Sleep-EDF~\cite{kemp2000sleepEDF,physionetSleepEDF}}}
     \label{fig:demo-trong}
 \end{figure}
 
@@ -1513,6 +1534,6 @@ Trên Sleep-EDF, các thay đổi kiến trúc không cho lợi ích phát hiệ
 rẻ hơn mô hình đối chứng khoảng mười lần khi huấn luyện và ba lần khi suy luận. Trên SHHS1, lọc thông dải cho lợi ích lớn, được
 xác nhận trên 500 người giữ lại, vượt biến thiên giữa năm seed, chủ yếu đến từ cạnh thông thấp và không giải thích được bằng bước
 lấy mẫu lại. Trên telemetry, mô hình đối chứng tốt hơn, mức kém đi cùng việc thay bộ mã hóa, và cạnh thông cao mới là cạnh có ích.
-Ở mọi quy trình, khoảng 72\% epoch N3 của SHHS1 bị chấm thành N2 dù dấu hiệu biên độ vẫn còn; các can thiệp thích nghi hoặc thất
+Ở mọi quy trình, hơn 70\% epoch N3 của SHHS1 bị chấm thành N2 dù dấu hiệu biên độ vẫn còn; các can thiệp thích nghi hoặc thất
 bại hoặc đánh đổi lỗi này với các giai đoạn khác, còn một thống kê biên độ không cần nhãn nhận ra được bản ghi bị ảnh hưởng trong
 phân tích thăm dò.
