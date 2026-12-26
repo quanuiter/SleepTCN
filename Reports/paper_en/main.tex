@@ -24,7 +24,7 @@
 \usepackage[section]{placeins}
 \usepackage{xcolor}
 \usepackage{enumitem}
-\usepackage{xurl}
+\usepackage{url}
 \usepackage{xr-hyper}
 \usepackage{hyperref}
 \externaldocument[SM-]{supplement}[SleepTCN_Supplement_EN.pdf]
@@ -175,7 +175,8 @@ amplitude normalisation within the new pipeline. We then asked whether the resul
 hold on another cohort, using the Sleep Heart Health Study (SHHS) as the main target and confirming
 its result on held-out participants under a protocol committed before their data were processed.
 
-Our contributions are as follows.
+This paper is an empirical evaluation of established components, not a proposal for a new architecture. Its
+contributions are as follows.
 \begin{enumerate}[label=(\arabic*)]
 \item \textbf{Reproduction and a controlled comparison.} The reimplemented baseline came within 0.0072
 of the published Sleep-EDF \mf. Within the same folds and protocol, the ResNet-1D-TCN with band-pass
@@ -249,11 +250,12 @@ reference labels, it is a benchmark convention rather than a deployable rule.
 Among the first 220, five unlabelled recordings served for adaptation experiments, 15 as a technical
 gate, 180 as the \emph{first SHHS1 sample} (age $63.3\pm11.5$ years; 93 men and 87 women) and 20 were
 held in reserve; all
-analyses of errors and interventions were developed on it. The participants ranked 221--720 formed
+analyses of errors and interventions were developed on this 180-participant sample. The participants ranked 221--720 formed
 the \emph{holdout SHHS1 sample} (500 participants; age $62.8\pm11.5$ years; 249 men and 251 women),
 used for no earlier step. The EEG channel is C4-A1 at 125\,Hz, resampled to 100\,Hz with a polyphase
 anti-aliasing filter before epoching. This filter attenuates by at most 0.1\,dB up to 43\,Hz, by 3.0\,dB at
-48\,Hz and by 6.0\,dB at 50\,Hz.
+48\,Hz and by 6.0\,dB at 50\,Hz. The \href{https://sleepdata.org/datasets/shhs/pages/08-equipment-shhs1.md}{NSRR equipment notes} list a 0.15\,Hz hardware high-pass filter for the
+SHHS1 EEG channels and state that no low-pass filter could be set at acquisition.
 
 \textbf{Sleep-EDF telemetry (second target).} The telemetry subset of Sleep-EDF Expanded contains 44
 recordings of 22 adults with mild difficulty falling asleep, recorded on two nights in a study of
@@ -366,7 +368,7 @@ sample exceeded $\pm800\,\mu$V after filtering, so its inputs were bitwise ident
 was not trained beyond one audit fold (Supplementary Table~\ref{SM-tab:sup_variants}).}
 \label{tab:configs}
 \small
-\begin{tabularx}{\textwidth}{llYY}
+\begin{tabularx}{\textwidth}{l>{\raggedright\arraybackslash}p{4.9cm}lY}
 \toprule
 \textbf{ID} & \textbf{Signal condition} & \textbf{Epoch encoder} & \textbf{Sequence model and role} \\
 \midrule
@@ -377,6 +379,9 @@ E3 & Band-pass + clip + $\div100$ & ResNet-1D & TCN; confirmatory configuration 
 E4 & Band-pass only & ResNet-1D & TCN; recommended form, without fixed scaling \\
 E6 & Band-pass + clip + $z$-score & ResNet-1D & TCN; record-wise normalisation \\
 E6R & Band-pass + clip + 90-min $z$-score & ResNet-1D & TCN; windowed normalisation \\
+E4HP & 0.5\,Hz high-pass only & ResNet-1D & TCN; separation of the filter edges (Section~\ref{sec:m-edges}) \\
+E4LP & 30\,Hz low-pass only & ResNet-1D & TCN; separation of the filter edges (Section~\ref{sec:m-edges}) \\
+E2RS & Unfiltered, passed through the SHHS1 resampling chain & ResNet-1D & TCN; resampling control (Section~\ref{sec:m-resampling}) \\
 \bottomrule
 \end{tabularx}
 \end{table}
@@ -443,7 +448,8 @@ Revision & Placebo/temazepam split, sleep parameters, age/sex/AHI subgroups, tel
 
 Inference was timed on one Tesla V100 for one synthetic 100-epoch sequence (median of 300 passes),
 and whole-night inference on a laptop processor (Intel Core i5-13500H) for one fold model and the
-holdout recording of median length (932 epochs). Training cost is the wall-clock time of training and
+holdout recording of median length (932 epochs), reported relative to E0 because absolute times on that machine
+varied between sessions (Supplementary Section S9). Training cost is the wall-clock time of training and
 validation over ten folds in the seed-123 run, with every configuration trained sequentially on the
 same GPU, decomposed into optimiser steps and time per step (Supplementary Section S6).
 
@@ -474,6 +480,7 @@ specified (A5) but not performed, because the raw ISRUC recordings have an incon
 scale and subject-specific hardware filters (Supplementary Section S11).
 
 \subsection{Separation of the filter edges}
+\label{sec:m-edges}
 
 To locate the effect of band-pass filtering, amendment A4 trains two further ResNet-1D-TCN
 configurations with one edge of the same filter: high-pass at 0.5\,Hz only (E4HP) and low-pass at
@@ -484,6 +491,7 @@ interval above zero. The Sleep-EDF test folds of the 40 runs were evaluated once
 passed validation (Supplementary Section~S12).
 
 \subsection{Resampling control and further seeds of the unfiltered model}
+\label{sec:m-resampling}
 
 SHHS1 is recorded at 125\,Hz and passes a polyphase anti-aliasing filter on its way to 100\,Hz, whereas Sleep-EDF
 is recorded at 100\,Hz. Amendment A6 therefore trains the unfiltered configuration on Sleep-EDF passed through the
@@ -550,8 +558,8 @@ SleePyCo~\cite{lee2024sleepyco} & 0.790 & 0.846 & 0.787 & \\
 The ResNet-1D-TCN pipelines have $4.37\times$ the parameters and $2.1\times$ the floating-point
 operations of E0 (122 versus 57 MFLOPs per epoch) but ran $3.76\times$ faster in the GPU benchmark
 (Table~\ref{tab:cost}), because E0 runs fifteen small CNNs one after another; E1, which keeps the fifteen CNN branches, gained only
-$1.07\times$. One fold model scored a 932-epoch night on one processor thread in 4.31\,s for E0 and
-1.38\,s for E3, so a ten-model E3 ensemble scores a night in about 14\,s without a GPU. Training and
+$1.07\times$. On one processor thread, one E3 fold model scored a 932-epoch night about three times faster than
+E0 ($3.13\times$ and $2.95\times$ in two sessions; Supplementary Section S9). Training and
 validating all ten folds took 33\,h\,36\,min for E0 and 3\,h\,17\,min for E3. The difference arises
 because E0 trains sixteen networks per fold and needed $22.5\times$ as many optimiser steps, although
 each of its steps was cheaper (6.7 versus 16.1\,ms); it is a property of the two pipelines as
@@ -560,24 +568,23 @@ specified, not of per-step efficiency (Supplementary Table~\ref{SM-tab:sup_a2_co
 \begin{table}[t]
 \centering
 \caption{Computational cost. GPU latency: Tesla V100, batch of one 100-epoch sequence, fold 0 and
-seed 42. CPU: one fold model, 932-epoch night, one thread (Intel Core i5-13500H). Training:
+seed 42. CPU: speed relative to E0 for one fold model, a 932-epoch night and one thread (Intel Core i5-13500H), with all
+five configurations timed in one session (Supplementary Section S9); E1 was not timed. Training:
 wall-clock time over ten folds, seed 123, same GPU; E1 reuses the E0 encoder. GFLOPs: forward pass of
 one 100-epoch sequence, counted post hoc from the architecture (one multiply--accumulate = 2 FLOPs).
-$^a$Not timed separately: E4 uses the network of E3, and E2, E3 and E6 differed by at most 0.01\,ms.
-$^b$Value of E3: in a later session on the same processor (which ran 3.7 times slower overall) E2, E4
-and E6 took within 1.5\% of the time of E3.}
+$^a$Not timed separately: E4 uses the network of E3, and E2, E3 and E6 differed by at most 0.01\,ms.}
 \label{tab:cost}
 \small
 \begin{tabular}{lrrrrrr}
 \toprule
-\textbf{ID} & \textbf{Parameters} & \textbf{GFLOPs} & \textbf{GPU (ms)} & \textbf{CPU night (s)} & \textbf{Training} & \textbf{Optimiser steps} \\
+\textbf{ID} & \textbf{Parameters} & \textbf{GFLOPs} & \textbf{GPU (ms)} & \textbf{CPU speed} & \textbf{Training} & \textbf{Optimiser steps} \\
 \midrule
-E0 & 248{,}630 & 5.74 & 13.43 & 4.31 & 33 h 36 min & 10{,}692{,}557 \\
+E0 & 248{,}630 & 5.74 & 13.43 & $1.00\times$ & 33 h 36 min & 10{,}692{,}557 \\
 E1 & 640{,}950 & 5.78 & 12.51 & --- & 14 min (sequence only) & --- \\
-E2 & 1{,}085{,}578 & 12.20 & 3.58 & 1.38$^b$ & 2 h 45 min & 401{,}776 \\
-E3 & 1{,}085{,}578 & 12.20 & 3.57 & 1.38 & 3 h 17 min & 474{,}809 \\
-E4 & 1{,}085{,}578 & 12.20 & 3.57$^a$ & 1.38$^b$ & 2 h 56 min & 425{,}612 \\
-E6 & 1{,}085{,}578 & 12.20 & 3.58 & 1.38$^b$ & 2 h 25 min & 344{,}928 \\
+E2 & 1{,}085{,}578 & 12.20 & 3.58 & $2.91\times$ & 2 h 45 min & 401{,}776 \\
+E3 & 1{,}085{,}578 & 12.20 & 3.57 & $2.95\times$ & 3 h 17 min & 474{,}809 \\
+E4 & 1{,}085{,}578 & 12.20 & 3.57$^a$ & $3.00\times$ & 2 h 56 min & 425{,}612 \\
+E6 & 1{,}085{,}578 & 12.20 & 3.58 & $2.92\times$ & 2 h 25 min & 344{,}928 \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -588,7 +595,11 @@ E6 & 1{,}085{,}578 & 12.20 & 3.58 & 1.38$^b$ & 2 h 25 min & 344{,}928 \\
 On the first SHHS1 sample, E3 exceeded E0 by 0.0412 (\ci\ [0.0314, 0.0512]), E6 by 0.0274 and E2 by
 0.0475 in subject-mean \mf. On the 500 holdout participants all three pre-specified hypotheses were
 confirmed, with estimates close to those of the first sample (Table~\ref{tab:holdout};
-Fig.~\ref{fig:holdout}a). E3 improved on E0 in 380 of 500 participants, and in post-hoc subgroups by
+Fig.~\ref{fig:holdout}a). The outcome did not depend on how absent classes are scored: 39 of the 500
+participants lacked at least one reference class, and with \mf\ averaged only over the classes present in each
+participant's reference the differences for H1--H3 were 0.0482 (\ci\ [0.0416, 0.0549]), 0.0296 ([0.0231, 0.0359])
+and 0.0535 ([0.0476, 0.0595]), all confirmed (Holm $p\le3.7\times10^{-22}$; Supplementary
+Table~\ref{SM-tab:sup_holdout_s5s7}). E3 improved on E0 in 380 of 500 participants, and in post-hoc subgroups by
 age, sex and apnoea--hypopnoea index (AHI) E3$-$E0 ranged from 0.033 to 0.054 with every interval above
 zero, although absolute scores fell with age and AHI (Supplementary Section S13). Scored one fold model at a
 time, E3 exceeded the matching E0 fold model in 8 of 10 folds at each seed (mean difference 0.034 and 0.030),
@@ -630,7 +641,9 @@ Seed 123 & E3$-$E0 & 0.0375 [0.0307, 0.0444] & & 345/0/155 & \\
 Training variability was of the same order as some contrasts (Figs.~\ref{fig:holdout}b
 and~\ref{fig:seeds}). Two seeds of the same configuration differed by 0.005--0.020 in holdout
 subject-mean \mf; five seeds of E4 spanned 0.5634--0.5822 (largest pairwise difference 0.0189) and five seeds
-of E2 0.5041--0.5321 (0.0279), so the two ranges did not overlap. E4 exceeded E2 at each of the five matched
+of E2 0.5041--0.5321 (0.0279), so the two ranges did not overlap (differences are computed from unrounded
+scores). H2 was the confirmed contrast least robust to training: at seed 123 it was 0.0129, within the E4 range,
+whereas H1 (0.0375) and H3 (0.0270) exceeded that range, although H3 did not exceed the E2 range. E4 exceeded E2 at each of the five matched
 seeds, by 0.036--0.067 with every interval above zero (amendment A6; Supplementary Section~S14). Every
 difference between an E4 seed and E0 or E2 at seed 42 or 123 was larger than the E4 range (0.031--0.070), whereas
 E4$-$E3 (0.0139 and 0.0091) lay within the spread of E4. E3 and E4 differ only by a constant factor
@@ -659,11 +672,12 @@ Section S6).
 \begin{figure}[t]
     \centering
     \includegraphics[width=\textwidth]{./figures/fig_seeds.pdf}
-    \caption{\textbf{Scores of every configuration and training seed.} (a) Pooled out-of-fold \mf\ on
+    \caption{\textbf{Scores by configuration and training seed.} (a) Pooled out-of-fold \mf\ on
     Sleep-EDF. (b) Subject-mean \mf\ of the ten-model ensemble on the holdout SHHS1 sample; E1 was not
     evaluated on the holdout sample. Each marker
     is one complete ten-fold training run; E2 and E4 have five seeds. Grey bars span the lowest
-    to the highest seed. Both horizontal axes span 0.09.}
+    to the highest seed. Both horizontal axes span 0.09. Scores of E2RS, E4HP and E4LP are given in
+    Table~\ref{tab:edges}.}
     \label{fig:seeds}
 \end{figure}
 
@@ -673,13 +687,13 @@ Section S6).
 On telemetry the SHHS1 ranking did not hold (Table~\ref{tab:telemetry}). E3 and E4 scored below
 E0 at both seeds: E3$-$E0 was $-0.030$ (\ci\ [$-0.054$, $-0.011$]) and $-0.037$, and
 E4$-$E0 was $-0.043$ and $-0.032$, each with an interval below zero. Band-pass filtering gave no
-detectable gain over the unfiltered ResNet-1D-TCN (E4$-$E2: 0.003 and 0.016; E3$-$E2: 0.015 and 0.011;
+detectable gain over the unfiltered ResNet-1D-TCN (E4$-$E2: 0.003 and 0.015; E3$-$E2: 0.015 and 0.011;
 all intervals including zero), although it raised N3 recall by 0.03--0.06. N3 was not under-detected:
 recall was 0.80--0.87 and 12--19\% of N3 epochs were classified as N2. With 22 subjects, the intervals
 are about four times wider than on the holdout sample (Supplementary Section S10). Because half of the
 nights were recorded under temazepam, which alters slow-wave and fast activity, placebo and temazepam
 nights were also analysed separately (post hoc): E4$-$E0 was $-0.049$ and $-0.031$ on placebo nights
-and $-0.036$ and $-0.034$ on temazepam nights, each with an interval below zero, so the result did not
+and $-0.036$ and $-0.033$ on temazepam nights, each with an interval below zero, so the result did not
 depend on the drug condition (Supplementary Section S13).
 We also scored archived E1 checkpoints on telemetry (post hoc). E1 shares the 15-CNN encoder of E0
 and the TCN architecture of E2. E1$-$E0 was $+0.001$ at both seeds, with both intervals including zero.
@@ -691,7 +705,9 @@ E2 and E4 against 0.81--0.84 for E0 and E1, with the missed REM epochs scored mo
 
 \begin{table}[t]
 \centering
-\caption{Telemetry cohort (44 recordings, 22 subjects; subject-cluster intervals).}
+\caption{Telemetry cohort (44 recordings, 22 subjects; subject-cluster intervals). E1, scored post hoc, reached
+a subject-mean \mf\ of 0.7709 at seed 42 and 0.7745 at seed 123; its stage-wise results are in Supplementary
+Section S13.}
 \label{tab:telemetry}
 \small
 \begin{tabular}{llrrrrr}
@@ -707,7 +723,7 @@ E6 & 42  & 0.7232 [0.6739, 0.7627] & 0.7403 & 0.7955 & 0.844 & 15.3\% \\
 E0 & 123 & 0.7735 [0.7462, 0.7997] & 0.7843 & 0.8245 & 0.873 & 12.3\% \\
 E2 & 123 & 0.7256 [0.7002, 0.7512] & 0.7416 & 0.7908 & 0.811 & 18.0\% \\
 E3 & 123 & 0.7368 [0.7021, 0.7656] & 0.7461 & 0.8000 & 0.845 & 15.2\% \\
-E4 & 123 & 0.7411 [0.7059, 0.7706] & 0.7526 & 0.8042 & 0.857 & 14.1\% \\
+E4 & 123 & 0.7411 [0.7059, 0.7706] & 0.7526 & 0.8042 & 0.857 & 14.0\% \\
 E6 & 123 & 0.7349 [0.6804, 0.7781] & 0.7491 & 0.7988 & 0.841 & 15.6\% \\
 \bottomrule
 \end{tabular}
@@ -719,7 +735,8 @@ above 40\,Hz, against differences of $-2.5$ to $+4.4$\,dB within 0.5--30\,Hz (Fi
 the filter removes the ranges in which SHHS1 and Sleep-EDF differ most. The SHHS1 deficit begins near
 35\,Hz, below the transition band of its resampling filter; removing the filter response leaves a deficit of
 at least 7.6, 10.9 and 13.6\,dB at 42.8, 46.3 and 50\,Hz (Supplementary Section S7). Telemetry shares the
-recording derivation of the training data, where such out-of-band differences are not expected.
+recording derivation of the training data, so such out-of-band differences are not expected there; its spectrum
+was not examined.
 
 \begin{figure}[t]
     \centering
@@ -788,7 +805,7 @@ E4LP & 0.7330 & 0.7306 & 0.5693 & 0.5615 & 0.6968 & 0.7180 \\
 \label{sec:n3}
 
 The largest error after transfer to SHHS1 concerned N3 (Fig.~\ref{fig:confusion}). For E3, N3 F1 fell
-from 0.809 on Sleep-EDF to 0.396 on the holdout sample, with precision 0.881 but recall 0.255, and
+from 0.808 on Sleep-EDF to 0.395 on the holdout sample, with precision 0.881 but recall 0.255, and
 72.7\% of reference N3 epochs were classified as N2, against 18.2\% on Sleep-EDF. On the first SHHS1
 sample, an oracle correction of this cell alone, using the reference labels, would recover 74.5\% of the
 cross-cohort drop in pooled \mf; this ranks the error by its weight and is not an achievable
@@ -796,10 +813,11 @@ improvement. The N3$\rightarrow$N2 rate on the holdout sample was 72.3\% for E0,
 77.1\% for E6, so the error was shared by every pipeline, and it occurred in stable N3 as well as near stage changes
 (Supplementary Tables~\ref{SM-tab:sup_perclass_transfer}--\ref{SM-tab:sup_boundary}).
 
-In terms of sleep parameters (post hoc, within the evaluation window), every ensemble underestimated
-N3 time on the holdout sample by 42--45\,min per night against a reference mean of 62\,min, with an
+In terms of sleep parameters (post hoc, within the evaluation window), E0, E3 and E4 underestimated
+N3 time on the holdout sample by 42--45\,min per night over the two seeds (43.7\,min for E3 at seed 42) against a
+reference mean of 62\,min, with an
 intraclass correlation ICC(A,1) of only 0.24--0.29 with the reference. Total sleep time was estimated
-within 3--8\,min on average by E3 and E4 (ICC 0.76--0.77) but overestimated by 35\,min by E0. On
+within 3--8\,min on average by E3 and E4 (ICC 0.76--0.77) but overestimated by 35--37\,min by E0. On
 telemetry, N3 time differed from the reference by $+5$ to $+10$\,min. The error was not confined to
 older or apnoeic participants: N3 recall of E3 was 0.21--0.29 in every age, sex and AHI subgroup, and
 the shortfall in N3 time was largest where reference N3 was longest, 53\,min in women and 48\,min
@@ -826,7 +844,7 @@ threshold would. Their decision nevertheless depended on amplitude: multiplying 
 0.356 and larger gains shifted N3 epochs to wake, so no global rescaling removed the error
 (Supplementary Section S5).
 
-Target adaptation did not resolve the N3 error. For E3 at seed 123, EM priors estimated from five
+The adaptation methods tested here did not resolve the N3 error. For E3 at seed 123, EM priors estimated from five
 adaptation recordings yielded no N3 predictions on the holdout. With priors estimated from all 500
 unlabelled holdout recordings, the N3 prior was 0.0289 (reference share 0.134). The ensemble labelled
 2.0\% of epochs as N3, and N3 recall fell from 0.2403 with temperature scaling alone to 0.1286.
@@ -838,8 +856,9 @@ E3 and E4 (Supplementary Sections~S2, S5 and S6). Table~\ref{tab:interventions} 
 \centering
 \caption{Attempts to correct the N3 error, each against its matched control. $\Delta$: intervention minus
 control in subject-mean \mf\ (\ci) and in pooled N3 recall. Holdout: 500 SHHS1 participants; first sample: 180.
-EM is reported without an interval (Supplementary Table~\ref{SM-tab:sup_a2_em}). The two amplitude rules were
-developed on these cohorts and are exploratory.}
+EM is reported without an interval (Supplementary Table~\ref{SM-tab:sup_a2_em}). The amplitude rule was
+specified in amendment A3 before it was run and is descriptive; the gated rule was developed on
+these cohorts and is exploratory.}
 \label{tab:interventions}
 \footnotesize
 \setlength{\tabcolsep}{3pt}
@@ -851,7 +870,7 @@ Input gain $\times$1.5, best of 0.5--2 (none) & E4 s42, holdout & $-$0.001 [$-$0
 AdaBN (unlabelled epochs) & E4 s42, holdout & $-$0.121 [$-$0.130, $-$0.112] & $+$0.009 & W and REM F1 fall \\
 EM prior correction (500 unlabelled nights) & E3 s123, holdout & $-$0.043 & $-$0.112 & N3 prior 0.03, observed share 0.13 \\
 Class weighting (none) & E3 s123, first sample & $-$0.002 [$-$0.005, 0.002] & $+$0.088 & N2 recall falls \\
-ADAST vs.\ own control (unlabelled nights) & full source, holdout & $+$0.043 [0.037, 0.048] & $+$0.380 & $-$0.036 against E4; N1 F1 $-$0.019 \\
+ADAST vs.\ own control (unlabelled nights) & full source, holdout & $+$0.043 [0.037, 0.048] & $+$0.380 & $-$0.036 against E4; F1 of N1 $-$0.019, N2 $-$0.045, REM $-$0.057 \\
 Amplitude rule (epoch amplitude) & E4 s42, holdout & $+$0.053 [0.048, 0.059] & $+$0.558 & Sleep-EDF $-$0.028, telemetry $-$0.077 \\
 Gated amplitude rule (epoch amplitude) & E4 s42, holdout & $+$0.038 [0.033, 0.043] & $+$0.325 & Sleep-EDF $-$0.001, telemetry $-$0.010 \\
 \bottomrule
@@ -881,7 +900,7 @@ baseline's training time and a third of its inference time. Because every prepro
 and fold has to be retrained, this reduction in cost relative to the reproduced baseline is a practical
 advantage, and it does not depend on the target cohort; it was not compared with other compact models.
 On SHHS1, the advantage of the band-pass pipeline was confirmed on 500 participants who played no part
-in development, and the contrasts of E4 with the baseline and the unfiltered model exceeded the
+in development. The contrasts of E4 with the baseline and the unfiltered model exceeded the
 variation between its five training seeds, and E4 exceeded the unfiltered model at each of five matched seeds. Most of this advantage
 coincided with band-pass filtering rather than with the architecture, consistent with the
 observation that the filter removes the frequency ranges in which SHHS1 and Sleep-EDF differ most.
@@ -890,7 +909,8 @@ gain, matching the large spectral difference above 40\,Hz, but that the full ban
 required for all of it. Training the unfiltered model through the SHHS1 resampling chain did not reproduce
 this gain, so it is not explained by the mismatch of the anti-aliasing filter, which leaves the band below
 42\,Hz unchanged; whether the remaining difference reflects muscle activity, the recording hardware or the
-derivation cannot be separated here.
+derivation cannot be separated here. The same NSRR notes report a later circuit simulation with low-pass corners at or
+below 30.5\,Hz for the simulated EEG inputs, so a hardware contribution is possible, but it was not tested.
 
 Amplitude normalisation did not help. Matching the span of the $z$-score statistics (E6R) removed the
 scale mismatch of E6 but not its deficit, and lowered N3 recall further, to 0.140 and 0.152 with
@@ -987,12 +1007,15 @@ on held-out data from each intended target.
 %------------------------------------------------------------------------------
 \subsection*{Reproducibility and data availability}
 
+\begin{sloppypar}
+\def\UrlBreakPenalty{10000}\def\UrlBigBreakPenalty{10000}%
 Code, protocols, data partitions and aggregate analyses are available in the project repository at
 \url{https://github.com/quanuiter/SleepTCN}. Sleep-EDF Expanded, including the telemetry recordings, is available from PhysioNet
 (\url{https://physionet.org/content/sleep-edfx/1.0.0/}); access to SHHS and its conditions of use are
 managed by NSRR (\url{https://sleepdata.org/datasets/shhs}). Because access to the source records is
 controlled by the data provider, the repository and the manuscript package contain no participant-level
 SHHS records or predictions.
+\end{sloppypar}
 
 The confirmatory protocol, its analysis script and amendments A1--A6 were each committed to the
 repository before they were run; their commit identifiers, and a timestamp recorded by the GitHub server
@@ -1046,6 +1069,8 @@ full responsibility for the content of the publication.
 %------------------------------------------------------------------------------
 \begingroup
 \small
+\def\UrlBreakPenalty{10000}\def\UrlBigBreakPenalty{10000}   % keep every DOI on one line
+\sloppy
 \bibliographystyle{ieeetr-doi}
 \bibliography{references}
 \endgroup

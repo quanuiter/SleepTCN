@@ -1,6 +1,6 @@
 {
   "english_source": "Reports/paper_en/main.tex",
-  "english_sha256": "af0e16c062a769af587a4e3cf96ecd4a97e6fc076463e427ed44b0b64234988c",
+  "english_sha256": "b6fc9642b241346c295c2f30f8726f8afee0b525ce1bdcee515279a8349cbb6b",
   "translated_prose_blocks": [
     16,
     17,
@@ -78,7 +78,7 @@
   "scope": "Main manuscript only; supplement references point to the original English supplement. Bibliographic entries retained in their original language.",
   "preview_figure_added": true,
   "figure1_revision": "Approved study-design schematic; both language variants inserted on 2026-10-01.",
-  "pages": 21,
+  "pages": 23,
   "figure1_page": 5,
   "translated_prose_blocks_note": "Historical initial-translation indices; later direct editorial revisions are not indexed here.",
   "teacher_revision_20261001": {
@@ -246,6 +246,18 @@
     ],
     "citation_keys_match_english": true,
     "pages": 21,
+    "tables": 9,
+    "figures": 5
+  },
+  "revision_20261226": {
+    "scope": "Manuscript feedback items that need no recomputation; English and Vietnamese edited together",
+    "english_sha256": "b6fc9642b241346c295c2f30f8726f8afee0b525ce1bdcee515279a8349cbb6b",
+    "rounding_corrections_of_20261220_applied_to_english": true,
+    "claims_narrowed_of_20261220_applied_to_english": [
+      "N3 minutes scoped to E0, E3, E4"
+    ],
+    "cpu_column": "seconds replaced by speed relative to E0 from runs/cpu_benchmark/whole_night_cpu_benchmark_all_arms.json",
+    "pages": 23,
     "tables": 9,
     "figures": 5
   }

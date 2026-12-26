@@ -2153,6 +2153,11 @@ with Python 3.11.9 and PyTorch 2.5.1 (CPU build). For each thread setting, one u
 model was followed by five timed runs per model in alternating order (Table~\ref{tab:sup_cpu}). The
 times depend on the machine and describe one fold model; a ten-model ensemble takes ten times as long.
 
+In a later session on the same processor, all five configurations of the main cost table were timed on one thread with
+the same script and recording (Table~\ref{tab:sup_cpu_all}). The machine ran 3.7--3.9 times slower than in the first
+session, so absolute times must not be compared between sessions; the ratio of E0 to E3 changed only from 3.13 to
+2.95. The main text therefore reports ratios, taken from this common session.
+
 \begin{table}[H]
 \centering\small
 \caption{Whole-night CPU inference of one fold model on a 932-epoch recording: median and range of five
@@ -2167,6 +2172,23 @@ Threads & Configuration & Time (s) & Epochs\,s$^{-1}$ & E0 time / E3 time \\
 \addlinespace
 4 & E0 & 1.75 [1.74, 1.86] & 534 & \\
 4 & E3 & 0.55 [0.54, 0.57] & 1{,}699 & 3.18 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[H]
+\centering\small
+\caption{Later common session on one thread, same recording and processor: median and range of five runs.}
+\label{tab:sup_cpu_all}
+\begin{tabular}{lrrr}
+\toprule
+Configuration & Time (s) & Epochs\,s$^{-1}$ & E0 time / configuration time \\
+\midrule
+E0 & 16.08 [15.58, 17.97] & 58 & 1.00 \\
+E2 & 5.52 [5.40, 5.56] & 169 & 2.91 \\
+E3 & 5.45 [5.37, 5.62] & 171 & 2.95 \\
+E4 & 5.37 [5.23, 5.56] & 174 & 3.00 \\
+E6 & 5.50 [5.39, 5.59] & 169 & 2.92 \\
 \bottomrule
 \end{tabular}
 \end{table}
