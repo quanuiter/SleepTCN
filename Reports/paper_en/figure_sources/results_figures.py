@@ -165,7 +165,7 @@ def holdout(lang):
     s = TEXT[lang]
     common = ('xmin=-0.032,xmax=0.062,grid=major,major grid style={gridc},axis line style={muted},'
               'tick label style={font=\\footnotesize},label style={font=\\small},'
-              'title style={font=\\small\\bfseries},xtick={-0.03,-0.02,-0.01,0,0.02,0.04,0.06},'
+              'title style={font=\\small\\bfseries},xtick={-0.03,-0.02,-0.01,0,0.01,0.02,0.03,0.04,0.05,0.06},'
               'x tick label style={/pgf/number format/fixed,/pgf/number format/precision=2},'
               'scaled x ticks=false,'
               'ytick style={draw=none}')
