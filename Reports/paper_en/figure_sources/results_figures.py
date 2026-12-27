@@ -6,7 +6,8 @@ Values are transcribed without recomputation from locked tables:
   holdout     -> main Table tab:holdout-confirmatory, the first-sample Table tab:shhs-paired,
                  Supplementary Table tab:sup_shhs_secondary_paired (first-sample E3-E2) and
                  Supplementary Table tab:sup_holdout_s2 (between-seed differences, E4-E3)
-  seeds       -> Supplementary Tables tab:sup_edf_seeds, tab:sup_holdout_arms, tab:sup_a2_arms and tab:sup_a6_arms
+  seeds       -> Supplementary Tables tab:sup_edf_seeds, tab:sup_holdout_arms, tab:sup_a2_arms, tab:sup_a6_arms and
+                 tab:sup_e1_holdout (E1)
   amplitude   -> Supplementary Section S5 (tab:sup_amendment_arms), formerly main-text Table 9
 
 Run from this folder: python results_figures.py
@@ -32,17 +33,18 @@ HOLDOUT = [[78614, 10587, 4731, 195, 5547], [2514, 9976, 1669, 35, 4736],
 FIRST = [(0.0412, 0.0314, 0.0512), (0.0274, 0.0182, 0.0370), (0.0475, 0.0372, 0.0579)]
 HOLD42 = [(0.0467, 0.0403, 0.0531), (0.0293, 0.0231, 0.0354), (0.0515, 0.0460, 0.0571)]
 HOLD123 = [(0.0375, 0.0307, 0.0444), (0.0129, 0.0057, 0.0199), (0.0270, 0.0217, 0.0325)]
-# between-seed differences (seed 42 minus seed 123) and E4-E3 at each seed; E2 has no interval
+# between-seed differences (seed 42 minus seed 123) and E4-E3 at each seed; the E1 row and the E2 interval are
+# post hoc (Supplementary Section S15, Reports/analysis/revision_v4_20261227)
 SEEDS = [('E3', 0.0046, 0.0026, 0.0067), ('E4', 0.0094, 0.0076, 0.0112),
          ('E0', -0.0046, -0.0063, -0.0029), ('E6', -0.0118, -0.0151, -0.0085),
-         ('E2', -0.0199, None, None)]
+         ('E1', 0.0240, 0.0219, 0.0262), ('E2', -0.0199, -0.0225, -0.0172)]
 E4E3 = [('42', 0.0139, 0.0126, 0.0153), ('123', 0.0091, 0.0074, 0.0108)]
 
 # per-seed scores: (seed 42, seed 123, further seeds); Sleep-EDF pooled out-of-fold macro-F1 and holdout
-# subject-mean macro-F1 of the ten-model ensemble. E1 was not evaluated on the holdout sample.
+# subject-mean macro-F1 of the ten-model ensemble. E1 was scored on the holdout sample post hoc (Section S15).
 SEED_EDF = [(0.7754, 0.7755, []), (0.7802, 0.7776, []), (0.7835, 0.7828, [0.7827, 0.7845, 0.7847]), (0.7904, 0.7883, []),
             (0.7891, 0.7887, [0.7888, 0.7903, 0.7854]), (0.7691, 0.7780, []), (0.7702, 0.7749, [])]
-SEED_HOLD = [(0.5170, 0.5216, []), None, (0.5122, 0.5321, [0.5117, 0.5154, 0.5041]), (0.5637, 0.5591, []),
+SEED_HOLD = [(0.5170, 0.5216, []), (0.5267, 0.5027, []), (0.5122, 0.5321, [0.5117, 0.5154, 0.5041]), (0.5637, 0.5591, []),
              (0.5776, 0.5682, [0.5634, 0.5822, 0.5686]), (0.5344, 0.5462, []), (0.5412, 0.5452, [])]
 
 # amplitude sweep of E4 seed 42 on the holdout sample: gains 0.5, 0.75, 1, 1.5, 2, then AdaBN
@@ -191,20 +193,19 @@ def holdout(lang):
     n = len(rows)
     ticks = ','.join(str(n - k) for k in range(n))
     tick_labels = ','.join('{' + r[0] + '}' for r in rows)
-    out.append(f'\\nextgroupplot[title={{{s["panel_b"]}}},height=4.1cm,ymin=0.4,ymax={n + 0.6},'
+    out.append(f'\\nextgroupplot[title={{{s["panel_b"]}}},height=4.7cm,ymin=0.4,ymax={n + 0.6},'
                f'ytick={{{ticks}}},yticklabels={{{tick_labels}}},xlabel={{{s["delta"]}}}]')
     out.append(f'\\addplot[ink,line width=0.7pt,forget plot] coordinates {{(0,0.4) (0,{n + 0.6})}};')
     # Observed maximum absolute differences among five seeds (E2: A6, E4: A2), not confidence intervals.
-    out.append(r'\path[fill=stwo,fill opacity=0.07] (axis cs:-0.0279,0.4) rectangle (axis cs:0.0279,7.6);')
+    out.append(r'\path[fill=stwo,fill opacity=0.07] (axis cs:-0.0279,0.4) rectangle (axis cs:0.0279,8.6);')
     for edge in (-0.0279, 0.0279):
-        out.append(f'\\addplot[stwo,densely dotted,line width=0.7pt,forget plot] coordinates {{({edge},0.4) ({edge},7.6)}};')
-    out.append(r'\path[fill=sone,fill opacity=0.10] (axis cs:-0.0189,0.4) rectangle (axis cs:0.0189,7.6);')
+        out.append(f'\\addplot[stwo,densely dotted,line width=0.7pt,forget plot] coordinates {{({edge},0.4) ({edge},8.6)}};')
+    out.append(r'\path[fill=sone,fill opacity=0.10] (axis cs:-0.0189,0.4) rectangle (axis cs:0.0189,8.6);')
     for edge in (-0.0189, 0.0189):
-        out.append(f'\\addplot[sone,dashed,line width=0.6pt,forget plot] coordinates {{({edge},0.4) ({edge},7.6)}};')
-    seed_points = [(e, lo, hi, n - k) for k, (_, e, lo, hi) in enumerate(rows[:4])]
+        out.append(f'\\addplot[sone,dashed,line width=0.6pt,forget plot] coordinates {{({edge},0.4) ({edge},8.6)}};')
+    seed_points = [(e, lo, hi, n - k) for k, (_, e, lo, hi) in enumerate(rows[:6])]
     out.append(interval_plot('ink', '*', seed_points, '2.2pt'))
-    out.append(f'\\addplot[ink,only marks,mark=o,mark size=2.4pt,line width=0.9pt] coordinates {{({rows[4][1]},{n - 4})}};')
-    e4_points = [(e, lo, hi, n - 5 - k) for k, (_, e, lo, hi) in enumerate(rows[5:])]
+    e4_points = [(e, lo, hi, n - 6 - k) for k, (_, e, lo, hi) in enumerate(rows[6:])]
     out.append(interval_plot('sthree', 'triangle*', e4_points, '2.8pt'))
     out += ['\\end{groupplot}', '\\end{tikzpicture}', '\\end{document}', '']
     return '\n'.join(out)

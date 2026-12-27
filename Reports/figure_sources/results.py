@@ -1,5 +1,5 @@
 """Result figures. Values come from the locked tables transcribed in paper_en/figure_sources/results_figures.py,
-from runs/cohort_psd/psd_summary.json and from figure_data.json; nothing is recomputed except row percentages."""
+from runs/cohort_psd/psd_summary.json, psd_telemetry.json and from figure_data.json; nothing is recomputed except row percentages."""
 import json
 import sys
 from pathlib import Path
@@ -28,8 +28,8 @@ def signed(a, ticks):
 
 
 def holdout(L, data, n):
-    fig = S.figure(93)
-    a = S.axes_mm(fig, 36, 58, 116, 26)
+    fig = S.figure(98)
+    a = S.axes_mm(fig, 36, 63, 116, 26)
     rows = [f'{n["E3"]} − {n["E0"]}', f'{n["E3"]} − {n["E6"]}', f'{n["E3"]} − {n["E2"]}']
     if L.lang == 'en':
         rows = [f'H{i + 1}: {r}' for i, r in enumerate(rows)]
@@ -43,7 +43,7 @@ def holdout(L, data, n):
     a.set(ylim=(-.5, 2.5), yticks=[2, 1, 0], yticklabels=rows, xlim=(-.032, .062))
     a.legend(loc='upper left', bbox_to_anchor=(0, 1.02), handletextpad=0.2, labelspacing=0.35, borderpad=0)
     S.axis_panel(a, 'a', L('Confirmatory contrasts', 'Các đối chiếu xác nhận'))
-    b = S.axes_mm(fig, 36, 10, 116, 38)
+    b = S.axes_mm(fig, 36, 10, 116, 43)
     pair = f'{n["E4"]} − {n["E3"]}'
     names = [n[c] for c, *_ in V.SEEDS]
     rows = [(e, lo, hi) for _, e, lo, hi in V.SEEDS] + [(e, lo, hi) for _, e, lo, hi in V.E4E3]
@@ -52,12 +52,12 @@ def holdout(L, data, n):
     b.axvspan(-.0189, .0189, color='#E1EAF3', lw=0, zorder=0)
     top = len(rows) - 1
     for k, (e, lo, hi) in enumerate(rows):
-        interval(b, top - k, e, lo, hi, INK if k < 5 else GREEN, 'o' if k < 5 else '^', 4 if k < 5 else 4.6)
+        interval(b, top - k, e, lo, hi, INK if k < 6 else GREEN, 'o' if k < 6 else '^', 4 if k < 6 else 4.6)
     b.set(ylim=(-.6, top + .6), yticks=range(top, -1, -1), yticklabels=labels, xlim=(-.032, .062),
           xlabel=L('Difference in subject-mean macro-F1', 'Chênh lệch macro-F1 trung bình theo đối tượng'))
-    b.annotate(L(f'five {n["E4"]} seeds', f'năm seed {n["E4"]}'), (.0189, 5.0), (.0325, 5.0), fontsize=SMALL, va='center', color=BLUE,
+    b.annotate(L(f'five {n["E4"]} seeds', f'năm seed {n["E4"]}'), (.0189, 6.0), (.0325, 6.0), fontsize=SMALL, va='center', color=BLUE,
                arrowprops=dict(arrowstyle='-', lw=.6, color=BLUE))
-    b.annotate(L(f'five {n["E2"]} seeds', f'năm seed {n["E2"]}'), (.0279, 3.6), (.0325, 3.6), fontsize=SMALL, va='center', color='#9A5A24',
+    b.annotate(L(f'five {n["E2"]} seeds', f'năm seed {n["E2"]}'), (.0279, 4.6), (.0325, 4.6), fontsize=SMALL, va='center', color='#9A5A24',
                arrowprops=dict(arrowstyle='-', lw=.6, color='#9A5A24'))
     S.axis_panel(b, 'b', L('Differences between training seeds', 'Chênh lệch giữa các seed huấn luyện'))
     for q in (a, b):
@@ -101,19 +101,21 @@ def seeds(L, data, n):
 
 def psd(L, data, n):
     cohorts = json.loads((REPORTS.parent / 'runs/cohort_psd/psd_summary.json').read_text(encoding='utf8'))['cohorts']
-    fig = S.figure(63)
+    cohorts.update(json.loads((REPORTS.parent / 'runs/cohort_psd/psd_telemetry.json').read_text(encoding='utf8'))['cohorts'])
+    fig = S.figure(66)
     for variant, letter, title, x in (('paper_raw_v1', 'a', L('Unfiltered input', 'Đầu vào không lọc'), 14), ('bandpass_v2', 'b', L('Band-pass input', 'Đầu vào lọc thông dải'), 87)):
-        a = S.axes_mm(fig, x, 10, 65, 46)
+        a = S.axes_mm(fig, x, 10, 65, 49)
         a.axvspan(.5, 30, color='#F3F5F8', lw=0)
         for key, color, label, ls in (('sleep_edf', BLUE, L('Sleep-EDF, Fpz-Cz\n($n$ = 153)', 'Sleep-EDF, Fpz-Cz\n($n$ = 153)'), '-'),
-                                      ('shhs1_holdout', ORANGE, L('SHHS1 holdout, C4-A1\n($n$ = 500)', 'SHHS1 giữ lại, C4-A1\n($n$ = 500)'), (0, (5, 1.2)))):
+                                      ('shhs1_holdout', ORANGE, L('SHHS1 holdout, C4-A1\n($n$ = 500)', 'SHHS1 giữ lại, C4-A1\n($n$ = 500)'), (0, (5, 1.2))),
+                                      ('telemetry', GREEN, L('Telemetry, Fpz-Cz\n($n$ = 44)', 'Telemetry, Fpz-Cz\n($n$ = 44)'), (0, (1.2, 1)))):
             d = cohorts[key][variant]
             f = np.array(d['frequency_hz'])
             m = f >= .1
             a.fill_between(f[m], np.array(d['psd_db_q25'])[m], np.array(d['psd_db_q75'])[m], color=color, alpha=.2, lw=0)
             a.plot(f[m], np.array(d['psd_db_median'])[m], color=color, ls=ls, label=label)
         a.set_xscale('log')
-        a.set(xlim=(.1, 50), ylim=(-30, 32), xticks=[.1, .5, 1, 5, 10, 30], xticklabels=['0.1', '0.5', '1', '5', '10', '30'], xlabel=L('Frequency (Hz)', 'Tần số (Hz)'))
+        a.set(xlim=(.1, 50), ylim=(-30, 42), xticks=[.1, .5, 1, 5, 10, 30], xticklabels=['0.1', '0.5', '1', '5', '10', '30'], xlabel=L('Frequency (Hz)', 'Tần số (Hz)'))
         a.minorticks_off()
         S.axis_panel(a, letter, title)
         if letter == 'a':

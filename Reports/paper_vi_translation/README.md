@@ -1,5 +1,11 @@
 # Bản dịch tiếng Việt của bài chính nộp BSPC
 
+> **Cập nhật 27-12-2026 (các phép chạy hậu kiểm theo góp ý bản thảo, không huấn luyện mới; sửa cả bản Anh và bản Việt):** E1
+> trên 500 người giữ lại (Bảng 6, Hình 2b, 3b, mục 4.3) và hai dòng E1 ở Bảng 7; Bảng 9 dùng trọng số lớp trên mẫu giữ lại và
+> thêm khoảng cho EM; Hình 2b có khoảng của E2; Hình 4 có phổ telemetry; mục 4.4 và 5.2 bỏ giả thuyết epoch liền kề cho chênh
+> lệch REM; mục 5.1 nêu đủ ba tần số cắt trong tài liệu NSRR; Hạn chế nêu rõ chỉ thử mức cắt 30 Hz. Chênh lệch giữa hai seed
+> trên mẫu giữ lại nay là 0.005--0.024. Số liệu gốc: `Reports/analysis/revision_v4_20261227/` (`revision_20261227`).
+
 > **Cập nhật 26-12-2026 (góp ý bản thảo, phần không cần tính lại; sửa cả bản Anh và bản Việt):** thêm macro-F1 trên lớp có
 > mặt và nhận xét về độ bền của H2 ở mục 4.3; cột CPU của Bảng 5 đổi từ giây sang tốc độ so với E0, lấy từ lần đo chung năm
 > cấu hình (Mục bổ sung S9 có bảng mới); Bảng 9 tách vai trò hai quy tắc biên độ và thêm F1 của N2, REM cho ADAST; chú thích
