@@ -12,7 +12,7 @@ Needs matplotlib, numpy, scipy and Arial or Liberation Sans. Configuration names
 
 Data:
 - result figures read the values in `Reports/paper_en/figure_sources/results_figures.py` (transcribed from the
-  locked tables) and `runs/cohort_psd/psd_summary.json`;
+  locked tables) and `runs/cohort_psd/psd_summary.json` and `psd_telemetry.json`;
 - real EEG epochs and the hypnogram come from `figure_data.json`, written by `extract_data.py` from the public
   Sleep-EDF recording SC4001E and the seed-42 out-of-fold predictions at commit `a005df3`. The selection rules are
   in that script. No SHHS recording is included.

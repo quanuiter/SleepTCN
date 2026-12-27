@@ -31,8 +31,9 @@ Supplementary Section S10 the telemetry cohort and the amplitude-guided rule (am
 Supplementary Section S11 the exploratory label-free gate and the abandoned ISRUC evaluation,
 Supplementary Section S12 the separation of the filter edges (amendment A4), Supplementary
 Section S13 the post-hoc telemetry analysis by drug condition and by stage (with E1), the sleep parameters and
-the holdout subgroups, and Supplementary Section S14 the resampling control and the further E2 seeds
-(amendment A6).
+the holdout subgroups, Supplementary Section S14 the resampling control and the further E2 seeds
+(amendment A6), and Supplementary Section S15 the post-hoc evaluation of E1 and class weighting on the holdout
+sample, the intervals for EM prior correction and the E2 seeds, and E1 with current-epoch features on telemetry.
 E6 estimates mean and standard deviation from each complete unlabelled target recording; it is label-free
 but transductive at recording level, not purely inductive zero-shot inference.
 
@@ -2005,7 +2006,8 @@ enter only through the evaluation window and the exclusion of Movement and Unkno
 valid 30\,s epoch was estimated at 100\,Hz by Welch's method (20\,s Hann segments, 50\% overlap, segment
 mean removed) and averaged over epochs. Power fractions are sums over the frequency bins below 0.5\,Hz,
 from 0.5 to below 30\,Hz and from 30 to 50\,Hz, divided by the total without the zero-frequency bin
-(Table~\ref{tab:sup_psd}).
+(Table~\ref{tab:sup_psd}). The 44 telemetry recordings were added later with the same settings
+(\nolinkurl{runs/cohort_psd/psd_telemetry.json}).
 
 \begin{table}[H]
 \centering\small
@@ -2021,6 +2023,8 @@ Sleep-EDF ($n=153$) & Unfiltered & 26.4 [21.4, 33.2] & 68.4 [60.0, 73.4] & 3.1 [
  & Band-pass & 1.3 [1.0, 1.6] & 98.6 [98.3, 98.9] & 0.08 [0.04, 0.13] \\
 SHHS1 holdout ($n=500$) & Unfiltered & 21.0 [14.4, 28.9] & 77.7 [69.9, 84.0] & 1.1 [0.7, 1.8] \\
  & Band-pass & 0.5 [0.4, 0.6] & 99.4 [99.3, 99.5] & 0.07 [0.05, 0.11] \\
+Telemetry ($n=44$) & Unfiltered & 68.5 [60.6, 75.7] & 31.2 [23.4, 38.7] & 0.4 [0.3, 0.7] \\
+ & Band-pass & 0.8 [0.7, 1.1] & 99.1 [98.8, 99.2] & 0.03 [0.02, 0.05] \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -2028,7 +2032,9 @@ SHHS1 holdout ($n=500$) & Unfiltered & 21.0 [14.4, 28.9] & 77.7 [69.9, 84.0] & 1
 Between 0.1 and 0.2\,Hz, the median SHHS1 spectrum of the unfiltered input exceeded that of Sleep-EDF by
 3.2--8.8\,dB, and from 40 to 50\,Hz it was 7.7--19.6\,dB lower; within 0.5--30\,Hz the differences ranged
 from $-2.5$ to $+4.4$\,dB for the unfiltered input and from $-2.3$ to $+4.4$\,dB for the band-pass
-input. The 0.05\,Hz bin adjoins the removed segment mean and is not interpreted. The spectra are shown
+input. The median telemetry spectrum of the unfiltered input exceeded that of Sleep-EDF by 11.6--24.1\,dB between
+0.1 and 0.2\,Hz and lay 2.3--3.0\,dB below it above 40\,Hz; within 0.5--30\,Hz the differences ranged from $-0.7$ to
+$+8.0$\,dB for both inputs, largest near 0.8\,Hz. The 0.05\,Hz bin adjoins the removed segment mean and is not interpreted. The spectra are shown
 in Fig.~7 of the main text.
 
 \textbf{Anti-aliasing filter of the SHHS1 resampling.} The 125\,Hz SHHS1 recordings were resampled to
@@ -2510,7 +2516,8 @@ AHI (events/h) & $<$5 & 159 & 0.543 & 0.596 & 0.606 & +0.053 [+0.042, +0.064] & 
 \end{table}
 
 \textbf{Telemetry by stage and the E1 configuration.} E1 (15-CNN encoder of E0 with the common TCN) had been
-evaluated on Sleep-EDF and the first SHHS1 sample only. Its seed-42 and seed-123 checkpoints were restored from
+evaluated on Sleep-EDF and the first SHHS1 sample only; its later evaluation on the holdout sample is given in
+Supplementary Section S15. Its seed-42 and seed-123 checkpoints were restored from
 repository commit \texttt{a005df3} and scored on the 44 telemetry recordings with the ensemble procedure of the
 other arms (\nolinkurl{scripts/final_infer.py e1-telemetry}); E0, E2 and E4 use the archived A3 predictions.
 Both contrasts use unfiltered input. E1$-$E0 compares sequence-model configurations with the same
@@ -2677,6 +2684,123 @@ more than the five E4 seeds (0.0189); on Sleep-EDF they spanned 0.0036. Analysis
 tables above).
 
 %==============================================================================
+\section*{Supplementary Section S15: further post-hoc evaluations with archived models}
+\label{sec:sup_s15}
+
+These analyses were carried out after all other results were known. No model was trained: every run scored archived
+checkpoints or stored predictions. All values are descriptive and none belongs to a pre-specified test family. Intervals are
+percentile intervals from 10,000 paired bootstrap resamples of participants (seed 2048, except 2040 for the E2 seeds and 2043
+for EM, the seeds of the archived analyses they extend). Aggregate outputs are in
+\nolinkurl{Reports/analysis/revision_v4_20261227/}; the scripts are \nolinkurl{scripts/revision_holdout_additions.py} and
+\nolinkurl{scripts/revision_gate8c_telemetry.py}.
+
+\textbf{E1 on the holdout sample.} The seed-42 and seed-123 checkpoints of E1 were restored from repository commit
+\texttt{a005df3} and scored on the 500 holdout participants with the ten-model ensemble procedure of the other arms
+(Table~\ref{tab:sup_e1_holdout}). The scores of E0, E2, E3 and E4 recomputed from the archived predictions agreed with the
+published values to four decimals. E1 scored above E0 at seed 42 and below it at seed 123, and E2 below E1 at seed 42 and above
+it at seed 123 (Table~\ref{tab:sup_e1_holdout_contrasts}). The two E1 seeds differed by 0.024 [0.022, 0.026], the largest difference
+between two seeds of one configuration in Fig.~5b of the main text apart from the range of the five E2 seeds.
+
+\begin{table}[H]
+\centering\scriptsize
+\caption{E1 and the class-weighting pair on the holdout sample ($n=500$). The last two rows are E3 seed-123 ensembles trained
+with and without class weights in the same campaign; they are not the archived E3 of the main text.}
+\label{tab:sup_e1_holdout}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{lrrrrrrrrrr}
+\toprule
+Arm & Subject-mean \mf\ (\ci) & Pooled \mf & Accuracy & $\kappa$ & W F1 & N1 F1 & N2 F1 & N3 F1 & REM F1 & N3 recall \\
+\midrule
+E1, seed 42 & 0.5267 [0.5155, 0.5379] & 0.5712 & 0.6613 & 0.5259 & 0.727 & 0.307 & 0.725 & 0.411 & 0.685 & 0.266 \\
+E1, seed 123 & 0.5027 [0.4916, 0.5136] & 0.5455 & 0.6401 & 0.4965 & 0.721 & 0.293 & 0.704 & 0.367 & 0.642 & 0.231 \\
+\addlinespace
+E3 unweighted, seed 123 & 0.5535 [0.5413, 0.5654] & 0.5919 & 0.6896 & 0.5621 & 0.824 & 0.333 & 0.728 & 0.367 & 0.709 & 0.231 \\
+E3 weighted, seed 123 & 0.5554 [0.5429, 0.5678] & 0.5936 & 0.6673 & 0.5431 & 0.797 & 0.300 & 0.705 & 0.479 & 0.688 & 0.329 \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\begin{table}[H]
+\centering\scriptsize
+\caption{Contrasts with E1 on the holdout sample (\ci).}
+\label{tab:sup_e1_holdout_contrasts}
+\begin{tabular}{lrrrr}
+\toprule
+Contrast & Subject-mean \mf & Pooled \mf & N3 recall & REM F1 \\
+\midrule
+E1, seed 42$-$123 & 0.024 [0.022, 0.026] & 0.026 [0.024, 0.028] & 0.035 [0.032, 0.038] & 0.043 [0.040, 0.047] \\
+\addlinespace
+E1$-$E0, seed 42 & 0.010 [0.007, 0.012] & 0.010 [0.007, 0.013] & 0.010 [0.008, 0.012] & $-$0.013 [$-$0.019, $-$0.006] \\
+E1$-$E0, seed 123 & $-$0.019 [$-$0.022, $-$0.016] & $-$0.020 [$-$0.023, $-$0.018] & $-$0.019 [$-$0.021, $-$0.017] & $-$0.054 [$-$0.061, $-$0.048] \\
+E2$-$E1, seed 42 & $-$0.015 [$-$0.020, $-$0.009] & $-$0.018 [$-$0.024, $-$0.012] & $-$0.018 [$-$0.026, $-$0.010] & $-$0.057 [$-$0.068, $-$0.046] \\
+E2$-$E1, seed 123 & 0.029 [0.024, 0.035] & 0.027 [0.021, 0.033] & 0.009 [0.002, 0.016] & 0.021 [0.010, 0.033] \\
+E4$-$E1, seed 42 & 0.051 [0.045, 0.057] & 0.048 [0.041, 0.054] & 0.008 [$-$0.001, 0.016] & 0.058 [0.046, 0.070] \\
+E4$-$E1, seed 123 & 0.066 [0.059, 0.072] & 0.063 [0.056, 0.070] & 0.026 [0.018, 0.034] & 0.091 [0.079, 0.103] \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{Class weighting on the holdout sample.} The twenty seed-123 E3 checkpoints of the ten-fold class-weighting comparison
+(Table~\ref{tab:sup_weighted_intervention}) were scored on the stored evaluation-window inputs of the holdout participants,
+as in the holdout protocol. The first-sample analysis had given the model the full record, so the two samples also differ
+in the context available at the edges of the window. Class weighting moved epochs from N2 to N3: N3 recall rose while N2 recall
+and the F1 of W, N1, N2 and REM fell, and the interval for subject-mean \mf\ included zero
+(Table~\ref{tab:sup_weighted_holdout}).
+
+\begin{table}[H]
+\centering\small
+\caption{Class weighting on the holdout sample: weighted minus unweighted E3, seed 123, pooled metrics except subject-mean \mf.}
+\label{tab:sup_weighted_holdout}
+\begin{tabular}{lrrr}
+\toprule
+Metric & Unweighted & Weighted & Difference (\ci) \\
+\midrule
+Subject-mean \mf & 0.5535 & 0.5554 & 0.0020 [$-$0.0002, 0.0040] \\
+Pooled \mf & 0.5919 & 0.5936 & 0.0017 [$-$0.0004, 0.0038] \\
+Accuracy & 0.6896 & 0.6673 & $-$0.0224 [$-$0.0245, $-$0.0202] \\
+$\kappa$ & 0.5621 & 0.5431 & $-$0.0190 [$-$0.0218, $-$0.0163] \\
+N3 recall & 0.2312 & 0.3288 & 0.0976 [0.0922, 0.1031] \\
+N2 recall & 0.7233 & 0.6639 & $-$0.0594 [$-$0.0625, $-$0.0563] \\
+W F1 & 0.8239 & 0.7965 & $-$0.0274 [$-$0.0313, $-$0.0236] \\
+N1 F1 & 0.3326 & 0.2995 & $-$0.0331 [$-$0.0373, $-$0.0288] \\
+N2 F1 & 0.7279 & 0.7047 & $-$0.0232 [$-$0.0259, $-$0.0205] \\
+N3 F1 & 0.3666 & 0.4791 & 0.1125 [0.1056, 0.1196] \\
+REM F1 & 0.7086 & 0.6883 & $-$0.0204 [$-$0.0228, $-$0.0180] \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{Intervals for EM prior correction and for the E2 seeds.} For the E3 seed-123 ensemble, EM with priors estimated from all
+500 recordings minus temperature scaling alone (Table~\ref{tab:sup_a2_em}) gave $-$0.0432 [$-$0.0466, $-$0.0398] in subject-mean
+\mf, $-$0.0506 [$-$0.0541, $-$0.0472] in pooled \mf, $-$0.0279 [$-$0.0308, $-$0.0250] in accuracy and
+$-$0.1116 [$-$0.1193, $-$0.1041] in N3 recall. The intervals condition on the estimated priors, which were not re-estimated in each
+resample. E2 at seed 42 minus E2 at seed 123 gave $-$0.0199 [$-$0.0225, $-$0.0172] in subject-mean \mf.
+
+\textbf{E1 with current-epoch features on telemetry.} The archived current-epoch condition of Table~\ref{tab:sup_context} replaces the 50 features
+of the previous- and next-epoch CNNs of E1 by their training means and retrains the TCN; the 25 features of the current epoch are kept, and
+the TCN still reads neighbouring epochs. Its ten seed-42 checkpoints were scored on telemetry after they had reproduced
+the archived Sleep-EDF test predictions (195{,}469 epochs; largest softmax difference $2.6\times10^{-6}$, no label changed).
+Subject-mean \mf\ and REM F1 were close to those of the full E1 and above those of E2, with REM recall higher and REM precision lower than for the full E1
+(Table~\ref{tab:sup_e1_current}). Only seed 42 exists for this condition, and the cohort has 22 participants.
+
+\begin{table}[H]
+\centering\scriptsize
+\caption{E1 with current-epoch encoder features only, against the full E1 and E2, on telemetry (seed 42; pooled except subject-mean \mf; \ci).}
+\label{tab:sup_e1_current}
+\begin{tabular}{lrrrrr}
+\toprule
+Metric & Current-epoch E1 & E1 & E2 & Current-epoch E1$-$E1 & Current-epoch E1$-$E2 \\
+\midrule
+Subject-mean \mf & 0.769 & 0.771 & 0.725 & $-$0.002 [$-$0.006, 0.001] & 0.044 [0.020, 0.071] \\
+Pooled \mf & 0.780 & 0.783 & 0.740 & $-$0.004 [$-$0.009, 0.001] & 0.040 [0.016, 0.067] \\
+REM F1 & 0.860 & 0.863 & 0.746 & $-$0.003 [$-$0.008, 0.001] & 0.114 [0.068, 0.168] \\
+REM recall & 0.835 & 0.824 & 0.630 & 0.011 [0.003, 0.019] & 0.205 [0.140, 0.278] \\
+REM precision & 0.886 & 0.905 & 0.914 & $-$0.019 [$-$0.029, $-$0.011] & $-$0.028 [$-$0.044, $-$0.013] \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+%==============================================================================
 \section*{Provenance}
 
 The historical SHHS protocol matches the original run-manifest hash (\texttt{165d7cdf...fe93}), not the
@@ -2685,7 +2809,7 @@ matched to the EDF campaign and 20 E0/E3 fold-prediction files, and the SHHS1 ex
 360 E0/E3 ensemble files. The retained files are linked to these analyses by their SHA-256 hashes.
 SHHS data, target-cohort prediction files and the local summary files written directly from them under
 \path{runs/a4/}, \path{runs/a6/} and \path{runs/revision/} remain outside the public repository; E6 uses retained
-predictions, and the complete aggregate tables of those analyses are given in Sections~S12--S14.
+predictions, and the complete aggregate tables of those analyses are given in Sections~S12--S15.
 Snapshot reconciliation is documented in \path{Reports/SHHS_PROTOCOL_PROVENANCE.md}.
 
 \end{document}

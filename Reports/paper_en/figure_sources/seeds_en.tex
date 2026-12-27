@@ -25,10 +25,9 @@
 \addlegendentry{Seed 123}
 \addlegendentry{Seeds 2025, 2027, 2029}
 \nextgroupplot[title={(b) SHHS1 holdout, ten-model ensemble},xlabel={Subject-mean macro-F1},xmin=0.500,xmax=0.590,xtick={0.50,0.52,0.54,0.56,0.58}]
-\addplot[sone,only marks,mark=*,mark size=2.6pt] coordinates {(0.517,7.22) (0.5122,5.22) (0.5637,4.22) (0.5776,3.22) (0.5344,2.22) (0.5412,1.22)};
-\addplot[stwo,only marks,mark=square*,mark size=2.4pt] coordinates {(0.5216,7.06) (0.5321,5.06) (0.5591,4.06) (0.5682,3.06) (0.5462,2.06) (0.5452,1.06)};
+\addplot[sone,only marks,mark=*,mark size=2.6pt] coordinates {(0.517,7.22) (0.5267,6.22) (0.5122,5.22) (0.5637,4.22) (0.5776,3.22) (0.5344,2.22) (0.5412,1.22)};
+\addplot[stwo,only marks,mark=square*,mark size=2.4pt] coordinates {(0.5216,7.06) (0.5027,6.06) (0.5321,5.06) (0.5591,4.06) (0.5682,3.06) (0.5462,2.06) (0.5452,1.06)};
 \addplot[ink,only marks,mark=diamond,mark size=2.8pt,line width=0.8pt] coordinates {(0.5117,4.88) (0.5154,4.77) (0.5041,4.66) (0.5634,2.88) (0.5822,2.77) (0.5686,2.66)};
-\node[anchor=west,font=\footnotesize,text=muted] at (axis cs:0.503,6) {not evaluated};
 \end{groupplot}
 \node[anchor=north] at ($(group c1r1.south west)!0.5!(group c2r1.south east)+(0,-1.05cm)$) {\pgfplotslegendfromname{seedlegend}};
 \end{tikzpicture}

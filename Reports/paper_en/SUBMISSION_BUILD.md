@@ -4,6 +4,16 @@ This is a LaTeX source bundle, not a complete experimental-data archive. It cont
 standalone supplement, bibliography, figure assets, vector plot source and editable highlights text.
 No raw data, participant identifiers, predictions or internal audit documents are included.
 
+Revision, 27 December 2026 (post-hoc runs requested in the manuscript feedback; no model was trained): E1 was scored on
+the 500 holdout participants (Table 6, Figs. 5b and 6b, Section 4.3) and its two telemetry rows were added to Table 7; Table 9
+gives class weighting on the holdout sample instead of the first sample and the interval of the EM row; Fig. 5b shows the interval
+of the E2 seed difference; Fig. 7 and Supplementary Section S7 include the telemetry spectrum; Sections 4.4 and 5.2 replace the
+neighbouring-epoch explanation of the REM difference after the current-epoch E1 was scored on telemetry; Section 5.1 names the
+three simulated low-pass corners of the NSRR equipment notes; the limitations state that only a 30 Hz low-pass corner was tested.
+New Supplementary Section S15. The range of seed differences on the holdout sample is now 0.005-0.024 (0.005-0.020 before E1).
+Aggregates: `Reports/analysis/revision_v4_20261227/` and `runs/cohort_psd/psd_telemetry.json`; scripts
+`scripts/revision_holdout_additions.py` and `scripts/revision_gate8c_telemetry.py`. Main text 22 pages, supplement 33 pages.
+
 Revision, 22 December 2026: every main-text figure and the amplitude figure of the supplement were redrawn
 in one style, and three figures were added: preprocessing (Fig. 2), an overview of the ResNet-1D-TCN (Fig. 3)
 and its layers (Fig. 4).
