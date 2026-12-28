@@ -478,7 +478,8 @@ SHHS1 & 42 & \Edc{} & .4323 & .5959 & .0633 & .4008 \\
 Trên 500 người tham gia giữ lại, cả ba giả thuyết xác định trước đều được xác nhận, với ước lượng gần với mẫu thứ nhất
 (Bảng~\ref{tab:holdout}; Hình~\ref{fig:holdout}a). \Elc{} cải thiện so với \Edc{} ở 380 trên 500 người. Cấu hình ResNet-1D-TCN không lọc (\Ekl)
 đạt điểm gần \Edc{} (0.5122 so với 0.5170 ở seed 42, 0.5321 so với 0.5216 ở seed 123), nên phần lớn ưu thế so với mô hình đối
-chứng trùng với thay đổi về lọc đầu vào chứ không phải với thay đổi bộ mã hóa và mô hình chuỗi. Ở seed 123, cả ba đối chiếu
+chứng trùng với thay đổi về lọc đầu vào chứ không phải với thay đổi bộ mã hóa và mô hình chuỗi. \Ecnn{}, được chấm hậu kiểm, tách riêng hai
+thay đổi sau ở Mục~\ref{sec:e1-holdout}. Ở seed 123, cả ba đối chiếu
 cũng có khoảng nằm trên 0 và Holm $p$ nhỏ hơn 0.05 trong họ riêng của nó ($1.1\times10^{-22}$, $1.7\times10^{-5}$ và
 $1.8\times10^{-18}$).
 
@@ -494,6 +495,7 @@ $1.8\times10^{-18}$).
 \textbf{Cấu hình} & \textbf{\mf\ TB theo đối tượng (\ci)} & \textbf{\mf\ gộp} & \textbf{Độ chính xác} & $\boldsymbol{\kappa}$ \\
 \midrule
 \Edc{} & 0.5170 [0.5060, 0.5281] & 0.5612 & 0.6506 & 0.5129 \\
+\Ecnn{} & 0.5267 [0.5155, 0.5379] & 0.5712 & 0.6613 & 0.5259 \\
 \Ekl{} & 0.5122 [0.5001, 0.5241] & 0.5533 & 0.6512 & 0.5127 \\
 \Elc{} & 0.5637 [0.5523, 0.5753] & 0.6030 & 0.6957 & 0.5710 \\
 \El{} & 0.5776 [0.5662, 0.5893] & 0.6187 & 0.7103 & 0.5896 \\
@@ -518,7 +520,7 @@ $1.8\times10^{-18}$).
 \bottomrule
 \end{tabular*}
 \begin{tablenotes}
-\noteitem GT: giả thuyết. Khoảng: bootstrap theo cụm đối tượng. T/H/K: số người có chênh lệch dương/bằng 0/âm. Mẫu 1:
+\noteitem \Ecnn{} được chấm hậu kiểm. GT: giả thuyết. Khoảng: bootstrap theo cụm đối tượng. T/H/K: số người có chênh lệch dương/bằng 0/âm. Mẫu 1:
 ước lượng ở seed 42 trên mẫu SHHS1 thứ nhất. Ba giả thuyết xác nhận dùng seed 42 và họ Holm gồm ba giả thuyết; seed 123 là
 phân tích phụ.
 \end{tablenotes}
@@ -554,7 +556,7 @@ $p\le3.7\times10^{-22}$.
 
 \begin{table}[!htbp]
 \centering
-\caption[{Mọi nhánh trên mẫu SHHS1 giữ lại. ADAST và đối chứng chỉ nguồn: nhánh toàn nguồn, checkpoint epoch 30.}]{Mọi nhánh trên mẫu SHHS1 giữ lại. ADAST và đối chứng chỉ nguồn: nhánh toàn nguồn, checkpoint epoch 30. \nguon{nhóm thực hiện}}
+\caption[{Mọi nhánh trên mẫu SHHS1 giữ lại. ADAST và đối chứng chỉ nguồn: nhánh toàn nguồn, checkpoint epoch 30.}]{Mọi nhánh trên mẫu SHHS1 giữ lại. ADAST và đối chứng chỉ nguồn: nhánh toàn nguồn, checkpoint epoch 30. \Ecnn{} được chấm hậu kiểm. \nguon{nhóm thực hiện}}
 \label{tab:holdout-arms}
 \footnotesize
 \setlength{\tabcolsep}{4pt}
@@ -563,12 +565,14 @@ $p\le3.7\times10^{-22}$.
 \textbf{Nhánh} & \textbf{Seed} & \textbf{\mf\ TB (\ci)} & \textbf{\mf\ gộp} & \textbf{Độ CX} & $\boldsymbol{\kappa}$ & \textbf{N3 R} & \textbf{N3$\to$N2} \\
 \midrule
 \Edc{} & 42 & 0.5170 [0.5060, 0.5281] & 0.5612 & 0.6506 & 0.5129 & 0.2565 & 72.3\% \\
+\Ecnn{} & 42 & 0.5267 [0.5155, 0.5379] & 0.5712 & 0.6613 & 0.5259 & 0.2665 & 71.5\% \\
 \Ekl{} & 42 & 0.5122 [0.5001, 0.5241] & 0.5533 & 0.6512 & 0.5127 & 0.2484 & 71.5\% \\
 \Elc{} & 42 & 0.5637 [0.5523, 0.5753] & 0.6030 & 0.6957 & 0.5710 & 0.2549 & 72.7\% \\
 \El{} & 42 & 0.5776 [0.5662, 0.5893] & 0.6187 & 0.7103 & 0.5896 & 0.2742 & 71.1\% \\
 \Ezb{} & 42 & 0.5344 [0.5231, 0.5460] & 0.5711 & 0.6740 & 0.5389 & 0.1987 & 77.1\% \\
 \addlinespace
 \Edc{} & 123 & 0.5216 [0.5106, 0.5328] & 0.5658 & 0.6625 & 0.5243 & 0.2506 & 73.2\% \\
+\Ecnn{} & 123 & 0.5027 [0.4916, 0.5136] & 0.5455 & 0.6401 & 0.4965 & 0.2314 & 74.9\% \\
 \Ekl{} & 123 & 0.5321 [0.5201, 0.5438] & 0.5724 & 0.6737 & 0.5405 & 0.2402 & 72.1\% \\
 \Elc{} & 123 & 0.5591 [0.5475, 0.5709] & 0.5980 & 0.6965 & 0.5708 & 0.2392 & 74.1\% \\
 \El{} & 123 & 0.5682 [0.5568, 0.5798] & 0.6082 & 0.7013 & 0.5788 & 0.2574 & 72.6\% \\
@@ -580,11 +584,42 @@ ADAST & --- & 0.5415 [0.5310, 0.5521] & 0.5852 & 0.6798 & 0.5625 & 0.6161 & 35.8
 \end{tabular}
 \end{table}
 
+\subsection{Tách thay đổi mô hình chuỗi và bộ mã hóa}
+\label{sec:e1-holdout}
+
+\Ecnn{} dùng chung bộ mã hóa với \Edc{} và chung kiến trúc TCN với \Ekl{}, nên nó tách được hai thay đổi kiến trúc trên cùng 500
+người (hậu kiểm; Bảng~\ref{tab:e1-holdout}). Thay BiLSTM bằng TCN (\Ecnn{}$-$\Edc{}) cho $+0.010$ ở seed 42 nhưng $-0.019$ ở seed
+123, còn thay bộ mã hóa (\Ekl{}$-$\Ecnn{}) cho $-0.015$ và $+0.029$. Ở seed 42, cả hai chênh lệch cùng dấu với mẫu thứ nhất
+(Bảng~\ref{tab:first-components}), nhưng cả hai đổi dấu ở seed 123, nên không thay đổi kiến trúc nào có tác động nhất quán trên
+SHHS1. Ngược lại, \El{} vượt \Ecnn{} ở cả hai seed, 0.051 và 0.066.
+
+\begin{table}[!htbp]
+\centering
+\caption[{Các đối chiếu với \Ecnn{} trên mẫu giữ lại ($n=500$, hậu kiểm).}]{Các đối chiếu với \Ecnn{} trên mẫu giữ lại ($n=500$, hậu kiểm). \nguon{nhóm thực hiện}}
+\label{tab:e1-holdout}
+\small
+\setlength{\tabcolsep}{3.5pt}
+\resizebox{\textwidth}{!}{\begin{tabular}{llrrrr}
+\toprule
+\textbf{Seed} & \textbf{Đối chiếu} & $\boldsymbol{\Delta}$ \textbf{\mf\ TB (\ci)} & $\boldsymbol{\Delta}$ \textbf{\mf\ gộp (\ci)} & $\boldsymbol{\Delta}$ \textbf{N3 R (\ci)} & $\boldsymbol{\Delta}$ \textbf{F1 REM (\ci)} \\
+\midrule
+42 & \Ecnn{}$-$\Edc{} & 0.010 [0.007, 0.012] & 0.010 [0.007, 0.013] & 0.010 [0.008, 0.012] & $-$0.013 [$-$0.019, $-$0.006] \\
+42 & \Ekl{}$-$\Ecnn{} & $-$0.015 [$-$0.020, $-$0.009] & $-$0.018 [$-$0.024, $-$0.012] & $-$0.018 [$-$0.026, $-$0.010] & $-$0.057 [$-$0.068, $-$0.046] \\
+42 & \El{}$-$\Ecnn{} & 0.051 [0.045, 0.057] & 0.048 [0.041, 0.054] & 0.008 [$-$0.001, 0.016] & 0.058 [0.046, 0.070] \\
+\addlinespace
+123 & \Ecnn{}$-$\Edc{} & $-$0.019 [$-$0.022, $-$0.016] & $-$0.020 [$-$0.023, $-$0.018] & $-$0.019 [$-$0.021, $-$0.017] & $-$0.054 [$-$0.061, $-$0.048] \\
+123 & \Ekl{}$-$\Ecnn{} & 0.029 [0.024, 0.035] & 0.027 [0.021, 0.033] & 0.009 [0.002, 0.016] & 0.021 [0.010, 0.033] \\
+123 & \El{}$-$\Ecnn{} & 0.066 [0.059, 0.072] & 0.063 [0.056, 0.070] & 0.026 [0.018, 0.034] & 0.091 [0.079, 0.103] \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
 \subsection{Biến thiên huấn luyện và năm seed}
 
 Trên dữ liệu đích, biến thiên huấn luyện cùng bậc với một số đối chiếu (Hình~\ref{fig:holdout}b và~\ref{fig:seeds}). Hai
-seed của cùng một cấu hình chênh nhau 0.005--0.020 về \mf\ trung bình theo đối tượng trên mẫu giữ lại, trong khi trên
-Sleep-EDF chúng gần như không đổi (Bảng~\ref{tab:edf-seeds}). Năm seed của \El{} trải từ 0.5634 đến 0.5822 (trung bình 0.5720,
+seed của cùng một cấu hình chênh nhau 0.005--0.024 về \mf\ trung bình theo đối tượng trên mẫu giữ lại, trong khi trên
+Sleep-EDF chúng gần như không đổi (Bảng~\ref{tab:edf-seeds}). Chênh lệch giữa seed 42 và 123 lớn nhất ở \Ecnn{} (0.024, \ci\ [0.022, 0.026]),
+rồi đến \Ekl{} ($-0.020$, [$-0.023$, $-0.017$]). Năm seed của \El{} trải từ 0.5634 đến 0.5822 (trung bình 0.5720,
 độ lệch chuẩn 0.0077; chênh lệch cặp lớn nhất 0.0189) và năm seed của \Ekl{} từ 0.5041 đến 0.5321 (độ lệch chuẩn 0.0103;
 chênh lệch lớn nhất 0.0279), nên hai dải không chồng lên nhau (các chênh lệch được tính từ điểm chưa làm tròn). Trong ba
 giả thuyết xác nhận, \Elc{}$-$\Ezb{} kém bền nhất trước biến thiên huấn luyện: ở seed 123 nó là 0.0129, nằm trong khoảng dao động
@@ -648,7 +683,7 @@ dạng khóa luận khuyến nghị dùng thay cho \Elc{}.
     \centering
     \includegraphics[width=\textwidth]{fig_seeds.pdf}
     \caption[{Điểm theo cấu hình và seed huấn luyện}]{\textbf{Điểm theo cấu hình và seed huấn luyện.} (a) \mf\ gộp ngoài fold trên Sleep-EDF. (b) \mf\
-    trung bình theo đối tượng của tổ hợp mười mô hình trên mẫu SHHS1 giữ lại; \Ecnn{} không được đánh giá trên mẫu giữ lại.
+    trung bình theo đối tượng của tổ hợp mười mô hình trên mẫu SHHS1 giữ lại; \Ecnn{} được chấm hậu kiểm.
     Mỗi điểm là một lần huấn luyện đủ mười fold; \Ekl{} và \El{} có năm seed. Thanh xám nối điểm thấp nhất và cao nhất. Cả hai trục ngang trải 0.09.
     Điểm của \Ers{}, \Ehp{} và \Elp{} có trong Bảng~\ref{tab:edges}. \nguon{nhóm thực hiện}}
     \label{fig:seeds}
@@ -766,7 +801,7 @@ trên mẫu giữ lại.
 \centering
 \caption[{Kết quả trên đoàn hệ telemetry (44 bản ghi, 22 đối tượng). N3$\to$N2: tỷ lệ epoch N3 tham chiếu bị phân loại
 thành N2.}]{Kết quả trên đoàn hệ telemetry (44 bản ghi, 22 đối tượng). N3$\to$N2: tỷ lệ epoch N3 tham chiếu bị phân loại
-thành N2. \nguon{nhóm thực hiện}}
+thành N2. \Ecnn{} được chấm hậu kiểm. \nguon{nhóm thực hiện}}
 \label{tab:telemetry}
 \small
 \resizebox{\textwidth}{!}{\begin{tabular}{llrrrrr}
@@ -775,15 +810,17 @@ thành N2. \nguon{nhóm thực hiện}}
 \cmidrule(lr){3-4}\cmidrule(lr){6-7}
 \textbf{Seed} & \textbf{Cấu hình} & \textbf{TB theo đối tượng (\ci)} & \textbf{Gộp} & \textbf{Độ chính xác} & \textbf{Thu hồi} & \textbf{N3$\to$N2} \\
 \midrule
-\multirow[t]{5}{*}{42}
+\multirow[t]{6}{*}{42}
  & \Edc{} & 0.7704 [0.7417, 0.7978] & 0.7811 & 0.8220 & 0.873 & 12.2\% \\
+ & \Ecnn{} & 0.7709 [0.7452, 0.7959] & 0.7834 & 0.8256 & 0.875 & 12.1\% \\
  & \Ekl{} & 0.7249 [0.7015, 0.7483] & 0.7395 & 0.7913 & 0.798 & 19.2\% \\
  & \Elc{} & 0.7403 [0.7084, 0.7677] & 0.7530 & 0.8072 & 0.850 & 14.7\% \\
  & \El{} & 0.7275 [0.6944, 0.7558] & 0.7399 & 0.7954 & 0.855 & 14.3\% \\
  & \Ezb{} & 0.7232 [0.6739, 0.7627] & 0.7403 & 0.7955 & 0.844 & 15.3\% \\
 \midrule
-\multirow[t]{5}{*}{123}
+\multirow[t]{6}{*}{123}
  & \Edc{} & 0.7735 [0.7462, 0.7997] & 0.7843 & 0.8245 & 0.873 & 12.3\% \\
+ & \Ecnn{} & 0.7745 [0.7470, 0.8007] & 0.7855 & 0.8260 & 0.863 & 13.3\% \\
  & \Ekl{} & 0.7256 [0.7002, 0.7512] & 0.7416 & 0.7908 & 0.811 & 18.0\% \\
  & \Elc{} & 0.7368 [0.7021, 0.7656] & 0.7461 & 0.8000 & 0.845 & 15.2\% \\
  & \El{} & 0.7411 [0.7059, 0.7706] & 0.7526 & 0.8042 & 0.857 & 14.0\% \\
@@ -828,7 +865,8 @@ cả hai seed và cả hai khoảng đều chứa 0, còn \Ekl{} đạt điểm 
 [$-0.073$, $-0.023$], và $-0.049$, \ci\ [$-0.078$, $-0.024$]). Mức kém trên telemetry như vậy xuất hiện khi thay bộ mã hóa,
 không phải khi thay mô hình chuỗi. Giữa \Ekl{} và \Ecnn{}, F1 chênh lệch nhiều nhất ở REM, thức và N1 (Bảng~\ref{tab:tele-stage}).
 F1 của REM giảm 0.117 và 0.118, và độ thu hồi REM là 0.62--0.69 với \Ekl{} và \El{} so với 0.81--0.84 với \Edc{} và \Ecnn{}; các epoch REM bị bỏ
-sót chủ yếu bị chấm thành N2, thức hoặc N1.
+sót chủ yếu bị chấm thành N2, thức hoặc N1. Trên mẫu SHHS1 giữ lại, phần kém về REM này không nhất quán: \Ekl{}$-$\Ecnn{} về F1 của
+REM là $-0.057$ ở seed 42 và $+0.021$ ở seed 123 (Bảng~\ref{tab:e1-holdout}).
 
 \begin{table}[!htbp]
 \centering
@@ -852,6 +890,31 @@ sót chủ yếu bị chấm thành N2, thức hoặc N1.
 \end{tabular}}
 \end{table}
 
+\leadin{Vai trò của epoch liền kề} Bộ mã hóa của \Ecnn{} nhìn cả epoch trước và epoch sau, còn ResNet-1D chỉ nhìn epoch hiện tại. Để
+kiểm tra xem điểm REM của \Ecnn{} có nhờ hai epoch này hay không, biến thể chỉ dùng đặc trưng của epoch hiện tại (điều kiện C ở
+Bảng~\ref{tab:context}) được chấm trên telemetry (hậu kiểm, chỉ seed 42; Bảng~\ref{tab:c-telemetry}). F1 của REM là 0.860, gần như
+bằng \Ecnn{} đầy đủ (0.863) và cao hơn nhiều so với \Ekl{} (0.746). Ở seed này, đặc trưng của các epoch liền kề vì vậy không giải
+thích được chênh lệch REM giữa \Ecnn{} và \Ekl{}.
+
+\begin{table}[!htbp]
+\centering
+\caption[{\Ecnn{} chỉ dùng đặc trưng của epoch hiện tại (C) so với \Ecnn{} đầy đủ và \Ekl{} trên telemetry (seed 42, hậu kiểm).}]{\Ecnn{} chỉ dùng đặc trưng của epoch hiện tại (C) so với \Ecnn{} đầy đủ và \Ekl{} trên telemetry (seed 42, hậu kiểm). Chỉ số gộp, trừ \mf\ trung bình (TB) theo đối tượng. \nguon{nhóm thực hiện}}
+\label{tab:c-telemetry}
+\small
+\setlength{\tabcolsep}{4pt}
+\resizebox{\textwidth}{!}{\begin{tabular}{lrrrrr}
+\toprule
+\textbf{Chỉ số} & \textbf{C} & \textbf{\Ecnn{}} & \textbf{\Ekl{}} & \textbf{C$-$\Ecnn{} (\ci)} & \textbf{C$-$\Ekl{} (\ci)} \\
+\midrule
+\mf\ TB theo đối tượng & 0.769 & 0.771 & 0.725 & $-$0.002 [$-$0.006, 0.001] & 0.044 [0.020, 0.071] \\
+\mf\ gộp & 0.780 & 0.783 & 0.740 & $-$0.004 [$-$0.009, 0.001] & 0.040 [0.016, 0.067] \\
+F1 REM & 0.860 & 0.863 & 0.746 & $-$0.003 [$-$0.008, 0.001] & 0.114 [0.068, 0.168] \\
+Độ thu hồi REM & 0.835 & 0.824 & 0.630 & 0.011 [0.003, 0.019] & 0.205 [0.140, 0.278] \\
+Độ chuẩn xác REM & 0.886 & 0.905 & 0.914 & $-$0.019 [$-$0.029, $-$0.011] & $-$0.028 [$-$0.044, $-$0.013] \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
 %------------------------------------------------------------------------------
 \section{Nguồn gốc lợi ích của bước lọc}
 \label{sec:kq-canh}
@@ -861,14 +924,14 @@ sót chủ yếu bị chấm thành N2, thức hoặc N1.
 Phổ đầu vào gợi ý vì sao lọc thông dải có ích trên SHHS1. Trên tín hiệu không lọc, phổ trung vị của SHHS1 cao hơn Sleep-EDF
 3.2--8.8\,dB trong khoảng 0.1--0.2\,Hz và thấp hơn 7.7--19.6\,dB ở 40--50\,Hz, so với chênh lệch từ $-2.5$ đến $+4.4$\,dB trong
 0.5--30\,Hz (Hình~\ref{fig:psd}): bộ lọc loại bỏ các dải tần mà SHHS1 và Sleep-EDF khác nhau nhiều nhất. Bảng~\ref{tab:psd-share}
-cho thấy với đầu vào không lọc, phần công suất dưới 0.5\,Hz chiếm khoảng một phần năm đến một phần tư tổng công suất ở cả hai
-đoàn hệ, và phần trên 30\,Hz của Sleep-EDF lớn gần gấp ba SHHS1; sau lọc thông dải, hơn 98\% công suất nằm trong 0.5--30\,Hz.
+cho thấy với đầu vào không lọc, phần công suất dưới 0.5\,Hz chiếm khoảng một phần năm đến một phần tư tổng công suất ở Sleep-EDF
+và SHHS1, và phần trên 30\,Hz của Sleep-EDF lớn gần gấp ba SHHS1; sau lọc thông dải, hơn 98\% công suất nằm trong 0.5--30\,Hz.
 
 \begin{figure}[!htbp]
     \centering
     \includegraphics[width=\textwidth]{fig_psd.pdf}
     \caption[{Phổ công suất của đầu vào mô hình}]{\textbf{Phổ công suất của đầu vào mô hình.} Trung vị qua các bản ghi (đường) và khoảng tứ phân vị (vùng tô)
-    của mật độ phổ công suất Welch trong cửa sổ đánh giá, cho (a) đầu vào không lọc của \Edc{}, \Ecnn{} và \Ekl{} và (b) đầu vào thông dải
+    của mật độ phổ công suất Welch trong cửa sổ đánh giá của Sleep-EDF, mẫu SHHS1 giữ lại và telemetry, cho (a) đầu vào không lọc của \Edc{}, \Ecnn{} và \Ekl{} và (b) đầu vào thông dải
     của \El{}. Vùng nền xám đánh dấu dải thông 0.5--30\,Hz. Mang tính mô tả; không dùng mô hình nào. \nguon{nhóm thực hiện}}
     \label{fig:psd}
 \end{figure}
@@ -888,6 +951,8 @@ Sleep-EDF ($n=153$) & Không lọc & 26.4 [21.4, 33.2] & 68.4 [60.0, 73.4] & 3.1
  & Thông dải & 1.3 [1.0, 1.6] & 98.6 [98.3, 98.9] & 0.08 [0.04, 0.13] \\
 SHHS1 giữ lại ($n=500$) & Không lọc & 21.0 [14.4, 28.9] & 77.7 [69.9, 84.0] & 1.1 [0.7, 1.8] \\
  & Thông dải & 0.5 [0.4, 0.6] & 99.4 [99.3, 99.5] & 0.07 [0.05, 0.11] \\
+Telemetry ($n=44$) & Không lọc & 68.5 [60.6, 75.7] & 31.2 [23.4, 38.7] & 0.4 [0.3, 0.7] \\
+ & Thông dải & 0.8 [0.7, 1.1] & 99.1 [98.8, 99.2] & 0.03 [0.02, 0.05] \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -896,8 +961,12 @@ Phần thiếu hụt của SHHS1 ở tần số cao bắt đầu từ khoảng 3
 tuyến tính và cố định, trừ đáp ứng của nó khỏi phổ SHHS1 cho một cận trên của phổ trước khi lấy mẫu lại, và chênh lệch với
 Sleep-EDF khi đó là một cận dưới của phần thiếu hụt thật (Bảng~\ref{tab:resample}). Phần thiếu hụt còn ít nhất 7.6, 10.9 và
 13.6\,dB ở 42.8, 46.3 và 50\,Hz; ở 50\,Hz, bộ lọc chỉ giải thích 6.0 trong 19.6\,dB. Khác biệt tần số cao giữa hai đoàn hệ
-vì vậy phần lớn đã có trong bản ghi 125\,Hz gốc, không do bước lấy mẫu lại tạo ra. Telemetry có cùng đạo trình với dữ liệu
-huấn luyện nên không kỳ vọng khác biệt ngoài dải lớn như vậy; phổ của telemetry không được khảo sát.
+vì vậy phần lớn đã có trong bản ghi 125\,Hz gốc, không do bước lấy mẫu lại tạo ra.
+
+Telemetry khác Sleep-EDF ở đầu kia của phổ, dù có cùng đạo trình. Trên tín hiệu không lọc, phổ trung vị của nó cao hơn
+11.6--24.1\,dB trong khoảng 0.1--0.2\,Hz nhưng chỉ thấp hơn 2.3--3.0\,dB ở trên 40\,Hz; trong 0.5--30\,Hz, chênh lệch từ $-0.7$ đến
+$+8.0$\,dB, lớn nhất quanh 0.8\,Hz. Phần dưới 0.5\,Hz chiếm 68\% công suất của tín hiệu telemetry không lọc, so với 26\% ở Sleep-EDF
+và 21\% ở SHHS1.
 
 \begin{table}[!htbp]
 \centering
@@ -1264,9 +1333,9 @@ Hệ số đầu vào $\times$1.5 & Không & \El{} s42, giữ lại & $-$0.001 [
 \rowgap
 AdaBN & Epoch không nhãn & \El{} s42, giữ lại & $-$0.121 [$-$0.130, $-$0.112] & $+$0.009 & F1 của W và REM giảm \\
 \rowgap
-Tiên nghiệm EM & 500 đêm không nhãn & \Elc{} s123, giữ lại & $-$0.043\tnote{a} & $-$0.112 & Tiên nghiệm N3 0.03, tỷ lệ thật 0.13 \\
+Tiên nghiệm EM\tnote{a} & 500 đêm không nhãn & \Elc{} s123, giữ lại & $-$0.043 [$-$0.047, $-$0.040] & $-$0.112 & Tiên nghiệm N3 0.03, tỷ lệ thật 0.13 \\
 \rowgap
-Trọng số lớp & Không & \Elc{} s123, thứ nhất & $-$0.002 [$-$0.005, 0.002] & $+$0.088 & Độ thu hồi N2 giảm \\
+Trọng số lớp\tnote{a} & Không & \Elc{} s123, giữ lại & $+$0.002 [0.000, 0.004] & $+$0.098 & Độ chính xác $-$0.022; F1 các giai đoạn khác giảm \\
 \rowgap
 ADAST & Đêm không nhãn & Toàn nguồn, giữ lại & $+$0.043 [0.037, 0.048] & $+$0.380 & $-$0.036 so với \El{}; F1 N1 $-$0.019, N2 $-$0.045, REM $-$0.057 \\
 \rowgap
@@ -1276,9 +1345,9 @@ Quy tắc có cổng\tnote{c} & Biên độ epoch & \El{} s42, giữ lại & $+$
 \bottomrule
 \end{tabularx}
 \begin{tablenotes}
-\noteitem $\Delta$: can thiệp trừ đối chứng, về \mf\ trung bình theo đối tượng và độ thu hồi N3 gộp. Giữ lại: 500 người SHHS1;
-thứ nhất: 180. s42, s123: seed 42, seed 123.
-\item[a] EM được báo cáo không kèm khoảng.
+\noteitem $\Delta$: can thiệp trừ đối chứng, về \mf\ trung bình theo đối tượng và độ thu hồi N3 gộp. Giữ lại: 500 người SHHS1.
+s42, s123: seed 42, seed 123.
+\item[a] Khoảng của EM và kết quả của trọng số lớp trên mẫu giữ lại được tính hậu kiểm.
 \item[b] Được xác định trong bản sửa đổi thứ ba trước khi chạy; mang tính mô tả.
 \item[c] Được phát triển trên chính các đoàn hệ này; mang tính thăm dò.
 \end{tablenotes}
@@ -1297,7 +1366,8 @@ Trên mẫu thứ nhất, hiệu chỉnh nhiệt độ gần như không đổi 
 N3 sát sàn số học ở cả mười fold, và tổ hợp không dự đoán epoch nào là N3: 98.83\% epoch N3 tham chiếu bị gán N2 và \mf\ giảm
 0.0696. Để xem lỗi này có do cỡ mẫu nhỏ, bản sửa đổi thứ hai ước lượng lại tiên nghiệm với nhiều cỡ mẫu trên mẫu giữ lại
 (Bảng~\ref{tab:em}). Với 20\,000 epoch hoặc cả 500 bản ghi, tiên nghiệm N3 trung bình theo fold chỉ tăng lên 0.030 và 0.029,
-khoảng một phần năm tỷ lệ tham chiếu 0.134, và độ thu hồi N3 giảm từ 0.240 xuống 0.134 và 0.129. Các tập con ngẫu nhiên hội tụ
+khoảng một phần năm tỷ lệ tham chiếu 0.134, và độ thu hồi N3 giảm từ 0.240 xuống 0.134 và 0.129. Với cả 500 bản ghi, so với chỉ hiệu chỉnh nhiệt độ, EM làm \mf\ trung bình theo
+đối tượng giảm 0.0432 (\ci\ [0.0398, 0.0466]) và độ thu hồi N3 giảm 0.1116 ([0.1041, 0.1193]). Các tập con ngẫu nhiên hội tụ
 về cùng giá trị khi lớn dần: trung vị 0.028, 0.029 và 0.029 cho 5, 20 và 100 bản ghi, với khoảng 95\% thu hẹp từ 0--0.109 xuống
 0.020--0.042. Tăng cỡ mẫu vì vậy loại được độ biến thiên của ước lượng nhưng không loại được độ lệch của nó; theo quy tắc cố định
 trong bản sửa đổi thứ hai, thất bại của EM được quy cho việc giả định dịch chuyển nhãn không đúng khi phân phối đặc trưng cũng thay đổi, chứ
@@ -1334,7 +1404,37 @@ Từng bản ghi riêng & 0.0078 & 0.035 & 0.2185 & 0.5133 & 0.4477 \\
 Huấn luyện mô hình chuỗi với trọng số lớp trên mười fold \Elc{} seed 123 (mẫu thứ nhất) làm độ thu hồi N3 tăng 0.088
 ([0.081, 0.095]) và F1 của N3 tăng 0.104, nhưng độ thu hồi N2 giảm 0.053 và \mf\ trung bình theo đối tượng không đổi ($-0.0016$,
 \ci\ [$-0.0049$, 0.0017]). Trên Sleep-EDF, độ thu hồi N3 tăng từ 0.806 lên 0.872 nhưng độ chuẩn xác giảm từ 0.812 xuống 0.740 và
-F1 giảm từ 0.809 xuống 0.801. Trọng số lớp vì vậy chỉ dời ranh giới quyết định giữa N2 và N3, không thêm thông tin mới.
+F1 giảm từ 0.809 xuống 0.801.
+
+Khi chấm hậu kiểm cùng các checkpoint này trên mẫu giữ lại (Bảng~\ref{tab:weighted-holdout}), kết quả lặp lại: độ thu hồi N3 tăng
+0.098 và F1 của N3 tăng 0.113, nhưng độ thu hồi N2 giảm 0.059, F1 của mọi giai đoạn khác giảm 0.020--0.033 và độ chính xác giảm 0.022,
+nên \mf\ trung bình theo đối tượng hầu như không đổi ($+0.0020$, \ci\ [$-0.0002$, 0.0040]). Trọng số lớp vì vậy chủ yếu dời ranh
+giới quyết định giữa N2 và N3, không thêm thông tin mới.
+
+\begin{table}[!htbp]
+\centering
+\caption[{Trọng số lớp trên mẫu giữ lại ($n=500$, seed 123, hậu kiểm).}]{Trọng số lớp trên mẫu giữ lại ($n=500$, seed 123, hậu kiểm). Hai cột đầu là hai tổ hợp \Elc{} huấn luyện cùng đợt, không phải tổ hợp \Elc{} ở Bảng~\ref{tab:holdout-arms}. Chỉ số gộp, trừ \mf\ trung bình (TB) theo đối tượng. \nguon{nhóm thực hiện}}
+\label{tab:weighted-holdout}
+\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{lrrr}
+\toprule
+\textbf{Chỉ số} & \textbf{Không trọng số} & \textbf{Có trọng số} & \textbf{Chênh lệch (\ci)} \\
+\midrule
+\mf\ TB theo đối tượng & 0.5535 & 0.5554 & 0.0020 [$-$0.0002, 0.0040] \\
+\mf\ gộp & 0.5919 & 0.5936 & 0.0017 [$-$0.0004, 0.0038] \\
+Độ chính xác & 0.6896 & 0.6673 & $-$0.0224 [$-$0.0245, $-$0.0202] \\
+$\kappa$ & 0.5621 & 0.5431 & $-$0.0190 [$-$0.0218, $-$0.0163] \\
+Độ thu hồi N3 & 0.2312 & 0.3288 & 0.0976 [0.0922, 0.1031] \\
+Độ thu hồi N2 & 0.7233 & 0.6639 & $-$0.0594 [$-$0.0625, $-$0.0563] \\
+F1 W & 0.8239 & 0.7965 & $-$0.0274 [$-$0.0313, $-$0.0236] \\
+F1 N1 & 0.3326 & 0.2995 & $-$0.0331 [$-$0.0373, $-$0.0288] \\
+F1 N2 & 0.7279 & 0.7047 & $-$0.0232 [$-$0.0259, $-$0.0205] \\
+F1 N3 & 0.3666 & 0.4791 & 0.1125 [0.1056, 0.1196] \\
+F1 REM & 0.7086 & 0.6883 & $-$0.0204 [$-$0.0228, $-$0.0180] \\
+\bottomrule
+\end{tabular}
+\end{table}
 
 \subsection{Thích nghi đối kháng ADAST}
 

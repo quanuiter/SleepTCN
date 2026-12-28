@@ -17,7 +17,8 @@ với đầu vào không lọc được xác nhận trên 500 người giữ l�
 0.0293 và 0.0515). Ưu thế này chủ yếu đi cùng lọc thông dải chứ không phải kiến trúc, đến phần lớn từ cạnh thông thấp, không
 giải thích được bằng bước lấy mẫu lại, và vượt biến thiên giữa năm seed huấn luyện.
 \item \leadin{Chuyển giao sang telemetry} Trên telemetry, mô hình đối chứng đạt điểm cao hơn các quy trình lọc thông dải; mức
-kém này đi cùng việc thay bộ mã hóa 15-CNN bằng ResNet-1D, và F1 giảm nhiều nhất ở REM. Cạnh lọc có ích khác nhau giữa hai
+kém này đi cùng việc thay bộ mã hóa 15-CNN bằng ResNet-1D, và F1 giảm nhiều nhất ở REM. Ở seed đã thử, đặc trưng của các epoch
+liền kề trong bộ mã hóa 15-CNN không giải thích được mức giảm này. Cạnh lọc có ích khác nhau giữa hai
 đích, và trong các bộ lọc đã thử, chỉ lọc thông dải đầy đủ không cho điểm thấp hơn đầu vào không lọc ở đích nào.
 \item \leadin{Lỗi N3} Khi chuyển sang SHHS1, mọi quy trình đều phân loại hơn 70\% epoch N3 thành N2 dù dấu hiệu biên độ vẫn
 còn, làm thời lượng N3 bị ước lượng thiếu hơn 40 phút mỗi đêm. Độ bất định của mô hình không chỉ ra các bản ghi bị ảnh hưởng;
@@ -47,8 +48,10 @@ trên một đoàn hệ chưa từng dùng, có biên độ đã hiệu chuẩn.
 với mục tiêu giảm lỗi N3 mà không làm hỏng N1 và REM.
 \item \leadin{Tách nguồn gốc lỗi N3} Tách ảnh hưởng của đạo trình (C4-A1 so với Fpz-Cz), của người chấm và của thiết bị, ví dụ
 bằng các đoàn hệ có nhiều đạo trình ghi đồng thời hoặc có nhiều người chấm trên cùng bản ghi.
-\item \leadin{Tách đóng góp của ngữ cảnh epoch lân cận trên telemetry} Bóc tách C/P/N trên telemetry, và thử thêm ngữ cảnh epoch
-lân cận vào bộ mã hóa ResNet-1D, để biết mức kém ở REM có do thiếu ngữ cảnh ngắn hạn hay không.
+\item \leadin{Tìm nguyên nhân mức kém ở REM trên telemetry} Đặc trưng của epoch liền kề không giải thích được mức kém này ở seed đã
+thử, nên bước tiếp theo là tách riêng kiến trúc, cách huấn luyện và dạng đặc trưng của bộ mã hóa, với nhiều seed hơn.
+\item \leadin{Dò tần số cắt thông thấp} Huấn luyện với các mức cắt 35 và 40\,Hz để biết phần nào của dải 30--42\,Hz ảnh hưởng đến
+chuyển giao sang SHHS1.
 \item \leadin{So sánh với các mô hình khác} Huấn luyện lại các mô hình gọn nhẹ và các mô hình tiền huấn luyện trên nhiều đoàn hệ
 trên cùng các fold, để đặt chi phí và khả năng chuyển giao của ResNet-1D-TCN vào bối cảnh rộng hơn.
 \item \leadin{Suy luận nhân quả và thời gian thực} Xây dựng biến thể chỉ dùng ngữ cảnh quá khứ (TCN nhân quả) để có thể chấm
