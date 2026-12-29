@@ -1,6 +1,6 @@
 {
   "english_source": "Reports/paper_en/main.tex",
-  "english_sha256": "af0e16c062a769af587a4e3cf96ecd4a97e6fc076463e427ed44b0b64234988c",
+  "english_sha256": "a18eae32f785aadc0567b0e090a29e3feb7fd0caf3abebab5a49d1cff4fdc050",
   "translated_prose_blocks": [
     16,
     17,
@@ -78,7 +78,7 @@
   "scope": "Main manuscript only; supplement references point to the original English supplement. Bibliographic entries retained in their original language.",
   "preview_figure_added": true,
   "figure1_revision": "Approved study-design schematic; both language variants inserted on 2026-10-01.",
-  "pages": 21,
+  "pages": 23,
   "figure1_page": 5,
   "translated_prose_blocks_note": "Historical initial-translation indices; later direct editorial revisions are not indexed here.",
   "teacher_revision_20261001": {
@@ -248,5 +248,37 @@
     "pages": 21,
     "tables": 9,
     "figures": 5
+  },
+  "revision_20261226": {
+    "scope": "Manuscript feedback items that need no recomputation; English and Vietnamese edited together",
+    "english_sha256": "b6fc9642b241346c295c2f30f8726f8afee0b525ce1bdcee515279a8349cbb6b",
+    "rounding_corrections_of_20261220_applied_to_english": true,
+    "claims_narrowed_of_20261220_applied_to_english": [
+      "N3 minutes scoped to E0, E3, E4"
+    ],
+    "cpu_column": "seconds replaced by speed relative to E0 from runs/cpu_benchmark/whole_night_cpu_benchmark_all_arms.json",
+    "pages": 23,
+    "tables": 9,
+    "figures": 5
+  },
+  "revision_20261227": {
+    "scope": "Post-hoc evaluations requested in the manuscript feedback, no training; English and Vietnamese edited together",
+    "english_sha256": "a18eae32f785aadc0567b0e090a29e3feb7fd0caf3abebab5a49d1cff4fdc050",
+    "vietnamese_sha256": "42c2e166b45c42a2d53692b8c351deea5fce77b65aeba1c59df2314d48c903f9",
+    "evidence": [
+      "Reports/analysis/revision_v4_20261227/",
+      "runs/cohort_psd/psd_telemetry.json"
+    ],
+    "claims_narrowed_of_20261220_still_vietnamese_only": 0,
+    "tables": 9,
+    "figures": 5,
+    "rounding_corrected_20261229": {
+      "ADAST_minus_control_N2_F1": "-0.045 -> -0.044 (unrounded -0.044458)"
+    }
+  },
+  "revision_20261229": {
+    "scope": "Four claim limits of 2026-12-20 applied to the English text; English abstract shortened to fewer than 250 words and English copy-edited without changing claims or values; E2RS, E4HP and E4LP added to the per-seed figure in both languages; Vietnamese text changed in that caption only",
+    "english_sha256": "a0788afb620b5d043e62daa8648499ec97d1c9221f60ca0012e3bbf2bea89e20",
+    "vietnamese_sha256": "4f051ca76268a5d5a65741fdd8c50cae25d014530ed11c79f718adb6fd263a0c"
   }
 }

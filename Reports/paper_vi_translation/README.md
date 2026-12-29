@@ -1,5 +1,21 @@
 # Bản dịch tiếng Việt của bài chính nộp BSPC
 
+> **Cập nhật 29-12-2026:** bốn chỗ giới hạn phạm vi của lần rà soát 20-12 nay đã có ở bản Anh; Bảng 9 sửa F1 của N2 với ADAST
+> thành −0.044 và khoảng của trọng số lớp thành [−0.0002, 0.0040] (`revision_20261229`).
+
+> **Cập nhật 27-12-2026 (các phép chạy hậu kiểm theo góp ý bản thảo, không huấn luyện mới; sửa cả bản Anh và bản Việt):** E1
+> trên 500 người giữ lại (Bảng 6, Hình 2b, 3b, mục 4.3) và hai dòng E1 ở Bảng 7; Bảng 9 dùng trọng số lớp trên mẫu giữ lại và
+> thêm khoảng cho EM; Hình 2b có khoảng của E2; Hình 4 có phổ telemetry; mục 4.4 và 5.2 bỏ giả thuyết epoch liền kề cho chênh
+> lệch REM; mục 5.1 nêu đủ ba tần số cắt trong tài liệu NSRR; Hạn chế nêu rõ chỉ thử mức cắt 30 Hz. Chênh lệch giữa hai seed
+> trên mẫu giữ lại nay là 0.005--0.024. Số liệu gốc: `Reports/analysis/revision_v4_20261227/` (`revision_20261227`).
+
+> **Cập nhật 26-12-2026 (góp ý bản thảo, phần không cần tính lại; sửa cả bản Anh và bản Việt):** thêm macro-F1 trên lớp có
+> mặt và nhận xét về độ bền của H2 ở mục 4.3; cột CPU của Bảng 5 đổi từ giây sang tốc độ so với E0, lấy từ lần đo chung năm
+> cấu hình (Mục bổ sung S9 có bảng mới); Bảng 9 tách vai trò hai quy tắc biên độ và thêm F1 của N2, REM cho ADAST; chú thích
+> E1 ở Bảng 7; tài liệu NSRR về bộ lọc phần cứng SHHS1 ở mục 3.1 và 5.1; DOI không còn bị ngắt dòng; Hình 2 chia đều trục hoành và Hình 1b có E2RS. Bản Anh đồng thời nhận
+> năm chỗ làm tròn, ba cấu hình thêm ở Bảng 2 và phạm vi E0, E3, E4 của câu thời lượng N3 từ lần rà soát 20-12-2026; các
+> thay đổi phạm vi khác của lần đó vẫn chỉ có ở bản Việt. 23 trang (`revision_20261226`).
+
 > **Rà soát 20-12-2026 (chỉ bản Việt; bản Anh chưa đồng bộ):** đối chiếu số liệu với file kết quả trong `runs/` và
 > sửa năm chỗ làm tròn (F1 của N3 0.808/0.395; telemetry E4−E2 0.015; đêm temazepam E4−E0 −0.033; Bảng 7, E4 seed 123
 > 14.0%). Giới hạn phạm vi các câu nói quá: kết luận ở Tóm tắt, thời lượng N3 (E0, E3, E4), nhóm con ở seed 42, cổng biên
