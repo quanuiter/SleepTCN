@@ -1,6 +1,6 @@
 {
   "english_source": "Reports/paper_en/main.tex",
-  "english_sha256": "2a72708538f49c74b97600408684973e690c787ed90e1421792ab9b6cc320777",
+  "english_sha256": "d87c9842e326ef311718586dda0c8fdb1a6aaee5aa6a860fc668573dd6e250ce",
   "translated_prose_blocks": [
     16,
     17,
@@ -263,14 +263,17 @@
   },
   "revision_20261227": {
     "scope": "Post-hoc evaluations requested in the manuscript feedback, no training; English and Vietnamese edited together",
-    "english_sha256": "2a72708538f49c74b97600408684973e690c787ed90e1421792ab9b6cc320777",
-    "vietnamese_sha256": "b6e3d65031c7cd792815ca4229266afd3ad616c8b7403807a2b5717b49e258e8",
+    "english_sha256": "d87c9842e326ef311718586dda0c8fdb1a6aaee5aa6a860fc668573dd6e250ce",
+    "vietnamese_sha256": "42c2e166b45c42a2d53692b8c351deea5fce77b65aeba1c59df2314d48c903f9",
     "evidence": [
       "Reports/analysis/revision_v4_20261227/",
       "runs/cohort_psd/psd_telemetry.json"
     ],
     "claims_narrowed_of_20261220_still_vietnamese_only": 4,
     "tables": 9,
-    "figures": 5
+    "figures": 5,
+    "rounding_corrected_20261229": {
+      "ADAST_minus_control_N2_F1": "-0.045 -> -0.044 (unrounded -0.044458)"
+    }
   }
 }
