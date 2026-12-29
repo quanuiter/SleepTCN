@@ -278,7 +278,8 @@
   },
   "revision_20261229": {
     "scope": "Four claim limits of 2026-12-20 applied to the English text; English abstract shortened to fewer than 250 words and English copy-edited without changing claims or values; E2RS, E4HP and E4LP added to the per-seed figure in both languages; Vietnamese text changed in that caption only",
-    "english_sha256": "a0788afb620b5d043e62daa8648499ec97d1c9221f60ca0012e3bbf2bea89e20",
-    "vietnamese_sha256": "4f051ca76268a5d5a65741fdd8c50cae25d014530ed11c79f718adb6fd263a0c"
+    "english_sha256": "e5fda2b0545ab384be5a77451ae955149d4650ad1529a3dae31c00fb92f62333",
+    "vietnamese_sha256": "8e4f3e7379b71aafc5890a6e6feda1c6dba21afb8609425db9928911ea7819ce",
+    "wording_after_review": "Abstract conclusion, end of Related work, Sections 5.1 and 5.3 and Conclusion edited in both languages; no value changed"
   }
 }

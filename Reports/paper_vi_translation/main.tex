@@ -146,10 +146,9 @@ dấu hiệu biên độ của N3 vẫn còn trong tín hiệu, nhưng độ b�
 hưởng.
 
 \noindent
-\leadin{Kết luận} Trên SHHS, tiền xử lý quyết định khả năng chuyển giao nhiều hơn kiến trúc; trên telemetry,
-lọc thông dải không cho lợi ích phát hiện được, nên giá trị của một lựa chọn phụ thuộc vào đoàn hệ đích. Khi so
-sánh các quy trình, cần xác nhận trên dữ liệu giữ lại của từng đoàn hệ đích dự kiến và báo cáo biến thiên huấn
-luyện cùng lỗi theo từng giai đoạn.
+\leadin{Kết luận} Từ Sleep-EDF sang SHHS, lọc thông dải nâng \mf\ nhưng N3 vẫn bị ước lượng thiếu nghiêm trọng. Trên
+telemetry, lọc thông dải không cho lợi ích phát hiện được, nên lợi ích này phụ thuộc vào đoàn hệ đích. Khi so sánh
+các quy trình, cần báo cáo lỗi theo từng giai đoạn và xác nhận trên dữ liệu giữ lại của từng đoàn hệ đích.
 \end{abstract}
 
 \vspace{0.3em}
@@ -236,8 +235,9 @@ AASM~\cite{troester2023aasm} sửa các quy tắc hô hấp và tim mạch nhưn
 giai đoạn 3 và 4 thành N3 vẫn là cách ánh xạ chuẩn. Biên độ sóng chậm thay đổi theo vị trí trên da đầu~\cite{massimini2004travelling}, và mối liên hệ của nó với việc chấm
 N3 trong SHHS đã được khảo sát~\cite{davidson2025n3}.
 
-So với các hướng trên, nghiên cứu này hẹp hơn: chỉ dùng một nguồn duy nhất, không dùng nhãn đích, và xét lựa chọn
-nào trong quy trình quyết định khả năng chuyển giao.
+Các hướng trên thay đổi dữ liệu huấn luyện hoặc điều chỉnh mô hình để chuyển giao tốt hơn. Nghiên cứu này giữ cố định
+đoàn hệ nguồn và đặt một câu hỏi hẹp hơn: mỗi lựa chọn trong quy trình ảnh hưởng đến chuyển giao bao nhiêu, tốn chi phí gì, và
+ảnh hưởng đó có còn đúng trên những người tham gia không góp vào việc lựa chọn hay không.
 
 %==============================================================================
 \section{Dữ liệu và phương pháp}
@@ -991,7 +991,12 @@ Trên SHHS1, ưu thế của quy trình lọc
 thông dải được xác nhận trên 500 người không tham gia vào quá trình phát triển. Chênh lệch của E4 so với mô hình đối
 chứng và mô hình không lọc lớn hơn biến thiên giữa năm seed huấn luyện của nó, và E4 vượt mô hình không lọc ở cả năm
 seed ghép cặp. Phần lớn ưu thế này đi cùng lọc thông dải chứ không phải kiến trúc, phù hợp với quan sát rằng bộ lọc loại
-bỏ các dải tần mà SHHS1 và Sleep-EDF khác nhau nhiều nhất. Tách hai cạnh cho thấy trên SHHS1, cạnh thông thấp chiếm phần
+bỏ các dải tần mà SHHS1 và Sleep-EDF khác nhau nhiều nhất. Đây là các so sánh ở cấp quy trình: E1$-$E0 và E2$-$E1 còn
+thay đổi công thức huấn luyện, và E2$-$E1 thay đổi cả ngữ cảnh đầu vào. Chỉ E3$-$E2 và E4$-$E2 giữ nguyên mạng cùng công
+thức huấn luyện và chỉ thay tín hiệu đầu vào, nên chúng ủng hộ một kết luận về lọc, không phải một xếp hạng chung rằng
+tiền xử lý quan trọng hơn kiến trúc.
+
+ Tách hai cạnh cho thấy trên SHHS1, cạnh thông thấp chiếm phần
 lớn lợi ích của lọc, khớp với khác biệt phổ lớn ở trên 40\,Hz, nhưng vẫn cần lọc thông dải đầy đủ để đạt toàn bộ lợi ích.
 Huấn luyện mô hình không lọc qua chuỗi lấy mẫu lại của SHHS1 không tái hiện được lợi ích này, nên sự lệch bộ lọc chống
 răng cưa, vốn giữ nguyên dải dưới 42\,Hz, không giải thích được nó. Phần khác biệt còn lại phản ánh hoạt động cơ, phần
@@ -1041,8 +1046,12 @@ lần huấn luyện.
 
 Mọi quy trình đều bỏ sót N3 trên SHHS1, và các mô hình ZleepAnlystNet gốc cũng cho thấy cùng kiểu hình trên bản ghi
 SHHS từ một kênh trung tâm khác~\cite{jadhav2024zleepanlystnet}. Một nghiên cứu đối sánh các mô hình huấn luyện
-trên nhiều đoàn hệ cũng báo cáo N3 bị đánh giá thấp ngoài miền~\cite{deirossi2025sleepyland}. Các phân tích của
-chúng tôi thu hẹp phạm vi giải thích. Tín hiệu SHHS1 không nhỏ hơn tín hiệu Sleep-EDF, và tương phản biên độ giữa
+trên nhiều đoàn hệ cũng báo cáo N3 bị đánh giá thấp ngoài miền~\cite{deirossi2025sleepyland}. Lỗi này giới hạn khả năng sử dụng thực tế. Trên
+mẫu giữ lại, E3 và E4 ước lượng tổng thời gian ngủ với độ lệch trung bình chỉ 3--8 phút, nhưng cũng như E0,
+chúng bỏ sót 42--45 trong 62 phút N3 mỗi đêm (ICC 0.24--0.29 ở cả ba). Vì vậy, \mf\ cao hơn không có nghĩa là ước lượng
+thời lượng N3 trên SHHS1 đã dùng được.
+
+Các phân tích của chúng tôi thu hẹp phạm vi giải thích. Tín hiệu SHHS1 không nhỏ hơn tín hiệu Sleep-EDF, và tương phản biên độ giữa
 N3 và N2 phần lớn được giữ nguyên, nên thông tin mà quy tắc chấm điểm sử dụng vẫn có sẵn; thế nhưng các mô hình
 không khai thác nó và tự tin vào lỗi của mình. Khác biệt về phổ và không gian giữa sóng chậm ghi ở C4-A1 và
 Fpz-Cz, cùng khác biệt giữa người chấm, vẫn là các yếu tố khả dĩ mà thiết kế hiện tại không tách được.
@@ -1099,7 +1108,8 @@ người tham gia giữ lại. Trên telemetry, mô hình đối chứng đạt 
 cùng việc thay bộ mã hóa 15-CNN bằng ResNet-1D, và F1 giảm nhiều nhất ở REM. Cạnh lọc có ích khác nhau giữa hai đích, và
 trong các bộ lọc đã thử, chỉ lọc thông dải đầy đủ không cho điểm thấp hơn đầu vào không lọc ở đích nào. Khi chuyển sang
 SHHS1, mọi quy trình đều phân loại phần lớn epoch N3 thành N2 dù dấu hiệu biên độ vẫn còn, và độ bất định của mô hình
-không chỉ ra các bản ghi bị ảnh hưởng. Vì vậy, khi so sánh các quy trình phân giai đoạn giấc ngủ, cần báo cáo chi phí
+không chỉ ra các bản ghi bị ảnh hưởng. Các phát hiện này áp dụng cho những cặp nguồn--đích đã thử, và lợi thế về thời
+gian huấn luyện chỉ so với mô hình đối chứng tái lập, vốn huấn luyện mười sáu mạng mỗi fold. Vì vậy, khi so sánh các quy trình phân giai đoạn giấc ngủ, cần báo cáo chi phí
 tính toán, lỗi theo từng giai đoạn và biến thiên huấn luyện, và xác nhận trên dữ liệu giữ lại của từng đoàn hệ đích dự
 kiến.
 
