@@ -120,9 +120,8 @@ Tri Nguyen: \texttt{tringuyen@uit.edu.vn}
 
 \begin{abstract}
 \noindent
-\textbf{Background.} Sleep staging models are usually developed and evaluated on one public cohort,
-and whether choices that improve them there hold on other cohorts is rarely tested on data unused
-during development.
+\textbf{Background.} Sleep staging models are usually developed and evaluated on one public cohort;
+whether design choices hold on other cohorts is rarely tested on data unused during development.
 
 \noindent
 \textbf{Methods.} On the 78-subject Sleep-EDF cassette recordings we reproduced the single-channel
@@ -135,16 +134,16 @@ participants were processed, and on Sleep-EDF telemetry (22 subjects).
 \textbf{Results.} On Sleep-EDF the confirmatory band-pass ResNet-1D-TCN (E3) matched the baseline (pooled \mf\ 0.790
 versus 0.775) and trained about ten times faster than the baseline's sixteen networks per fold. On the SHHS holdout it exceeded the baseline by 0.047
 (\ci\ [0.040, 0.053]), and all three hypotheses were confirmed; the gain coincided with band-pass
-filtering, not with the architecture, held at five matched seeds and was not explained by the SHHS
+filtering, not the architecture, held at five matched seeds and was not explained by the SHHS
 resampling filter. On telemetry the baseline scored
-higher, and the beneficial filter edge differed between cohorts. On the SHHS holdout, the scaled
-band-pass ensemble (E3, seed 42) scored 72.7\% of reference deep-sleep (N3) epochs as N2 and
-underestimated N3 by 43.7 minutes per night on average. The amplitude cue persisted, but model
+higher, and the beneficial filter edge differed. On the SHHS holdout, E3
+(seed 42) scored 72.7\% of reference deep-sleep (N3) epochs as N2 and
+underestimated N3 by a mean of 43.7 minutes per night. The amplitude cue persisted, but model
 uncertainty did not flag affected recordings.
 
 \noindent
-\textbf{Conclusions.} Preprocessing, more than architecture, determined transfer, and its benefit
-depended on the target cohort. Pipeline comparisons should be confirmed on held-out data from each
+\textbf{Conclusions.} On SHHS, preprocessing determined transfer more than architecture; on telemetry,
+band-pass filtering gave no detectable gain, so the benefit depended on the target. Pipeline comparisons should be confirmed on held-out data from each
 intended target and report training variability and stage-specific errors.
 \end{abstract}
 
@@ -600,7 +599,7 @@ participants lacked at least one reference class, and with \mf\ averaged only ov
 participant's reference the differences for H1--H3 were 0.0482 (\ci\ [0.0416, 0.0549]), 0.0296 ([0.0231, 0.0359])
 and 0.0535 ([0.0476, 0.0595]), all confirmed (Holm $p\le3.7\times10^{-22}$; Supplementary
 Table~\ref{SM-tab:sup_holdout_s5s7}). E3 improved on E0 in 380 of 500 participants, and in post-hoc subgroups by
-age, sex and apnoea--hypopnoea index (AHI) E3$-$E0 ranged from 0.033 to 0.054 with every interval above
+age, sex and apnoea--hypopnoea index (AHI) E3$-$E0 at seed 42 ranged from 0.033 to 0.054 with every interval above
 zero, although absolute scores fell with age and AHI (Supplementary Section S13). Scored one fold model at a
 time, E3 exceeded the matching E0 fold model in 8 of 10 folds at each seed (mean difference 0.034 and 0.030),
 and every ensemble exceeded the mean of its single models by 0.012--0.033 (Supplementary
@@ -903,7 +902,9 @@ for E4), whereas the mean prediction entropy was not ($\rho=-0.12$): the models 
 wrong. Applying the rule only where amplitude disagreement exceeded its Sleep-EDF 95th percentile
 changed subject-mean \mf\ by $+0.038$ (\ci\ [0.033, 0.043]) on the holdout sample, $-0.001$ on Sleep-EDF
 and $-0.010$ (\ci\ [$-0.023$, 0.000]) on telemetry, against $+0.030$ for the entropy gate on the
-holdout sample; the other configurations behaved alike (Supplementary Section S11). These gated
+holdout sample. The gated rule also raised holdout scores in the other configurations, but the amplitude gate was
+not always clearly better than the entropy gate: for E2 and E3 the two gates differed by only 0.001--0.004 on the holdout sample,
+with intervals including zero (Supplementary Section S11). These gated
 results come from the cohorts on which the gate was developed and are not an independent
 validation.
 
@@ -999,9 +1000,9 @@ unusable, so it would not transfer to recordings without a reliable amplitude sc
 for fixed models, whereas training variability was characterised with five seeds for E2 and E4 but two for
 the other comparators. The five E2 seeds spanned 0.0279 on the holdout sample, more than the five E4 seeds
 (0.0189), so the E4 range is not a common uncertainty bound for the baselines, and five seeds do not
-establish the tails of either distribution. Adaptation
+establish the tails of either distribution. Adversarial adaptation
 was not tested on the ResNet-1D-TCN backbone: ADAST raised N3 recall of its own backbone from 0.24 to
-0.62 and improved on its control by 0.043, whereas on E4 only AdaBN was evaluated, so whether
+0.62 and improved on its control by 0.043, whereas on the ResNet-1D-TCN backbone only AdaBN (with E4) and EM prior correction (with E3) were evaluated, so whether
 adversarial or self-training adaptation would reduce the N3 error on the stronger backbone remains
 open; ADAST's gain cannot be added to the score of E4, because the representations, objectives and
 budgets differ. No other published architecture, such as a compact sequence model or a model

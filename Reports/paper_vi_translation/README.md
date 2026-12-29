@@ -1,5 +1,8 @@
 # Bản dịch tiếng Việt của bài chính nộp BSPC
 
+> **Cập nhật 29-12-2026:** bốn chỗ giới hạn phạm vi của lần rà soát 20-12 nay đã có ở bản Anh; Bảng 9 sửa F1 của N2 với ADAST
+> thành −0.044 và khoảng của trọng số lớp thành [−0.0002, 0.0040] (`revision_20261229`).
+
 > **Cập nhật 27-12-2026 (các phép chạy hậu kiểm theo góp ý bản thảo, không huấn luyện mới; sửa cả bản Anh và bản Việt):** E1
 > trên 500 người giữ lại (Bảng 6, Hình 2b, 3b, mục 4.3) và hai dòng E1 ở Bảng 7; Bảng 9 dùng trọng số lớp trên mẫu giữ lại và
 > thêm khoảng cho EM; Hình 2b có khoảng của E2; Hình 4 có phổ telemetry; mục 4.4 và 5.2 bỏ giả thuyết epoch liền kề cho chênh

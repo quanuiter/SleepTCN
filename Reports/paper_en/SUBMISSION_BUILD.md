@@ -4,6 +4,11 @@ This is a LaTeX source bundle, not a complete experimental-data archive. It cont
 standalone supplement, bibliography, figure assets, vector plot source and editable highlights text.
 No raw data, participant identifiers, predictions or internal audit documents are included.
 
+Revision, 29 December 2026: the claim limits of the 20 December review, so far only in the Vietnamese version, were applied to
+the English text (abstract conclusion, subgroup range at seed 42, amplitude versus entropy gate, adaptation on the ResNet-1D-TCN
+backbone); the abstract was shortened to fewer than 250 words; Table 9 gives the N2 F1 change of ADAST as -0.044 (unrounded
+-0.04446, previously -0.045) and the class-weighting interval as [-0.0002, 0.0040]. No result changed.
+
 Revision, 27 December 2026 (post-hoc runs requested in the manuscript feedback; no model was trained): E1 was scored on
 the 500 holdout participants (Table 6, Figs. 5b and 6b, Section 4.3) and its two telemetry rows were added to Table 7; Table 9
 gives class weighting on the holdout sample instead of the first sample and the interval of the EM row; Fig. 5b shows the interval
