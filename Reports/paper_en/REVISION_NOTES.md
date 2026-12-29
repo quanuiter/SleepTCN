@@ -2,6 +2,16 @@
 
 Internal history; not part of the submission ZIP.
 
+Revision, 29 December 2026 (third): wording and references only, no result changed. Section 2 cites three recent works
+(guo2025tta, jia2024atta, zhou2026rhythm; bibliographic data checked against Crossref, the IJCAI page and the publisher's abstract pages);
+Section 4.3 states why the protocol named E3 and why E4 is recommended; Section 5.1 states that H3 covers band-pass filtering and
+division by 100 together and that E4-E2 is the descriptive contrast for the filter alone.
+
+Revision, 29 December 2026 (second): wording only, no result changed. The abstract conclusion leads with the N3 error and no longer
+ranks preprocessing above architecture; Section 2 states the difference from multi-cohort training and adaptation; Section 5.1
+calls the contrasts pipeline-level; Section 5.3 states the consequence of the N3 error for sleep parameters; the conclusion is
+limited to the tested source-target pairs and to the reproduced baseline.
+
 Revision, 29 December 2026: the claim limits of the 20 December review, so far only in the Vietnamese version, were applied to
 the English text (abstract conclusion, subgroup range at seed 42, amplitude versus entropy gate, adaptation on the ResNet-1D-TCN
 backbone); the abstract was shortened to fewer than 250 words; Table 9 gives the N2 F1 change of ADAST as -0.044 (unrounded

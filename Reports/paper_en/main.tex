@@ -121,7 +121,7 @@ Tri Nguyen: \texttt{tringuyen@uit.edu.vn}
 \begin{abstract}
 \noindent
 \textbf{Background.} Sleep staging models are usually developed and evaluated on one cohort;
-whether design choices hold on other cohorts is rarely tested on held-out data.
+whether design choices hold on others is rarely tested on held-out data.
 
 \noindent
 \textbf{Methods.} On the 78-subject Sleep-EDF cassette recordings we reproduced the single-channel
@@ -142,9 +142,9 @@ underestimated N3 by a mean of 43.7 minutes per night. The amplitude cue persist
 uncertainty did not flag affected recordings.
 
 \noindent
-\textbf{Conclusions.} On SHHS, preprocessing determined transfer more than architecture; on telemetry,
-filtering gave no detectable gain, so the benefit depended on the target. Pipeline comparisons should
-report training variability and stage-specific errors and be confirmed on held-out data from each target.
+\textbf{Conclusions.} From Sleep-EDF to SHHS, band-pass filtering raised macro-F1 but left N3 severely
+underestimated. On telemetry it gave no detectable gain, so the benefit depended on the target. Pipeline
+comparisons should report stage-specific errors and be confirmed on held-out data from each target.
 \end{abstract}
 
 \vspace{0.3em}
@@ -204,7 +204,7 @@ that adapt to the target, as tested here, either failed or traded this error aga
 DeepSleepNet combined a dual-branch CNN with a BiLSTM~\cite{supratak2017deepsleepnet}; attention
 models~\cite{eldele2021attnsleep,phan2022sleeptransformer}, sequence-to-sequence, compact and
 multi-view models~\cite{phan2019seqsleepnet,supratak2020tinysleepnet,phan2022xsleepnet} and models
-with longer context or contrastive pre-training~\cite{phan2023lseqsleepnet,lee2024sleepyco} followed.
+with longer context or contrastive learning~\cite{phan2023lseqsleepnet,lee2024sleepyco,zhou2026rhythm} followed.
 Differences in dataset version, subject split and preprocessing between these works are large enough
 that cross-table comparison cannot replace an ablation inside one protocol~\cite{phan2022review}.
 Single-channel systems also differ in input representation~\cite{haghayegh2023sleepinceptionnet},
@@ -216,10 +216,12 @@ montage-agnostic models~\cite{guillot2021robustsleepnet}, and through adaptation
 fine-tuning on a few labelled recordings~\cite{phan2021transfer}, adversarial
 alignment~\cite{heremans2022adversarial,eldele2023adast}, domain generalisation across several
 sources~\cite{wang2024sleepdg} or normalisation of spectral statistics at test
-time~\cite{gnassounou2025psdnorm}. A recent benchmark found that N3 remained underestimated out of
-domain even after multi-cohort training~\cite{deirossi2025sleepyland}. Our study addresses a narrower
-single-source question: which pipeline choices determine transfer, what they cost, and whether their
-effects hold on data that did not inform them.
+time~\cite{gnassounou2025psdnorm}. Test-time adaptation instead updates a pre-trained model on the target
+recordings, by teacher--student distillation~\cite{guo2025tta} or by weighting modalities and scaling the learning
+rate to each subject~\cite{jia2024atta}; both studies used Sleep-EDF and SHHS. A recent benchmark found that N3 remained underestimated out of
+domain even after multi-cohort training~\cite{deirossi2025sleepyland}. These approaches change the training data or adapt the model
+to improve transfer. We instead keep the source cohort fixed and ask a narrower question: how much each pipeline
+choice affects transfer, what it costs, and whether its effect holds on participants who did not inform it.
 
 Sleep-EDF Expanded is the standard public benchmark for single-channel
 EEG~\cite{kemp2000sleepEDF,physionetSleepEDF,pollard2026physionet}. SHHS is a large multi-centre
@@ -654,7 +656,10 @@ that batch normalisation largely absorbs, yet they differed by up to 0.014 here 
 telemetry at seed 42 (\ci\ [$-0.018$, $-0.008$]); this difference between nearly identical
 configurations indicates the scale of training noise against which every contrast should be read.
 E3 remains the configuration of the confirmatory hypotheses, and E4, which omits the inactive clip
-and the fixed scaling, is the form we recommend. Windowed $z$-scoring with matched scale in
+and the fixed scaling, is the form we recommend. The protocol named E3 because it was the
+proposed configuration when the hypotheses were fixed, and it re-tested the E3 contrasts already estimated on
+the first sample; E4 is the simpler form, and its further seeds and
+intervention analyses were added after the confirmatory analysis (amendments A1 and A2). Windowed $z$-scoring with matched scale in
 both cohorts (E6R) still scored below E4 at both seeds, by 0.036 and 0.023 (Supplementary
 Section S6).
 
@@ -918,7 +923,15 @@ On SHHS1, the advantage of the band-pass pipeline was confirmed on 500 participa
 in development. The contrasts of E4 with the baseline and the unfiltered model exceeded the
 variation between its five training seeds, and E4 exceeded the unfiltered model at each of five matched seeds. Most of this advantage
 coincided with band-pass filtering rather than with the architecture, consistent with the
-observation that the filter removes the frequency ranges in which SHHS1 and Sleep-EDF differ most.
+observation that the filter removes the frequency ranges in which SHHS1 and Sleep-EDF differ most. These are
+pipeline-level comparisons: E1$-$E0 and E2$-$E1 also change the training recipe, and E2$-$E1 the input context.
+Only E3$-$E2 and E4$-$E2 keep the network and training recipe and change the input signal alone, so they support
+a conclusion about filtering, not a general ranking of preprocessing over architecture. Of the two, E3$-$E2 (H3) is the confirmatory
+result, and it holds for band-pass filtering and division by 100 applied together. E4$-$E2, available at five
+matched seeds, changes the filter alone and is the cleaner contrast for filtering, but it is descriptive and
+lies outside the confirmatory family.
+
+
 Separating the two edges showed that, in SHHS1, the low-pass edge accounted for most of the filtering
 gain, matching the large spectral difference above 40\,Hz, but that the full gain still required both edges. Training the unfiltered model through the SHHS1 resampling chain did not reproduce
 this gain, so it is not explained by the mismatch of the anti-aliasing filter, which leaves the band below
@@ -970,7 +983,12 @@ data from each intended target, reported together with the variation between tra
 Every pipeline under-detected N3 in SHHS1, and the original ZleepAnlystNet models showed the same
 pattern on SHHS recordings from another central derivation~\cite{jadhav2024zleepanlystnet}. A
 benchmark of models trained on many cohorts also reported N3 underestimation out of
-domain~\cite{deirossi2025sleepyland}. Our analyses narrow the explanation. The SHHS1 signal was not
+domain~\cite{deirossi2025sleepyland}. The error limits practical use. On the holdout
+sample, E3 and E4 estimated total sleep time with a mean bias of only 3--8\,min, but, like E0, they underestimated
+N3 time by 42--45\,min per night against a reference mean of 62\,min (ICC 0.24--0.29 across the three). A higher \mf\ therefore does not mean that
+the estimates of N3 duration on SHHS1 are fit for use.
+
+Our analyses narrow the explanation. The SHHS1 signal was not
 smaller than the Sleep-EDF signal, and the amplitude contrast between N3 and N2 was largely preserved,
 so the information that scoring rules use was available; yet the models did not exploit it and were
 confident in their errors. Spectral and spatial differences between slow waves recorded at C4-A1 and
@@ -1029,7 +1047,9 @@ baseline outscored the band-pass pipelines, and REM showed the largest F1 defici
 beneficial filter edge differed between targets; of the filters tested, only the full band-pass never scored
 below unfiltered input on either target. Under transfer to SHHS1,
 every pipeline classified most N3 epochs as N2 although the amplitude cue remained available, and
-model uncertainty did not reveal the affected recordings. Pipeline comparisons for sleep staging should
+model uncertainty did not reveal the affected recordings. These findings apply to the source--target pairs
+tested, and the training-time advantage to the reproduced baseline, which trains sixteen networks per fold.
+Pipeline comparisons for sleep staging should
 therefore report computational cost, stage-specific errors and training variability, and be confirmed
 on held-out data from each intended target.
 
