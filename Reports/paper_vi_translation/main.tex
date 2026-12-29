@@ -212,7 +212,7 @@ thử, hoặc thất bại hoặc đánh đổi lỗi này với các giai đo�
 DeepSleepNet kết hợp CNN hai nhánh với BiLSTM~\cite{supratak2017deepsleepnet}; tiếp theo là các mô hình chú
 ý~\cite{eldele2021attnsleep,phan2022sleeptransformer}, các mô hình chuỗi-sang-chuỗi, gọn nhẹ và đa
 góc nhìn~\cite{phan2019seqsleepnet,supratak2020tinysleepnet,phan2022xsleepnet}, và các mô hình có ngữ cảnh dài
-hơn hoặc tiền huấn luyện tương phản~\cite{phan2023lseqsleepnet,lee2024sleepyco}. Khác biệt về phiên bản bộ dữ
+hơn hoặc học tương phản~\cite{phan2023lseqsleepnet,lee2024sleepyco,zhou2026rhythm}. Khác biệt về phiên bản bộ dữ
 liệu, cách chia đối tượng và tiền xử lý giữa các công trình này đủ lớn để so sánh chéo bảng không thể thay thế
 một phép bóc tách trong cùng một giao thức~\cite{phan2022review}. Các hệ thống đơn kênh cũng khác nhau về biểu
 diễn đầu vào~\cite{haghayegh2023sleepinceptionnet}, và một quy trình truyền thống được thiết kế cẩn thận có thể
@@ -223,7 +223,10 @@ U-Sleep~\cite{perslev2021usleep,fiorillo2023usleep}, mạng huấn luyện trên
 và mô hình không phụ thuộc cách đặt điện cực~\cite{guillot2021robustsleepnet}, và qua thích nghi với đích,
 bằng tinh chỉnh trên một vài bản ghi có nhãn~\cite{phan2021transfer}, căn chỉnh đối
 kháng~\cite{heremans2022adversarial,eldele2023adast}, tổng quát hóa miền từ nhiều nguồn~\cite{wang2024sleepdg}
-hoặc chuẩn hóa thống kê phổ lúc kiểm thử~\cite{gnassounou2025psdnorm}. Một nghiên cứu đối sánh gần đây cho thấy
+hoặc chuẩn hóa thống kê phổ lúc kiểm thử~\cite{gnassounou2025psdnorm}. Thích nghi lúc kiểm thử thì cập nhật
+một mô hình đã huấn luyện trước trên chính các bản ghi đích, bằng chưng cất thầy--trò~\cite{guo2025tta} hoặc bằng
+cách gán trọng số cho từng phương thức tín hiệu và chỉnh tốc độ học theo từng đối tượng~\cite{jia2024atta}; cả hai
+nghiên cứu đều dùng Sleep-EDF và SHHS. Một nghiên cứu đối sánh gần đây cho thấy
 N3 vẫn bị đánh giá thấp ngoài miền ngay cả sau khi huấn luyện trên nhiều đoàn hệ~\cite{deirossi2025sleepyland}.
 
 Sleep-EDF Expanded là bộ dữ liệu công khai thường được dùng làm chuẩn cho EEG đơn
@@ -654,7 +657,9 @@ và E4 chỉ khác nhau một hệ số hằng mà chuẩn hóa theo lô triệt
 đây và $-0.013$ trên telemetry ở seed 42 (\ci\ [$-0.018$, $-0.008$]); chênh lệch giữa hai cấu hình gần như
 đồng nhất này cho thấy mức nhiễu huấn luyện mà mọi đối chiếu cần được đọc cùng. E3 vẫn là cấu hình của các giả
 thuyết xác nhận, còn E4, bỏ bước cắt không hoạt động và đổi thang cố định, là dạng chúng tôi khuyến nghị dùng
-thay cho E3.
+thay cho E3. Giao thức chọn E3 vì đó là cấu hình đề xuất tại thời điểm khóa các giả thuyết, và giao thức kiểm định
+lại các đối chiếu của E3 đã được ước lượng trên mẫu thứ nhất; E4 là dạng đơn giản hơn; các seed bổ sung
+và các phân tích can thiệp trên E4 được thêm vào sau phân tích xác nhận (bản sửa đổi A1 và A2).
 
 Chuẩn hóa biên độ không đem lại lợi ích ngay cả khi thang khớp nhau ở cả hai đoàn hệ: $z$-score theo cửa sổ (E6R) vẫn
 kém E4 ở cả hai seed, 0.036 và 0.023 (Mục bổ sung S6).
@@ -994,7 +999,9 @@ seed ghép cặp. Phần lớn ưu thế này đi cùng lọc thông dải chứ
 bỏ các dải tần mà SHHS1 và Sleep-EDF khác nhau nhiều nhất. Đây là các so sánh ở cấp quy trình: E1$-$E0 và E2$-$E1 còn
 thay đổi công thức huấn luyện, và E2$-$E1 thay đổi cả ngữ cảnh đầu vào. Chỉ E3$-$E2 và E4$-$E2 giữ nguyên mạng cùng công
 thức huấn luyện và chỉ thay tín hiệu đầu vào, nên chúng ủng hộ một kết luận về lọc, không phải một xếp hạng chung rằng
-tiền xử lý quan trọng hơn kiến trúc.
+tiền xử lý quan trọng hơn kiến trúc. Trong hai đối chiếu này, E3$-$E2 (H3) là kết quả xác nhận, và nó đúng cho
+lọc thông dải cùng phép chia cho 100 áp dụng đồng thời. E4$-$E2, có ở năm seed ghép cặp, chỉ thay bộ lọc nên là
+đối chiếu sạch hơn cho riêng việc lọc, nhưng nó mang tính mô tả và nằm ngoài họ giả thuyết xác nhận.
 
  Tách hai cạnh cho thấy trên SHHS1, cạnh thông thấp chiếm phần
 lớn lợi ích của lọc, khớp với khác biệt phổ lớn ở trên 40\,Hz, nhưng vẫn cần lọc thông dải đầy đủ để đạt toàn bộ lợi ích.

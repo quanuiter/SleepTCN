@@ -204,7 +204,7 @@ that adapt to the target, as tested here, either failed or traded this error aga
 DeepSleepNet combined a dual-branch CNN with a BiLSTM~\cite{supratak2017deepsleepnet}; attention
 models~\cite{eldele2021attnsleep,phan2022sleeptransformer}, sequence-to-sequence, compact and
 multi-view models~\cite{phan2019seqsleepnet,supratak2020tinysleepnet,phan2022xsleepnet} and models
-with longer context or contrastive pre-training~\cite{phan2023lseqsleepnet,lee2024sleepyco} followed.
+with longer context or contrastive learning~\cite{phan2023lseqsleepnet,lee2024sleepyco,zhou2026rhythm} followed.
 Differences in dataset version, subject split and preprocessing between these works are large enough
 that cross-table comparison cannot replace an ablation inside one protocol~\cite{phan2022review}.
 Single-channel systems also differ in input representation~\cite{haghayegh2023sleepinceptionnet},
@@ -216,7 +216,9 @@ montage-agnostic models~\cite{guillot2021robustsleepnet}, and through adaptation
 fine-tuning on a few labelled recordings~\cite{phan2021transfer}, adversarial
 alignment~\cite{heremans2022adversarial,eldele2023adast}, domain generalisation across several
 sources~\cite{wang2024sleepdg} or normalisation of spectral statistics at test
-time~\cite{gnassounou2025psdnorm}. A recent benchmark found that N3 remained underestimated out of
+time~\cite{gnassounou2025psdnorm}. Test-time adaptation instead updates a pre-trained model on the target
+recordings, by teacher--student distillation~\cite{guo2025tta} or by weighting modalities and scaling the learning
+rate to each subject~\cite{jia2024atta}; both studies used Sleep-EDF and SHHS. A recent benchmark found that N3 remained underestimated out of
 domain even after multi-cohort training~\cite{deirossi2025sleepyland}. These approaches change the training data or adapt the model
 to improve transfer. We instead keep the source cohort fixed and ask a narrower question: how much each pipeline
 choice affects transfer, what it costs, and whether its effect holds on participants who did not inform it.
@@ -654,7 +656,10 @@ that batch normalisation largely absorbs, yet they differed by up to 0.014 here 
 telemetry at seed 42 (\ci\ [$-0.018$, $-0.008$]); this difference between nearly identical
 configurations indicates the scale of training noise against which every contrast should be read.
 E3 remains the configuration of the confirmatory hypotheses, and E4, which omits the inactive clip
-and the fixed scaling, is the form we recommend. Windowed $z$-scoring with matched scale in
+and the fixed scaling, is the form we recommend. The protocol named E3 because it was the
+proposed configuration when the hypotheses were fixed, and it re-tested the E3 contrasts already estimated on
+the first sample; E4 is the simpler form, and its further seeds and
+intervention analyses were added after the confirmatory analysis (amendments A1 and A2). Windowed $z$-scoring with matched scale in
 both cohorts (E6R) still scored below E4 at both seeds, by 0.036 and 0.023 (Supplementary
 Section S6).
 
@@ -921,7 +926,10 @@ coincided with band-pass filtering rather than with the architecture, consistent
 observation that the filter removes the frequency ranges in which SHHS1 and Sleep-EDF differ most. These are
 pipeline-level comparisons: E1$-$E0 and E2$-$E1 also change the training recipe, and E2$-$E1 the input context.
 Only E3$-$E2 and E4$-$E2 keep the network and training recipe and change the input signal alone, so they support
-a conclusion about filtering, not a general ranking of preprocessing over architecture.
+a conclusion about filtering, not a general ranking of preprocessing over architecture. Of the two, E3$-$E2 (H3) is the confirmatory
+result, and it holds for band-pass filtering and division by 100 applied together. E4$-$E2, available at five
+matched seeds, changes the filter alone and is the cleaner contrast for filtering, but it is descriptive and
+lies outside the confirmatory family.
 
 
 Separating the two edges showed that, in SHHS1, the low-pass edge accounted for most of the filtering
