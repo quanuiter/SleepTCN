@@ -256,6 +256,7 @@ thay bộ mã hóa và mô hình chuỗi. Ở seed 123, cả ba phép so sánh c
 \textbf{Cấu hình} & \textbf{\mf\ TB theo đối tượng (\ci)} & \textbf{\mf\ gộp} & \textbf{Độ chính xác} & $\boldsymbol{\kappa}$ \\
 \midrule
 \Edc{} & 0.5170 [0.5060, 0.5281] & 0.5612 & 0.6506 & 0.5129 \\
+\Ecnn{} & 0.5267 [0.5155, 0.5379] & 0.5712 & 0.6613 & 0.5259 \\
 \Ekl{} & 0.5122 [0.5001, 0.5241] & 0.5533 & 0.6512 & 0.5127 \\
 \Elc{} & 0.5637 [0.5523, 0.5753] & 0.6030 & 0.6957 & 0.5710 \\
 \El{} & 0.5776 [0.5662, 0.5893] & 0.6187 & 0.7103 & 0.5896 \\
@@ -308,10 +309,20 @@ nhận: 0.0482, 0.0296 và 0.0535 (Holm $p\le3.7\times10^{-22}$).
 \item \leadin{Mô tả gộp} Khi gộp hai mẫu SHHS1 (680 người), các ước lượng gần với từng mẫu: 0.0452, 0.0288 và 0.0504 cho \Elc{}$-$\Edc{}, \Elc{}$-$\Ezb{} và \Elc{}$-$\Ekl{}. Các ước lượng gộp chỉ có tính chất mô tả.
 \end{itemize}
 
+\subsection{Tách riêng ảnh hưởng của mô hình chuỗi và bộ mã hóa}
+\label{sec:e1-holdout}
+
+\Ecnn{} có cùng bộ mã hóa với \Edc{} và cùng kiến trúc TCN với \Ekl{}, nên cho phép tách riêng hai thay đổi kiến trúc trên cùng 500
+người (hậu kiểm; Bảng~\ref{tab:e1-holdout} ở Phụ lục). Thay BiLSTM bằng TCN (\Ecnn{}$-$\Edc{}) cho $+0.010$ ở seed 42 nhưng $-0.019$ ở seed
+123, còn thay bộ mã hóa (\Ekl{}$-$\Ecnn{}) cho $-0.015$ và $+0.029$. Ở seed 42, cả hai chênh lệch cùng dấu với mẫu thứ nhất
+(Bảng~\ref{tab:first-components}), nhưng cả hai đổi dấu ở seed 123, nên không thay đổi kiến trúc nào có ảnh hưởng nhất quán trên
+SHHS1. Ngược lại, \El{} cao hơn \Ecnn{} ở cả hai seed, 0.051 và 0.066, với khoảng tin cậy nằm trên 0.
+
 \subsection{Độ biến thiên giữa các lần huấn luyện với năm seed}
 
-Trên dữ liệu đích, độ biến thiên giữa các lần huấn luyện có độ lớn tương đương một số chênh lệch giữa các cấu hình (Hình~\ref{fig:holdout}b và~\ref{fig:seeds}). Hai seed của cùng một cấu hình chênh lệch 0.005-0.020 về \mf\ trung bình theo
-đối tượng trên mẫu xác nhận, trong khi trên Sleep-EDF kết quả gần như không đổi (Bảng~\ref{tab:edf-seeds}). Kết quả của năm seed \El{} nằm trong khoảng từ 0.5634 đến 0.5822 (trung bình 0.5720, độ lệch chuẩn 0.0077; chênh lệch cặp lớn nhất
+Trên dữ liệu đích, độ biến thiên giữa các lần huấn luyện có độ lớn tương đương một số chênh lệch giữa các cấu hình (Hình~\ref{fig:holdout}b và~\ref{fig:seeds}). Hai seed của cùng một cấu hình chênh lệch 0.005-0.024 về \mf\ trung bình theo
+đối tượng trên mẫu xác nhận, trong khi trên Sleep-EDF kết quả gần như không đổi (Bảng~\ref{tab:edf-seeds}). Chênh lệch giữa seed 42 và 123 lớn nhất ở \Ecnn{} (0.024, \ci\ [0.022, 0.026]),
+tiếp theo là \Ekl{} ($-0.020$, \ci\ [$-0.023$, $-0.017$]). Kết quả của năm seed \El{} nằm trong khoảng từ 0.5634 đến 0.5822 (trung bình 0.5720, độ lệch chuẩn 0.0077; chênh lệch cặp lớn nhất
 0.0189), còn của năm seed \Ekl{} từ 0.5041 đến 0.5321 (độ lệch chuẩn 0.0103; chênh lệch lớn nhất 0.0279); hai khoảng này không chồng lên nhau. Chín trên mười chênh lệch cặp giữa các seed \El{} có khoảng tin cậy không chứa 0. Điều này cho thấy
 khác biệt giữa các seed là có thật đối với nhóm người này, không phải do sai số chọn mẫu (Bảng~\ref{tab:seeds-e4}).
 
@@ -325,7 +336,7 @@ do bỏ bước cắt biên độ không có tác dụng và bước chia cho h�
     \centering
     \includegraphics[width=\textwidth]{fig_seeds.pdf}
     \caption[{Kết quả của mọi cấu hình và seed huấn luyện}]{\textbf{Kết quả của mọi cấu hình và seed huấn luyện.} (a) \mf\ gộp ngoài fold trên Sleep-EDF. (b) \mf\
-    trung bình theo đối tượng của tổ hợp mười mô hình trên mẫu SHHS1 xác nhận; \Ecnn{} không được đánh giá trên mẫu xác nhận.
+    trung bình theo đối tượng của tổ hợp mười mô hình trên mẫu SHHS1 xác nhận; \Ecnn{} được đánh giá hậu kiểm.
     Mỗi điểm là một lần huấn luyện đủ mười fold; \Ekl{} và \El{} có năm seed. Thanh xám nối kết quả thấp nhất và cao nhất. Cả hai trục ngang có độ rộng 0.09. \nguon{nhóm thực hiện}}
     \label{fig:seeds}
 \end{figure}
@@ -360,7 +371,7 @@ khoảng tin cậy nằm dưới 0 (Bảng~\ref{tab:tele-contrasts}). Lọc thô
 \centering
 \caption[{Kết quả trên đoàn hệ telemetry (44 bản ghi, 22 đối tượng). N3$\to$N2: tỷ lệ epoch N3 tham chiếu bị phân loại
 thành N2.}]{Kết quả trên đoàn hệ telemetry (44 bản ghi, 22 đối tượng). N3$\to$N2: tỷ lệ epoch N3 tham chiếu bị phân loại
-thành N2. \nguon{nhóm thực hiện}}
+thành N2. \Ecnn{} được đánh giá hậu kiểm. \nguon{nhóm thực hiện}}
 \label{tab:telemetry}
 \small
 \resizebox{\textwidth}{!}{\begin{tabular}{llrrrrr}
@@ -369,15 +380,17 @@ thành N2. \nguon{nhóm thực hiện}}
 \cmidrule(lr){3-4}\cmidrule(lr){6-7}
 \textbf{Seed} & \textbf{Cấu hình} & \textbf{TB theo đối tượng (\ci)} & \textbf{Gộp} & \textbf{Độ chính xác} & \textbf{Thu hồi} & \textbf{N3$\to$N2} \\
 \midrule
-\multirow[t]{5}{*}{42}
+\multirow[t]{6}{*}{42}
  & \Edc{} & 0.7704 [0.7417, 0.7978] & 0.7811 & 0.8220 & 0.873 & 12.2\% \\
+ & \Ecnn{} & 0.7709 [0.7452, 0.7959] & 0.7834 & 0.8256 & 0.875 & 12.1\% \\
  & \Ekl{} & 0.7249 [0.7015, 0.7483] & 0.7395 & 0.7913 & 0.798 & 19.2\% \\
  & \Elc{} & 0.7403 [0.7084, 0.7677] & 0.7530 & 0.8072 & 0.850 & 14.7\% \\
  & \El{} & 0.7275 [0.6944, 0.7558] & 0.7399 & 0.7954 & 0.855 & 14.3\% \\
  & \Ezb{} & 0.7232 [0.6739, 0.7627] & 0.7403 & 0.7955 & 0.844 & 15.3\% \\
 \midrule
-\multirow[t]{5}{*}{123}
+\multirow[t]{6}{*}{123}
  & \Edc{} & 0.7735 [0.7462, 0.7997] & 0.7843 & 0.8245 & 0.873 & 12.3\% \\
+ & \Ecnn{} & 0.7745 [0.7470, 0.8007] & 0.7855 & 0.8260 & 0.863 & 13.3\% \\
  & \Ekl{} & 0.7256 [0.7002, 0.7512] & 0.7416 & 0.7908 & 0.811 & 18.0\% \\
  & \Elc{} & 0.7368 [0.7021, 0.7656] & 0.7461 & 0.8000 & 0.845 & 15.2\% \\
  & \El{} & 0.7411 [0.7059, 0.7706] & 0.7526 & 0.8042 & 0.857 & 14.0\% \\
@@ -393,7 +406,13 @@ kiện dùng thuốc.
 \leadin{Thành phần liên quan đến mức suy giảm} Để xác định mức suy giảm này gắn với thành phần nào, các checkpoint \Ecnn{} đã lưu được đánh giá thêm trên telemetry (hậu kiểm). \Ecnn{} có cùng bộ mã hóa 15-CNN với \Edc{} và cùng kiến trúc TCN với \Ekl{}. Chênh lệch
 \Ecnn{}$-$\Edc{} là $+0.001$ ở cả hai seed và cả hai khoảng tin cậy đều chứa 0, còn \Ekl{} đạt kết quả thấp hơn \Ecnn{} ở cả hai seed (\Ekl{}$-$\Ecnn{} lần lượt là $-0.046$, \ci\ [$-0.073$, $-0.023$], và $-0.049$, \ci\ [$-0.078$, $-0.024$]). Như vậy, mức suy giảm trên
 telemetry xuất hiện khi thay bộ mã hóa, không phải khi thay mô hình chuỗi. Giữa \Ekl{} và \Ecnn{}, F1 chênh lệch nhiều nhất ở REM, thức và N1 (Bảng~\ref{tab:tele-stage}). F1 của REM giảm 0.117 và 0.118, và độ thu hồi REM là 0.62-0.69 với \Ekl{} và \El{}, so với 0.81-0.84
-với \Edc{} và \Ecnn{}; các epoch REM bị bỏ sót chủ yếu được dự đoán là N2, thức hoặc N1.
+với \Edc{} và \Ecnn{}; các epoch REM bị bỏ sót chủ yếu được dự đoán là N2, thức hoặc N1. Trên mẫu SHHS1 xác nhận, mức suy giảm về REM này không nhất quán: \Ekl{}$-$\Ecnn{} về F1 của
+REM là $-0.057$ ở seed 42 và $+0.021$ ở seed 123 (Bảng~\ref{tab:e1-holdout}).
+
+\leadin{Vai trò của các epoch liền kề} Bộ mã hóa của \Ecnn{} sử dụng cả epoch trước và epoch sau, còn ResNet-1D chỉ sử dụng epoch hiện tại. Khi \Ecnn{} chỉ dùng đặc trưng của epoch hiện tại (điều kiện C ở
+Bảng~\ref{tab:context}; hậu kiểm, chỉ seed 42; Bảng~\ref{tab:c-telemetry} ở Phụ lục), F1 của REM trên telemetry vẫn đạt 0.860, gần
+bằng \Ecnn{} đầy đủ (0.863) và cao hơn nhiều so với \Ekl{} (0.746). Ở seed này, các epoch liền kề vì vậy không giải
+thích được chênh lệch REM giữa \Ecnn{} và \Ekl{}.
 
 %------------------------------------------------------------------------------
 \section{Nguyên nhân của mức cải thiện do bước lọc}
@@ -403,20 +422,24 @@ với \Edc{} và \Ecnn{}; các epoch REM bị bỏ sót chủ yếu được d�
 
 Phổ của đầu vào cho thấy một lý do có thể khiến lọc thông dải cải thiện kết quả trên SHHS1. Trên tín hiệu không lọc, phổ trung vị của SHHS1 cao hơn Sleep-EDF 3.2-8.8\,dB trong khoảng 0.1-0.2\,Hz và thấp hơn 7.7-19.6\,dB ở 40-50\,Hz, trong khi chênh lệch trong dải
 0.5-30\,Hz chỉ từ $-2.5$ đến $+4.4$\,dB (Hình~\ref{fig:psd}). Như vậy, bộ lọc loại bỏ các dải tần mà SHHS1 và Sleep-EDF khác nhau nhiều nhất. Bảng~\ref{tab:psd-share} cho thấy ở đầu vào không lọc, công suất dưới 0.5\,Hz chiếm khoảng một phần năm đến một phần tư tổng công suất
-của cả hai đoàn hệ, còn tỷ lệ công suất trên 30\,Hz của Sleep-EDF lớn gần gấp ba SHHS1. Sau khi lọc thông dải, hơn 98\% công suất nằm trong dải 0.5-30\,Hz.
+ở Sleep-EDF và SHHS1, còn tỷ lệ công suất trên 30\,Hz của Sleep-EDF lớn gần gấp ba SHHS1. Sau khi lọc thông dải, hơn 98\% công suất nằm trong dải 0.5-30\,Hz.
 
 \begin{figure}[!htbp]
     \centering
     \includegraphics[width=\textwidth]{fig_psd.pdf}
     \caption[{Phổ công suất của đầu vào mô hình}]{\textbf{Phổ công suất của đầu vào mô hình.} Trung vị qua các bản ghi (đường) và khoảng tứ phân vị (vùng tô)
-    của mật độ phổ công suất Welch trong cửa sổ đánh giá, cho (a) đầu vào không lọc của \Edc{}, \Ecnn{} và \Ekl{} và (b) đầu vào thông dải
+    của mật độ phổ công suất Welch trong cửa sổ đánh giá của Sleep-EDF, mẫu SHHS1 xác nhận và telemetry, cho (a) đầu vào không lọc của \Edc{}, \Ecnn{} và \Ekl{} và (b) đầu vào thông dải
     của \El{}. Vùng nền xám đánh dấu dải thông 0.5-30\,Hz. Hình có tính chất mô tả và không sử dụng mô hình nào. \nguon{nhóm thực hiện}}
     \label{fig:psd}
 \end{figure}
 
 Phổ của SHHS1 bắt đầu thấp hơn Sleep-EDF từ khoảng 35\,Hz, dưới dải chuyển tiếp của bộ lọc lấy mẫu lại. Vì bộ lọc này tuyến tính và cố định, khi trừ đáp ứng của bộ lọc khỏi phổ SHHS1, ta thu được một cận trên của phổ trước khi lấy mẫu lại. Chênh lệch với Sleep-EDF khi đó là một
 cận dưới của mức chênh lệch thực tế (Bảng~\ref{tab:resample}). Mức chênh lệch này còn ít nhất 7.6, 10.9 và 13.6\,dB ở 42.8, 46.3 và 50\,Hz; ở 50\,Hz, bộ lọc chỉ giải thích được 6.0 trong 19.6\,dB. Vì vậy, phần lớn khác biệt ở tần số cao giữa hai đoàn hệ đã có trong bản ghi 125\,Hz
-gốc, không phải do bước lấy mẫu lại tạo ra. Dữ liệu telemetry có cùng đạo trình với dữ liệu huấn luyện nên khác biệt ngoài dải thông được dự kiến là không lớn như vậy; tuy nhiên, phổ của telemetry chưa được khảo sát.
+gốc, không phải do bước lấy mẫu lại tạo ra.
+
+Telemetry khác Sleep-EDF ở đầu kia của phổ, dù có cùng đạo trình: trên tín hiệu không lọc, phổ trung vị của telemetry cao hơn
+11.6-24.1\,dB trong khoảng 0.1-0.2\,Hz, chỉ thấp hơn 2.3-3.0\,dB ở trên 40\,Hz, và chênh lệch từ $-0.7$ đến
+$+8.0$\,dB trong dải 0.5-30\,Hz (lớn nhất quanh 0.8\,Hz). Công suất dưới 0.5\,Hz chiếm 68\% ở telemetry, so với 26\% ở Sleep-EDF và 21\% ở SHHS1.
 
 \subsection{Đóng góp của từng thành phần lọc}
 \label{sec:edges}
@@ -557,9 +580,9 @@ Hệ số đầu vào $\times$1.5 & Không & \El{} s42 & Xác nhận & $-$0.001 
 \rowgap
 AdaBN & Epoch không nhãn & \El{} s42 & Xác nhận & $-$0.121 [$-$0.130, $-$0.112] & $+$0.009 & F1 của W và REM giảm \\
 \rowgap
-Xác suất tiên nghiệm (EM) & 500 đêm không nhãn & \Elc{} s123 & Xác nhận & $-$0.043\tnote{a} & $-$0.112 & N3 ước lượng 0.03, tỷ lệ tham chiếu 0.13 \\
+Xác suất tiên nghiệm (EM)\tnote{a} & 500 đêm không nhãn & \Elc{} s123 & Xác nhận & $-$0.043 [$-$0.047, $-$0.040] & $-$0.112 & N3 ước lượng 0.03, tỷ lệ tham chiếu 0.13 \\
 \rowgap
-Trọng số lớp & Không & \Elc{} s123 & Thứ nhất & $-$0.002 [$-$0.005, 0.002] & $+$0.088 & Độ thu hồi N2 giảm \\
+Trọng số lớp\tnote{a} & Không & \Elc{} s123 & Xác nhận & $+$0.0020 [$-$0.0002, 0.0040] & $+$0.098 & Độ chính xác $-$0.022; F1 các giai đoạn khác giảm \\
 \rowgap
 ADAST (toàn bộ nguồn) & Đêm không nhãn & ADAST & Xác nhận & $+$0.043 [0.037, 0.048] & $+$0.380 & $-$0.036 so với \El{}; F1 N1 $-$0.019 \\
 \rowgap
@@ -569,9 +592,9 @@ Quy tắc có điều kiện\tnote{b} & Biên độ epoch & \El{} s42 & Xác nh�
 \bottomrule
 \end{tabularx}
 \begin{tablenotes}
-\noteitem $\Delta$: phương pháp khắc phục trừ đối chứng, về \mf\ trung bình theo đối tượng và độ thu hồi N3 gộp. Xác nhận: 500 người SHHS1;
-thứ nhất: 180. s42, s123: seed 42, seed 123.
-\item[a] EM được báo cáo không kèm khoảng.
+\noteitem $\Delta$: phương pháp khắc phục trừ đối chứng, về \mf\ trung bình theo đối tượng và độ thu hồi N3 gộp. Xác nhận: 500 người SHHS1.
+s42, s123: seed 42, seed 123.
+\item[a] Khoảng tin cậy của EM và kết quả của trọng số lớp trên mẫu xác nhận được tính hậu kiểm.
 \item[b] Hai quy tắc biên độ được phát triển trên chính các đoàn hệ này và có tính chất thăm dò.
 \end{tablenotes}
 \end{threeparttable}
@@ -581,11 +604,11 @@ thứ nhất: 180. s42, s123: seed 42, seed 123.
 
 \leadin{AdaBN} AdaBN làm \mf\ trung bình theo đối tượng giảm 0.121 so với \El{} (Bảng~\ref{tab:a1}). Độ thu hồi N3 gần như không đổi (+0.009) và tỷ lệ N3$\to$N2 giảm 0.164, nhưng F1 của W và REM giảm mạnh (REM giảm 0.285). Việc ước lượng lại thống kê chuẩn hóa vì vậy không chỉ điều chỉnh khác biệt về thang mà còn làm sai lệch các biểu diễn khác mà mô hình đã học.
 
-\leadin{Hiệu chỉnh nhiệt độ và xác suất tiên nghiệm bằng EM} Trên mẫu thứ nhất, hiệu chỉnh nhiệt độ gần như không làm thay đổi kết quả (+0.0005). Với năm bản ghi thích nghi, EM ước lượng xác suất tiên nghiệm của N3 gần bằng ngưỡng tối thiểu ở cả mười fold, nên 98.83\% epoch N3 tham chiếu được dự đoán là N2 và \mf\ giảm 0.0696. Khi bản sửa đổi thứ hai ước lượng lại với cỡ mẫu lớn hơn (Bảng~\ref{tab:em}), xác suất tiên nghiệm của N3 chỉ đạt 0.030 với 20\,000 epoch và 0.029 với cả 500 bản ghi, khoảng một phần năm tỷ lệ tham chiếu 0.134, và độ thu hồi N3 giảm từ 0.240 xuống 0.134 và 0.129. Tăng cỡ mẫu làm giảm phương sai nhưng không làm giảm độ chệch của ước lượng; theo quy tắc xác định trước, nguyên nhân được quy cho giả định dịch chuyển nhãn không được thỏa mãn khi phân phối đặc trưng cũng thay đổi.
+\leadin{Hiệu chỉnh nhiệt độ và xác suất tiên nghiệm bằng EM} Trên mẫu thứ nhất, hiệu chỉnh nhiệt độ gần như không làm thay đổi kết quả (+0.0005). Với năm bản ghi thích nghi, EM ước lượng xác suất tiên nghiệm của N3 gần bằng ngưỡng tối thiểu ở cả mười fold, nên 98.83\% epoch N3 tham chiếu được dự đoán là N2 và \mf\ giảm 0.0696. Khi bản sửa đổi thứ hai ước lượng lại với cỡ mẫu lớn hơn (Bảng~\ref{tab:em}), xác suất tiên nghiệm của N3 chỉ đạt 0.030 với 20\,000 epoch và 0.029 với cả 500 bản ghi, khoảng một phần năm tỷ lệ tham chiếu 0.134, và độ thu hồi N3 giảm từ 0.240 xuống 0.134 và 0.129. Với cả 500 bản ghi, so với chỉ hiệu chỉnh nhiệt độ, EM làm \mf\ trung bình theo đối tượng giảm 0.0432 (\ci\ [0.0398, 0.0466]) và độ thu hồi N3 giảm 0.1116 (\ci\ [0.1041, 0.1193]). Tăng cỡ mẫu làm giảm phương sai nhưng không làm giảm độ chệch của ước lượng; theo quy tắc xác định trước, nguyên nhân được quy cho giả định dịch chuyển nhãn không được thỏa mãn khi phân phối đặc trưng cũng thay đổi.
 
-\leadin{Trọng số lớp} Huấn luyện mô hình chuỗi với trọng số lớp (\Elc{}, seed 123, mẫu thứ nhất) làm độ thu hồi N3 tăng 0.088 nhưng độ thu hồi N2 giảm 0.053, và \mf\ trung bình theo đối tượng không thay đổi rõ rệt ($-0.0016$, \ci\ [$-0.0049$, 0.0017]). Trên Sleep-EDF, độ thu hồi N3 tăng từ 0.806 lên 0.872 nhưng độ chuẩn xác giảm từ 0.812 xuống 0.740. Trọng số lớp chỉ dịch chuyển ranh giới quyết định giữa N2 và N3, không bổ sung thông tin để phân biệt hai giai đoạn.
+\leadin{Trọng số lớp} Huấn luyện mô hình chuỗi với trọng số lớp (\Elc{}, seed 123, mẫu thứ nhất) làm độ thu hồi N3 tăng 0.088 nhưng độ thu hồi N2 giảm 0.053, và \mf\ trung bình theo đối tượng không thay đổi rõ rệt ($-0.0016$, \ci\ [$-0.0049$, 0.0017]). Trên Sleep-EDF, độ thu hồi N3 tăng từ 0.806 lên 0.872 nhưng độ chuẩn xác giảm từ 0.812 xuống 0.740. Khi các checkpoint này được đánh giá hậu kiểm trên mẫu xác nhận (Bảng~\ref{tab:weighted-holdout} ở Phụ lục), kết quả lặp lại: độ thu hồi N3 tăng 0.098 và F1 của N3 tăng 0.112, nhưng độ thu hồi N2 giảm 0.059, F1 của mọi giai đoạn khác giảm 0.020-0.033 và độ chính xác giảm 0.022, nên \mf\ trung bình theo đối tượng hầu như không đổi ($+0.0020$, \ci\ [$-0.0002$, 0.0040]). Trọng số lớp chủ yếu dịch chuyển ranh giới quyết định giữa N2 và N3, không bổ sung thông tin để phân biệt hai giai đoạn.
 
-\leadin{Thích nghi đối kháng ADAST} Ở mức huấn luyện giới hạn (1\,140 bước), ADAST \emph{thấp hơn} mô hình đối chứng chỉ nguồn 0.045 trên mẫu thứ nhất vì không dự đoán epoch nào là N1. Ở mức huấn luyện trên toàn bộ dữ liệu nguồn (Bảng~\ref{tab:adast}), ADAST cao hơn mô hình đối chứng chỉ nguồn 0.0429 (\ci\ [0.0374, 0.0484]) trên mẫu xác nhận, với độ thu hồi N3 tăng 0.380 và tỷ lệ N3$\to$N2 giảm từ 75.3\% xuống 35.8\%, nhưng F1 giảm ở N1 ($-0.019$), N2 ($-0.045$) và REM ($-0.057$). Vì mô hình đối chứng chỉ nguồn của ADAST có kết quả thấp (0.4986), ADAST sau thích nghi vẫn thấp hơn \Elc{} 0.022 và \El{} 0.036. Các thí nghiệm phát triển (Phụ lục~\ref{app:adast}) cho thấy mỗi thành phần của hàm mất mát tạo ra một sự đánh đổi riêng giữa các giai đoạn, và không cấu hình nào cải thiện đồng đều.
+\leadin{Thích nghi đối kháng ADAST} Ở mức huấn luyện giới hạn (1\,140 bước), ADAST \emph{thấp hơn} mô hình đối chứng chỉ nguồn 0.045 trên mẫu thứ nhất vì không dự đoán epoch nào là N1. Ở mức huấn luyện trên toàn bộ dữ liệu nguồn (Bảng~\ref{tab:adast}), ADAST cao hơn mô hình đối chứng chỉ nguồn 0.0429 (\ci\ [0.0374, 0.0484]) trên mẫu xác nhận, với độ thu hồi N3 tăng 0.380 và tỷ lệ N3$\to$N2 giảm từ 75.3\% xuống 35.8\%, nhưng F1 giảm ở N1 ($-0.019$), N2 ($-0.044$) và REM ($-0.057$). Vì mô hình đối chứng chỉ nguồn của ADAST có kết quả thấp (0.4986), ADAST sau thích nghi vẫn thấp hơn \Elc{} 0.022 và \El{} 0.036. Các thí nghiệm phát triển (Phụ lục~\ref{app:adast}) cho thấy mỗi thành phần của hàm mất mát tạo ra một sự đánh đổi riêng giữa các giai đoạn, và không cấu hình nào cải thiện đồng đều.
 
 \subsection{Quy tắc dựa trên biên độ và điều kiện kích hoạt}
 
@@ -611,7 +634,7 @@ thời gian và thời lượng của từng giai đoạn. Ở chế độ phát
 
 \begin{figure}[!htb]
     \centering
-    \includegraphics[width=0.85\textwidth]{demo_cham.png}
+    \includegraphics[width=0.75\textwidth]{demo_cham.png}
     \caption[{Màn hình ``Phân loại toàn đêm'' của ứng dụng minh họa}]{\textbf{Màn hình ``Phân loại toàn đêm'' của ứng dụng minh họa.} Bản ghi SC4412E đang được phát với dự đoán của \Elc{}. Màu nền của vùng tín hiệu và màu hypnogram là giai đoạn dự đoán; thời lượng ở bên phải tính tới vị trí đang phát. \nguon{nhóm thực hiện, dữ liệu từ Sleep-EDF~\cite{kemp2000sleepEDF,physionetSleepEDF}}}
     \label{fig:demo-cham}
 \end{figure}
@@ -622,7 +645,7 @@ hình dự đoán. Bên phải là độ chính xác và các dạng nhầm lẫ
 
 \begin{figure}[!htb]
     \centering
-    \includegraphics[width=0.85\textwidth]{demo_sai.png}
+    \includegraphics[width=0.75\textwidth]{demo_sai.png}
     \caption[{Màn hình ``Đối chiếu chuyên gia'' của ứng dụng minh họa}]{\textbf{Màn hình ``Đối chiếu chuyên gia'' của ứng dụng minh họa.} Bản ghi SC4412E tại một epoch được chuyên gia gán nhãn N2, \Elc{} dự đoán là REM và \Edc{} dự đoán là N2. Màu đỏ cam đánh dấu các epoch có dự đoán khác với nhãn; vạch đậm là giai đoạn do chuyên gia gán nhãn. \nguon{nhóm thực hiện, dữ liệu từ Sleep-EDF~\cite{kemp2000sleepEDF,physionetSleepEDF}}}
     \label{fig:demo-sai}
 \end{figure}
@@ -632,25 +655,22 @@ hình dự đoán. Bên phải là độ chính xác và các dạng nhầm lẫ
 
 \begin{figure}[!htb]
     \centering
-    \includegraphics[width=0.85\textwidth]{demo_trong.png}
+    \includegraphics[width=0.75\textwidth]{demo_trong.png}
     \caption[{Màn hình ``Quá trình suy luận'' của ứng dụng minh họa}]{\textbf{Màn hình ``Quá trình suy luận'' của ứng dụng minh họa.} Cùng epoch với Hình~\ref{fig:demo-sai}. Hàng trên: \Elc{} nhận tín hiệu đã lọc, đường bậc thang là trường tiếp nhận của TCN. Hàng dưới: \Edc{} nhận ba epoch gốc, qua 15 CNN rồi BiLSTM hai chiều. \nguon{nhóm thực hiện, dữ liệu từ Sleep-EDF~\cite{kemp2000sleepEDF,physionetSleepEDF}}}
     \label{fig:demo-trong}
 \end{figure}
-
-Bên dưới ba màn hình này, phần tra cứu liệt kê số epoch, thời lượng và tỷ lệ của từng giai đoạn, đồng thời cho phép lọc epoch theo giai đoạn hoặc theo dự đoán đúng, sai. Sóng EEG luôn được vẽ từ tín hiệu gốc, đủ 3000 mẫu khi xem một epoch.
 
 \subsection{Nguồn dữ liệu đầu vào}
 
 \leadin{Bản ghi mẫu} Ứng dụng có sẵn bốn bản ghi Sleep-EDF kèm nhãn của chuyên gia và dự đoán kiểm thử đã lưu của cả hai mô hình. Bốn bản ghi này thuộc tập kiểm thử của fold tương ứng, nên không được sử dụng khi huấn luyện mô hình.
 
 \leadin{Tải lên tệp EDF} Người dùng có thể tải lên một tệp EDF có kênh EEG Fpz-Cz, 100\,Hz, đơn vị microvolt, chọn mô hình rồi chạy suy luận trực tiếp, sau đó chạy thêm mô hình còn lại để so sánh. Người dùng cũng có thể tải thêm tệp Hypnogram EDF của Sleep-EDF; mô hình không nhận nhãn của chuyên gia làm đầu vào, và nhãn chỉ được
-ghép với kết quả sau khi suy luận để tính độ chính xác. Ứng dụng kiểm tra mã bản ghi, yêu cầu thời điểm bắt đầu trong hai tiêu đề EDF trùng nhau và các chú giải nằm đúng ranh giới 30 giây; tệp có thời gian sai, nhãn không hợp lệ hoặc chú giải chồng lấn bị từ chối thay vì được tự động sửa. Giai đoạn 3 và 4 được gộp thành N3;
-các epoch có nhãn vận động hoặc chưa được gán nhãn không được tính vào độ chính xác. Đoạn cuối không đủ 30 giây bị bỏ và ứng dụng thông báo số mẫu bị bỏ.
+ghép với kết quả sau khi suy luận để tính độ chính xác. Tệp có thời gian không khớp, nhãn không hợp lệ hoặc chú giải chồng lấn bị từ chối thay vì được tự động sửa; giai đoạn 3 và 4 được gộp thành N3.
 
 \subsection{Thiết kế và giới hạn}
 
 Ứng dụng gồm giao diện \texttt{demo/app.py} và hai mô-đun \texttt{demo.py} và \texttt{demo\_trace.py} trong \texttt{src/sleeptcn/}, sử dụng lại đúng hàm tiền xử lý và suy luận của nghiên cứu. Khi mở màn hình thứ ba, ứng dụng chạy lại mô hình và từ chối hiển thị nếu xác suất thu được không trùng với dự đoán đang xem. Checkpoint và dự
-đoán mẫu được chuẩn bị bằng một chương trình riêng và được kiểm tra theo giá trị SHA-256 trước khi sử dụng; các tệp này không được đưa lên kho mã nguồn. Ứng dụng suy luận trên toàn bộ các epoch hoàn chỉnh của bản ghi, không cắt cửa sổ theo nhãn như giao thức thực nghiệm. Vì vậy, độ chính xác trên tệp tải lên không phải là kết quả tái lập
+đoán mẫu được kiểm tra theo giá trị SHA-256 trước khi sử dụng. Ứng dụng suy luận trên toàn bộ các epoch hoàn chỉnh của bản ghi, không cắt cửa sổ theo nhãn như giao thức thực nghiệm. Vì vậy, độ chính xác trên tệp tải lên không phải là kết quả tái lập
 trực tiếp các chỉ số của khóa luận. Ứng dụng là công cụ trực quan hóa phục vụ nghiên cứu, không phải thiết bị y tế hay hệ thống chẩn đoán.
 
 %------------------------------------------------------------------------------

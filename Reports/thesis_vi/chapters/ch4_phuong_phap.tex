@@ -280,8 +280,8 @@ Sleep-EDF sử dụng dự đoán ngoài fold còn các đoàn hệ đích sử 
     \includegraphics[width=\textwidth]{fig_protocol.pdf}
     \caption[{Giao thức đánh giá}]{\textbf{Giao thức đánh giá.} Sleep-EDF được chia mười fold theo người; mỗi vòng dùng tám fold để huấn luyện, một fold để kiểm định và
     một fold để kiểm thử. Trên Sleep-EDF, mỗi người được dự đoán bởi mô hình không huấn luyện trên người đó. Các đoàn hệ đích được dự đoán
-    bằng trung bình xác suất lớp của mười mô hình, không huấn luyện mô hình trên miền đích. \Ecnn{} chỉ được đánh giá trên mẫu SHHS1 thứ nhất và, trong
-    phân tích hậu kiểm, trên telemetry. \nguon{nhóm thực hiện}}
+    bằng trung bình xác suất lớp của mười mô hình, không huấn luyện mô hình trên miền đích. \Ecnn{} được đánh giá trên mẫu SHHS1 thứ nhất và, trong
+    phân tích hậu kiểm, trên mẫu xác nhận và telemetry. \nguon{nhóm thực hiện}}
     \label{fig:protocol}
 \end{figure}
 
@@ -325,9 +325,10 @@ thời gian được liệt kê ở Phụ lục~\ref{app:lich-su}.
 \centering
 \caption[{Vai trò của từng phân tích.}]{Vai trò của từng phân tích. \nguon{nhóm thực hiện}}
 \label{tab:roles}
-\small
+\footnotesize
+\setlength{\tabcolsep}{4pt}
 \begin{threeparttable}
-\begin{tabularx}{\textwidth}{llY>{\raggedright\arraybackslash}p{2.8cm}}
+\begin{tabularx}{\textwidth}{llY>{\raggedright\arraybackslash}p{2.6cm}}
 \toprule
 \textbf{Vai trò} & \textbf{Phân tích} & \textbf{Nội dung} & \textbf{Xác định} \\
 \midrule
@@ -353,9 +354,11 @@ Xác định trước & Sleep-EDF & Bốn phép so sánh từng bước, ngoài 
 \midrule
 Thăm dò & Quy tắc biên độ & Điều kiện kích hoạt theo biên độ và theo entropy & sau kết quả sửa đổi thứ ba \\
 \midrule
-\multirow[t]{2}{*}{Hậu kiểm} & Mô tả tín hiệu & Phổ công suất, biên độ theo giai đoạn, thời gian suy luận CPU & sau sửa đổi thứ hai, trước thứ ba \\
+\multirow[t]{3}{*}{Hậu kiểm} & Mô tả tín hiệu & Phổ công suất, biên độ theo giai đoạn, thời gian suy luận CPU & sau sửa đổi thứ hai, trước thứ ba \\
 \rowgap
  & Chỉnh sửa & Tách giả dược/temazepam, chỉ số giấc ngủ, nhóm tuổi/giới tính/AHI, telemetry theo giai đoạn với \Ecnn{}, FLOPs, mô hình đơn ghép theo fold & sau kết quả bốn sửa đổi đầu \\
+\rowgap
+ & Chạy bổ sung & \Ecnn{} và trọng số lớp trên mẫu xác nhận, \Ecnn{} chỉ dùng epoch hiện tại trên telemetry, khoảng tin cậy của EM và của hai seed \Ekl{}, phổ của telemetry & sau mọi kết quả khác \\
 \bottomrule
 \end{tabularx}
 \begin{tablenotes}
@@ -412,7 +415,7 @@ $[0.05,20]$). Xác suất tiên nghiệm của miền nguồn là trung bình x�
 thích nghi không nhãn (dung sai $10^{-8}$, tối đa 1\,000 vòng, ngưỡng xác suất tối thiểu $10^{-12}$). Trong bản sửa đổi thứ hai, phép ước lượng được lặp lại với 20\,000 epoch, với cả 500 bản ghi của mẫu xác nhận và với các tập con ngẫu nhiên
 gồm 5, 20 và 100 bản ghi.
 \item \leadin{Trọng số lớp} Với mỗi fold của \Elc{} seed 123, bộ mã hóa được giữ cố định và hai mô hình chuỗi được huấn luyện từ cùng trọng số khởi tạo và cùng thứ tự lô: mô hình đối chứng không dùng trọng số lớp, và mô hình thử nghiệm dùng
-trọng số $N/(5n_c)$.
+trọng số $N/(5n_c)$. Hai mươi checkpoint này sau đó được đánh giá thêm trên mẫu xác nhận (hậu kiểm).
 \item \leadin{ADAST} Phương pháp được cài đặt dựa trên các lớp mô hình và hàm phạt độ tương tự trong mã nguồn gốc của ADAST~\cite{eldele2023adast}, với tiền xử lý của \Elc{} và cách chia dữ liệu nguồn của khóa luận. Mô hình đối chứng ``chỉ nguồn''
 giữ hai bộ phân loại và ràng buộc về độ tương tự, nhưng không sử dụng dữ liệu đích, hàm mất mát đối kháng và hàm mất mát theo nhãn giả. Hai mô hình có cùng khởi tạo và cùng thứ tự dữ liệu nguồn. Hai mức huấn luyện được so sánh: giới hạn (1\,140
 bước cập nhật) và toàn bộ dữ liệu nguồn (30 lượt qua toàn bộ dữ liệu huấn luyện của fold, 35\,670-37\,620 bước). So sánh chính sử dụng checkpoint ở epoch 30; không có checkpoint nào được chọn theo kết quả trên SHHS.
@@ -437,7 +440,7 @@ ISRUC-Sleep được hủy trước khi tính bất kỳ dự đoán nào.
 \label{sec:m-edges}
 
 Để tìm nguyên nhân của mức cải thiện do lọc thông dải, trước hết phổ công suất của đầu vào không lọc và đầu vào lọc thông dải được so sánh giữa Sleep-EDF và mẫu SHHS1 xác nhận (phương pháp Welch, cửa sổ Hann 20\,s, chồng lấn 50\%; phân tích hậu kiểm, không sử dụng
-mô hình). Sau đó, bản sửa đổi thứ tư huấn luyện hai cấu hình ResNet-1D-TCN, mỗi cấu hình chỉ sử dụng một thành phần của bộ lọc: chỉ lọc thông cao 0.5\,Hz (\Ehp{}) và chỉ lọc thông thấp 30\,Hz (\Elp{}). Cả hai bộ lọc có bậc 4; mô hình được huấn luyện ở seed 42 và 123 với
+mô hình); 44 bản ghi telemetry được bổ sung sau với cùng thiết lập. Sau đó, bản sửa đổi thứ tư huấn luyện hai cấu hình ResNet-1D-TCN, mỗi cấu hình chỉ sử dụng một thành phần của bộ lọc: chỉ lọc thông cao 0.5\,Hz (\Ehp{}) và chỉ lọc thông thấp 30\,Hz (\Elp{}). Cả hai bộ lọc có bậc 4; mô hình được huấn luyện ở seed 42 và 123 với
 cùng các fold và thiết lập huấn luyện như \El{}, rồi được đánh giá trên cả hai đoàn hệ đích. Theo quy tắc xác định trước trong bản sửa đổi, một thành phần được xem là tạo ra mức cải thiện trên một đoàn hệ nếu ở cả hai seed, cấu hình chỉ dùng thành phần đó cao hơn \Ekl{}
 với khoảng tin cậy nằm trên 0 \emph{và} \El{} không cao hơn cấu hình đó với khoảng tin cậy nằm trên 0. Kết quả của 40 lần chạy trên fold kiểm thử Sleep-EDF được tính một lần, sau khi mọi lần chạy đã được kiểm tra (giá trị băm của checkpoint, dự đoán và chỉ số so với bản kê).
 
@@ -458,13 +461,19 @@ mẫu lại nếu \Ers{}$-$\Ekl{} có khoảng tin cậy nằm trên 0 còn \Elp
 \section{Các phân tích hậu kiểm}
 \label{sec:m-hauKiem}
 
-Bốn phân tích sau được bổ sung trong quá trình chỉnh sửa, khi các kết quả khác đã có, và có tính chất mô tả:
+Bốn phân tích sau được bổ sung trong quá trình chỉnh sửa, khi đã biết các kết quả chính, và có tính chất mô tả:
 \begin{itemize}
 \item \leadin{Điều kiện dùng thuốc} Loại đêm (giả dược hay temazepam) của mỗi bản ghi telemetry được lấy từ tệp mô tả đối tượng của PhysioNet; mỗi điều kiện có 22 bản ghi.
 \item \leadin{Chỉ số giấc ngủ} TST, thời lượng từng giai đoạn, WASO, SE và độ trễ REM được tính trong cửa sổ đánh giá từ hypnogram tham chiếu và từ dự đoán của mô hình tổ hợp, rồi được so sánh bằng độ lệch, giới hạn đồng thuận 95\% và ICC(A,1).
 \item \leadin{Nhóm con} Tuổi, giới tính và AHI (ngưỡng giảm bão hòa oxy 3\%) của 500 người trong mẫu xác nhận được lấy từ bộ dữ liệu SHHS1 của NSRR; khóa luận không công bố lại giá trị của từng người tham gia.
 \item \leadin{Telemetry theo giai đoạn với \Ecnn{}} Các checkpoint \Ecnn{} seed 42 và 123 được khôi phục từ lịch sử kho mã nguồn và dự đoán trên 44 bản ghi telemetry theo cùng cách tổ hợp, nhằm tách ảnh hưởng của việc thay mô hình chuỗi và thay bộ mã hóa.
 \end{itemize}
+
+Cuối cùng, một đợt chạy bổ sung được thực hiện sau mọi kết quả khác. Đợt này không huấn luyện mô hình mới mà chỉ dự đoán bằng các
+checkpoint đã lưu hoặc tính lại từ các dự đoán đã lưu, với khoảng tin cậy từ 10\,000 lần bootstrap ghép cặp theo đối tượng. Các checkpoint \Ecnn{} seed 42 và 123 được đánh giá trên 500 người của mẫu xác nhận theo cùng cách tổ hợp. Hai mươi checkpoint có và không có trọng số lớp (seed 123) được đánh giá trên đầu vào
+trong cửa sổ đánh giá như giao thức xác nhận; ở mẫu thứ nhất, mô hình nhận toàn bộ bản ghi, nên hai mẫu còn khác nhau về ngữ
+cảnh ở hai đầu cửa sổ. Điều kiện C của Bảng~\ref{tab:context} (đặc trưng P và N được thay bằng trung bình trên tập huấn luyện, TCN được huấn luyện lại) được đánh giá trên telemetry, chỉ ở seed 42; mười checkpoint này tái tạo đúng các dự đoán kiểm thử đã lưu trên Sleep-EDF. Khoảng tin cậy được tính thêm cho EM với cả 500 bản ghi (xác suất tiên nghiệm đã ước lượng được xem là cố định) và
+cho chênh lệch giữa seed 42 và 123 của \Ekl{}; phổ của telemetry được tính như ở Mục~\ref{sec:m-edges}.
 
 \section{Môi trường thực nghiệm}
 

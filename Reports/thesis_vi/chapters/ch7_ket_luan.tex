@@ -2,8 +2,7 @@
 \chapter{KẾT LUẬN}
 \label{ch:ket-luan}
 
-Khóa luận đã cài đặt lại mô hình đối chứng ZleepAnlystNet và xây dựng một chuỗi cấu hình thay đổi từng thành phần, trong đó quy trình cuối cùng là ResNet-1D-TCN có lọc thông dải. Các cấu hình được so sánh trong cùng một giao thức trên Sleep-EDF và khi chuyển giao không huấn luyện lại sang SHHS1 và đoàn hệ telemetry. Các kết quả
-chính như sau.
+Khóa luận đã cài đặt lại ZleepAnlystNet và xây dựng một chuỗi cấu hình thay đổi từng thành phần, đến ResNet-1D-TCN có lọc thông dải, rồi so sánh chúng trên Sleep-EDF và khi chuyển giao sang SHHS1 và telemetry. Các kết quả chính như sau.
 
 \begin{enumerate}
 \item \leadin{Tái lập} Mô hình đối chứng cài đặt lại đạt \mf\ gộp 0.7754 trên Sleep-EDF, thấp hơn giá trị công bố 0.0072. Mức chênh lệch này phù hợp với quy trình chọn mô hình theo đối tượng chặt chẽ hơn của khóa luận.
@@ -11,11 +10,11 @@ chính như sau.
 triển, các thay đổi về kiến trúc không mang lại mức cải thiện phát hiện được.
 \item \leadin{Chuyển giao sang SHHS1} Quy trình có lọc thông dải đạt kết quả cao hơn mô hình đối chứng, $z$-score theo bản ghi và đầu vào không lọc. Kết quả này được xác nhận trên 500 người thuộc mẫu xác nhận theo một giao thức công bố trước (ba giả thuyết xác nhận, chênh lệch 0.0467, 0.0293 và 0.0515). Mức cải thiện chủ yếu gắn với lọc thông dải,
 không phải với kiến trúc; phần lớn đến từ thành phần thông thấp, không giải thích được bằng bước lấy mẫu lại và lớn hơn độ biến thiên giữa năm seed huấn luyện.
-\item \leadin{Chuyển giao sang telemetry} Trên telemetry, mô hình đối chứng đạt kết quả cao hơn các quy trình có lọc thông dải. Mức suy giảm này gắn với việc thay bộ mã hóa 15-CNN bằng ResNet-1D, và F1 giảm nhiều nhất ở REM. Thành phần lọc cải thiện kết quả khác nhau giữa hai đoàn hệ đích; trong các bộ lọc đã thử nghiệm, chỉ lọc thông dải đầy đủ
+\item \leadin{Chuyển giao sang telemetry} Trên telemetry, mô hình đối chứng đạt kết quả cao hơn các quy trình có lọc thông dải. Mức suy giảm này gắn với việc thay bộ mã hóa 15-CNN bằng ResNet-1D, và F1 giảm nhiều nhất ở REM. Ở seed đã thử, đặc trưng của các epoch liền kề trong bộ mã hóa 15-CNN không giải thích được mức giảm này. Thành phần lọc cải thiện kết quả khác nhau giữa hai đoàn hệ đích; trong các bộ lọc đã thử nghiệm, chỉ lọc thông dải đầy đủ
 không cho kết quả thấp hơn đầu vào không lọc ở đoàn hệ đích nào.
-\item \leadin{Hiện tượng bỏ sót N3} Khi chuyển sang SHHS1, mọi quy trình đều phân loại khoảng 72\% epoch N3 thành N2, dù thông tin biên độ vẫn cho phép phân biệt hai giai đoạn. Do đó, thời lượng N3 được ước lượng thấp hơn trên 40 phút mỗi đêm. Độ bất định của mô hình không nhận biết được các bản ghi bị ảnh hưởng, còn một thống kê biên độ không cần nhãn
+\item \leadin{Hiện tượng bỏ sót N3} Khi chuyển sang SHHS1, mọi quy trình đều phân loại khoảng 72\% epoch N3 thành N2, dù thông tin biên độ vẫn cho phép phân biệt hai giai đoạn. Thời lượng N3 vì vậy bị ước lượng thấp hơn trên 40 phút mỗi đêm. Độ bất định của mô hình không nhận biết được các bản ghi bị ảnh hưởng, còn một thống kê biên độ không cần nhãn
 nhận biết được các bản ghi này trong phân tích thăm dò. Các phương pháp thích nghi đã thử nghiệm không khắc phục được lỗi hoặc làm giảm kết quả ở các giai đoạn khác.
-\item \leadin{Ứng dụng} Ứng dụng Streamlit cho phép xem hypnogram, thống kê giai đoạn và tín hiệu từng epoch của một đêm ngủ, các vị trí mà dự đoán của \Elc{} và \Edc{} khác với nhãn của chuyên gia, và quá trình xử lý tín hiệu qua hai mô hình, trên bản ghi mẫu hoặc tệp EDF do người dùng tải lên.
+\item \leadin{Ứng dụng} Ứng dụng Streamlit hiển thị hypnogram, các epoch mà \Elc{} và \Edc{} dự đoán khác nhãn của chuyên gia, và quá trình xử lý tín hiệu qua hai mô hình, trên bản ghi mẫu hoặc tệp EDF tải lên.
 \end{enumerate}
 
 Kết luận chung của khóa luận là thứ hạng của các quy trình trên đoàn hệ phát triển, hoặc trên một đoàn hệ đích, không bảo đảm đúng trên đoàn hệ khác. Vì vậy, khi so sánh các quy trình phân giai đoạn giấc ngủ, cần báo cáo chi phí tính toán, lỗi theo từng giai đoạn và độ biến thiên giữa các lần huấn luyện, đồng thời đánh giá xác nhận trên dữ liệu
@@ -31,7 +30,8 @@ Từ các hạn chế đã nêu ở Chương~\ref{ch:thao-luan}, khóa luận đ
 \item \leadin{Đánh giá độc lập điều kiện kích hoạt theo biên độ} Xác định trước điều kiện kích hoạt và quy tắc biên độ trong một giao thức mới, sau đó đánh giá trên một đoàn hệ chưa từng được sử dụng và có biên độ đã hiệu chuẩn.
 \item \leadin{Thích nghi miền trên mô hình nền tốt hơn} Thử nghiệm thích nghi đối kháng hoặc tự huấn luyện trên ResNet-1D-TCN có lọc thông dải, với mục tiêu giảm hiện tượng bỏ sót N3 mà không làm giảm kết quả ở N1 và REM.
 \item \leadin{Xác định nguyên nhân của hiện tượng bỏ sót N3} Tách riêng ảnh hưởng của đạo trình (C4-A1 so với Fpz-Cz), chuyên gia gán nhãn và thiết bị, ví dụ bằng các đoàn hệ có nhiều đạo trình được ghi đồng thời hoặc có nhiều chuyên gia gán nhãn trên cùng bản ghi.
-\item \leadin{Xác định đóng góp của ngữ cảnh epoch lân cận trên telemetry} Thực hiện phân tích loại bỏ thành phần đối với C/P/N trên telemetry và bổ sung ngữ cảnh epoch lân cận vào bộ mã hóa ResNet-1D, nhằm kiểm tra liệu mức suy giảm ở REM có phải do thiếu ngữ cảnh ngắn hạn hay không.
+\item \leadin{Xác định nguyên nhân của mức suy giảm ở REM trên telemetry} Đặc trưng của các epoch liền kề không giải thích được mức suy giảm này ở seed đã thử, nên bước tiếp theo là tách riêng kiến trúc, cách huấn luyện và dạng đặc trưng của bộ mã hóa, với nhiều seed hơn.
+\item \leadin{Khảo sát tần số cắt của bộ lọc thông thấp} Huấn luyện với tần số cắt 35 và 40\,Hz để xác định phần nào của dải 30-42\,Hz ảnh hưởng đến khả năng chuyển giao sang SHHS1.
 \item \leadin{So sánh với các mô hình khác} Huấn luyện lại các mô hình gọn nhẹ và các mô hình tiền huấn luyện trên nhiều đoàn hệ trên cùng các fold, nhằm đánh giá chi phí và khả năng chuyển giao của ResNet-1D-TCN trong tương quan với nhiều phương pháp hơn.
 \item \leadin{Mô hình nhân quả và phân loại theo thời gian thực} Xây dựng biến thể chỉ sử dụng ngữ cảnh quá khứ (TCN nhân quả) để phân loại trong lúc ghi, ví dụ cho các thiết bị đeo hoặc kích thích âm thanh theo giai đoạn giấc ngủ.
 \item \leadin{Hoàn thiện ứng dụng} Hỗ trợ thêm kênh, tần số lấy mẫu và định dạng; hiển thị xác suất và mức tin cậy theo epoch; và đánh giá khả năng sử dụng với kỹ thuật viên giấc ngủ.
