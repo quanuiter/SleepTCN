@@ -42,10 +42,14 @@ E4E3 = [('42', 0.0139, 0.0126, 0.0153), ('123', 0.0091, 0.0074, 0.0108)]
 
 # per-seed scores: (seed 42, seed 123, further seeds); Sleep-EDF pooled out-of-fold macro-F1 and holdout
 # subject-mean macro-F1 of the ten-model ensemble. E1 was scored on the holdout sample post hoc (Section S15).
-SEED_EDF = [(0.7754, 0.7755, []), (0.7802, 0.7776, []), (0.7835, 0.7828, [0.7827, 0.7845, 0.7847]), (0.7904, 0.7883, []),
-            (0.7891, 0.7887, [0.7888, 0.7903, 0.7854]), (0.7691, 0.7780, []), (0.7702, 0.7749, [])]
-SEED_HOLD = [(0.5170, 0.5216, []), (0.5267, 0.5027, []), (0.5122, 0.5321, [0.5117, 0.5154, 0.5041]), (0.5637, 0.5591, []),
-             (0.5776, 0.5682, [0.5634, 0.5822, 0.5686]), (0.5344, 0.5462, []), (0.5412, 0.5452, [])]
+# E2RS (Table tab:sup_a6_arms and main Table tab:edges), E4HP and E4LP (tab:sup_a4_arms, tab:edges) have two seeds.
+SEED_ROWS = ['E0', 'E1', 'E2', 'E2RS', 'E3', 'E4', 'E4HP', 'E4LP', 'E6', 'E6R']
+SEED_EDF = [(0.7754, 0.7755, []), (0.7802, 0.7776, []), (0.7835, 0.7828, [0.7827, 0.7845, 0.7847]), (0.7825, 0.7830, []),
+            (0.7904, 0.7883, []), (0.7891, 0.7887, [0.7888, 0.7903, 0.7854]), (0.7847, 0.7876, []), (0.7841, 0.7807, []),
+            (0.7691, 0.7780, []), (0.7702, 0.7749, [])]
+SEED_HOLD = [(0.5170, 0.5216, []), (0.5267, 0.5027, []), (0.5122, 0.5321, [0.5117, 0.5154, 0.5041]), (0.5040, 0.5278, []),
+             (0.5637, 0.5591, []), (0.5776, 0.5682, [0.5634, 0.5822, 0.5686]), (0.4800, 0.5079, []), (0.5693, 0.5615, []),
+             (0.5344, 0.5462, []), (0.5412, 0.5452, [])]
 
 # amplitude sweep of E4 seed 42 on the holdout sample: gains 0.5, 0.75, 1, 1.5, 2, then AdaBN
 N3_RECALL = [0.0176, 0.1327, 0.2742, 0.3559, 0.2318, 0.2828]
@@ -67,8 +71,8 @@ TEXT = {
         seeds_a='(a) Sleep-EDF, out-of-fold', seeds_b='(b) SHHS1 holdout, ten-model ensemble',
         seeds_xa='Pooled macro-F1', seeds_xb='Subject-mean macro-F1', seed_other='Seeds 2025, 2027, 2029',
         seed_name='Seed {}',
-        rows=['E0 (unfiltered)', 'E1 (unfiltered)', 'E2 (unfiltered)', 'E3 (band-pass, $\\div$100)',
-              'E4 (band-pass)', 'E6 (record $z$-score)', 'E6R (rolling $z$-score)'],
+        rows=['E0 (unfiltered)', 'E1 (unfiltered)', 'E2 (unfiltered)', 'E2RS (resampled)', 'E3 (band-pass, $\\div$100)',
+              'E4 (band-pass)', 'E4HP (high-pass)', 'E4LP (low-pass)', 'E6 (record $z$-score)', 'E6R (rolling $z$-score)'],
         seedrow='{} seed 42$-$123', e4e3='E4$-$E3, seed {}',
         gain='Input gain', adabn='AdaBN', score='Score',
         n3recall='N3 recall', n3n2='N3$\\to$N2 rate', f1n3='F1 N3',
@@ -85,8 +89,8 @@ TEXT = {
         seeds_a='(a) Sleep-EDF, ngoài fold', seeds_b='(b) Mẫu SHHS1 giữ lại, ensemble mười mô hình',
         seeds_xa='Macro-F1 gộp', seeds_xb='Macro-F1 trung bình theo đối tượng',
         seed_other='Seed 2025, 2027, 2029', seed_name='Seed {}',
-        rows=['E0 (không lọc)', 'E1 (không lọc)', 'E2 (không lọc)', 'E3 (thông dải, $\\div$100)',
-              'E4 (thông dải)', 'E6 ($z$-score bản ghi)', 'E6R ($z$-score trượt)'],
+        rows=['E0 (không lọc)', 'E1 (không lọc)', 'E2 (không lọc)', 'E2RS (lấy mẫu lại)', 'E3 (thông dải, $\\div$100)',
+              'E4 (thông dải)', 'E4HP (thông cao)', 'E4LP (thông thấp)', 'E6 ($z$-score bản ghi)', 'E6R ($z$-score trượt)'],
         seedrow='{} seed 42$-$123', e4e3='E4$-$E3, seed {}',
         gain='Hệ số nhân đầu vào', adabn='AdaBN', score='Giá trị',
         n3recall='Độ thu hồi N3', n3n2='Tỷ lệ N3$\\to$N2', f1n3='F1 N3',
@@ -252,7 +256,7 @@ def seeds(lang):
     n = len(s['rows'])
     ticks = ','.join(str(n - k) for k in range(n))
     labels = ','.join('{' + r + '}' for r in s['rows'])
-    common = (f'width=5.6cm,height=5.0cm,scale only axis,ymin=0.4,ymax={n + 0.6},ytick={{{ticks}}},'
+    common = (f'width=5.6cm,height=6.4cm,scale only axis,ymin=0.4,ymax={n + 0.6},ytick={{{ticks}}},'
               f'yticklabels={{{labels}}},grid=major,major grid style={{gridc}},axis line style={{muted}},'
               'tick label style={font=\\footnotesize},label style={font=\\small},'
               'title style={font=\\small\\bfseries},ytick style={draw=none},scaled x ticks=false,'
@@ -282,18 +286,18 @@ def seeds(lang):
                          f'{{{" ".join(coords)}}};')
         for k, row in enumerate(rows):
             if row is None:
-                lines.append(f'\\node[anchor=west,font=\\footnotesize,text=muted] at (axis cs:0.503,{n - k}) '
+                lines.append(f'\\node[anchor=west,font=\\footnotesize,text=muted] at (axis cs:0.473,{n - k}) '
                              f'{{{s["not_eval"]}}};')
         return lines
 
-    out.append(f'\\nextgroupplot[title={{{s["seeds_a"]}}},xlabel={{{s["seeds_xa"]}}},xmin=0.715,xmax=0.805,'
-               'xtick={0.72,0.74,0.76,0.78,0.80},legend to name=seedlegend]')
+    out.append(f'\\nextgroupplot[title={{{s["seeds_a"]}}},xlabel={{{s["seeds_xa"]}}},xmin=0.685,xmax=0.805,'
+               'xtick={0.70,0.72,0.74,0.76,0.78,0.80},legend to name=seedlegend]')
     out += panel(SEED_EDF)
     out += [f'\\addlegendentry{{{s["seed_name"].format(42)}}}',
             f'\\addlegendentry{{{s["seed_name"].format(123)}}}',
             f'\\addlegendentry{{{s["seed_other"]}}}']
-    out.append(f'\\nextgroupplot[title={{{s["seeds_b"]}}},xlabel={{{s["seeds_xb"]}}},xmin=0.500,xmax=0.590,'
-               'xtick={0.50,0.52,0.54,0.56,0.58}]')
+    out.append(f'\\nextgroupplot[title={{{s["seeds_b"]}}},xlabel={{{s["seeds_xb"]}}},xmin=0.470,xmax=0.590,'
+               'xtick={0.48,0.50,0.52,0.54,0.56,0.58}]')
     out += panel(SEED_HOLD)
     out += ['\\end{groupplot}',
             '\\node[anchor=north] at ($(group c1r1.south west)!0.5!(group c2r1.south east)+(0,-1.05cm)$) '

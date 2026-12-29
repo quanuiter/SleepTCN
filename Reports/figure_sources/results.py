@@ -69,13 +69,13 @@ def holdout(L, data, n):
 
 
 def seeds(L, data, n):
-    fig = S.figure(68)
-    order = ['E0', 'E1', 'E2', 'E3', 'E4', 'E6', 'E6R']
+    fig = S.figure(74)
+    order = V.SEED_ROWS
     k = len(order)
-    panels = [(V.SEED_EDF, 'a', L('Sleep-EDF, out-of-fold', 'Sleep-EDF, ngoài fold'), L('Pooled macro-F1', 'Macro-F1 gộp'), (.715, .805), [.72, .74, .76, .78, .80], 26),
-              (V.SEED_HOLD, 'b', L('SHHS1 holdout, ensemble', 'SHHS1 giữ lại, tổ hợp'), L('Subject-mean macro-F1', 'Macro-F1 trung bình theo đối tượng'), (.50, .59), [.50, .52, .54, .56, .58], 92)]
+    panels = [(V.SEED_EDF, 'a', L('Sleep-EDF, out-of-fold', 'Sleep-EDF, ngoài fold'), L('Pooled macro-F1', 'Macro-F1 gộp'), (.685, .805), [.70, .72, .74, .76, .78, .80], 26),
+              (V.SEED_HOLD, 'b', L('SHHS1 holdout, ensemble', 'SHHS1 giữ lại, tổ hợp'), L('Subject-mean macro-F1', 'Macro-F1 trung bình theo đối tượng'), (.47, .59), [.48, .50, .52, .54, .56, .58], 92)]
     for values, letter, title, xlabel, lim, ticks, x in panels:
-        a = S.axes_mm(fig, x, 19, 60, 42)
+        a = S.axes_mm(fig, x, 19, 60, 48)
         for i, row in enumerate(values):
             y = k - 1 - i
             if row is None:

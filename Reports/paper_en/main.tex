@@ -120,8 +120,8 @@ Tri Nguyen: \texttt{tringuyen@uit.edu.vn}
 
 \begin{abstract}
 \noindent
-\textbf{Background.} Sleep staging models are usually developed and evaluated on one public cohort;
-whether design choices hold on other cohorts is rarely tested on data unused during development.
+\textbf{Background.} Sleep staging models are usually developed and evaluated on one cohort;
+whether design choices hold on other cohorts is rarely tested on held-out data.
 
 \noindent
 \textbf{Methods.} On the 78-subject Sleep-EDF cassette recordings we reproduced the single-channel
@@ -131,7 +131,7 @@ was tested on the Sleep Heart Health Study (SHHS), with three hypotheses committ
 participants were processed, and on Sleep-EDF telemetry (22 subjects).
 
 \noindent
-\textbf{Results.} On Sleep-EDF the confirmatory band-pass ResNet-1D-TCN (E3) matched the baseline (pooled \mf\ 0.790
+\textbf{Results.} On Sleep-EDF the band-pass ResNet-1D-TCN (E3) matched the baseline (pooled \mf\ 0.790
 versus 0.775) and trained about ten times faster than the baseline's sixteen networks per fold. On the SHHS holdout it exceeded the baseline by 0.047
 (\ci\ [0.040, 0.053]), and all three hypotheses were confirmed; the gain coincided with band-pass
 filtering, not the architecture, held at five matched seeds and was not explained by the SHHS
@@ -143,8 +143,8 @@ uncertainty did not flag affected recordings.
 
 \noindent
 \textbf{Conclusions.} On SHHS, preprocessing determined transfer more than architecture; on telemetry,
-band-pass filtering gave no detectable gain, so the benefit depended on the target. Pipeline comparisons should be confirmed on held-out data from each
-intended target and report training variability and stage-specific errors.
+filtering gave no detectable gain, so the benefit depended on the target. Pipeline comparisons should
+report training variability and stage-specific errors and be confirmed on held-out data from each target.
 \end{abstract}
 
 \vspace{0.3em}
@@ -162,8 +162,8 @@ polysomnographic recording. Manual scoring is slow, requires trained staff and i
 reproducible: agreement between scorers is lowest for N1~\cite{rosenberg2013aasm}. Deep networks
 trained on a single EEG channel now approach expert agreement on public benchmarks, but they are
 usually developed and evaluated on one cohort, and benchmark studies report that their errors change
-when the recording device, montage or population changes~\cite{deirossi2025sleepyland}. For use
-outside the development cohort, what matters is how a model's accuracy, cost and errors carry over.
+when the recording device, montage or population changes~\cite{deirossi2025sleepyland}. A model intended for use
+outside its development cohort must therefore be judged by how its accuracy, cost and errors carry over.
 
 This study began from ZleepAnlystNet~\cite{jadhav2024zleepanlystnet}, a single-channel model that
 trains fifteen class-specific convolutional encoders, each on the current, previous or next epoch,
@@ -181,21 +181,20 @@ contributions are as follows.
 of the published Sleep-EDF \mf. Within the same folds and protocol, the ResNet-1D-TCN with band-pass
 filtering matched or exceeded it while training about ten times faster than this baseline, which trains
 sixteen networks per fold; the
-architecture itself, without filtering, gave no detectable gain. The components are established; the
-contribution lies in their controlled comparison and in what transfers.
+architecture itself, without filtering, gave no detectable gain. The contribution
+lies in the controlled comparison of established components and in showing which gains transfer.
 \item \textbf{Confirmed transfer, and its limits.} On 500 held-out SHHS participants the advantage of
 the band-pass pipeline over the baseline, over record-wise $z$-scoring and over unfiltered input was
-confirmed under a protocol committed beforehand, and the advantage of band-pass input over the
-baseline and unfiltered input exceeded the spread of five E4 training seeds, held at each of five seeds
-matched with the unfiltered model, and was not reproduced by training the unfiltered model through the
-SHHS resampling filter. On a second, small target cohort with the training derivation, however, the
-baseline scored higher, and the filter edge that helped differed from SHHS, so the transfer advantage
-depends on the target. Transfer across recording derivations and systems was thus tested on one source
-and target pair.
+confirmed under a protocol committed beforehand. The gain from band-pass filtering also exceeded the spread of
+five training seeds of the band-pass model, held at each of five seeds matched with the unfiltered model, and
+was not reproduced by training the unfiltered model on data passed through the SHHS resampling filter. On a
+second, smaller target cohort recorded with the same derivation as the training data, however, the baseline
+scored higher and a different filter edge helped, so the transfer advantage depends on the target. Transfer
+across recording derivations and systems was thus tested on a single source--target pair.
 \item \textbf{A diagnosis of the dominant transfer error.} After transfer to SHHS, most deep-sleep
 (N3) epochs were classified as N2 by every pipeline. The amplitude contrast between N3 and N2 was
-still present in the target signal, model uncertainty did not flag the affected recordings, and a
-label-free amplitude statistic did, provided the signal is calibrated in microvolts. The interventions
+still present in the target signal, model uncertainty did not flag the affected recordings, whereas a
+label-free amplitude statistic did, provided that the signal is calibrated in microvolts. The interventions
 that adapt to the target, as tested here, either failed or traded this error against other stages.
 \end{enumerate}
 
@@ -251,7 +250,7 @@ gate, 180 as the \emph{first SHHS1 sample} (age $63.3\pm11.5$ years; 93 men and 
 held in reserve; all
 analyses of errors and interventions were developed on this 180-participant sample. The participants ranked 221--720 formed
 the \emph{holdout SHHS1 sample} (500 participants; age $62.8\pm11.5$ years; 249 men and 251 women),
-used for no earlier step. The EEG channel is C4-A1 at 125\,Hz, resampled to 100\,Hz with a polyphase
+which had not been used in any earlier step. The EEG channel is C4-A1 at 125\,Hz, resampled to 100\,Hz with a polyphase
 anti-aliasing filter before epoching. This filter attenuates by at most 0.1\,dB up to 43\,Hz, by 3.0\,dB at
 48\,Hz and by 6.0\,dB at 50\,Hz. The \href{https://sleepdata.org/datasets/shhs/pages/08-equipment-shhs1.md}{NSRR equipment notes} list a 0.15\,Hz hardware high-pass filter for the
 SHHS1 EEG channels and state that no low-pass filter could be set at acquisition.
@@ -298,7 +297,7 @@ conditions operate on the continuous calibrated signal in microvolts before epoc
 \item \textbf{Band-pass only} (E4): zero-phase Butterworth band-pass, order 4, 0.5--30\,Hz.
 \item \textbf{Band-pass, clipping and division by 100} (E3): the same band-pass, a hard clip at
 $\pm800\,\mu$V and division by 100. The clip never activated, so E3 differs from E4 only by a
-constant factor, which batch normalisation after the first convolution largely absorbs.
+constant factor, which the batch normalisation after the first convolution largely absorbs.
 \item \textbf{Record-wise $z$-score} (E6): band-pass and clip, then subtraction of the mean and
 division by the standard deviation of the whole recording.
 \item \textbf{Windowed $z$-score} (E6R): as E6, but with the mean and standard deviation of a centred
@@ -449,8 +448,8 @@ Inference was timed on one Tesla V100 for one synthetic 100-epoch sequence (medi
 and whole-night inference on a laptop processor (Intel Core i5-13500H) for one fold model and the
 holdout recording of median length (932 epochs), reported relative to E0 because absolute times on that machine
 varied between sessions (Supplementary Section S9). Training cost is the wall-clock time of training and
-validation over ten folds in the seed-123 run, with every configuration trained sequentially on the
-same GPU, decomposed into optimiser steps and time per step (Supplementary Section S6).
+validation over ten folds in the seed-123 run, in which every configuration was trained sequentially on the
+same GPU; it is decomposed into optimiser steps and time per step (Supplementary Section S6).
 
 \subsection{Analyses of the N3 error}
 
@@ -468,8 +467,7 @@ class-weighted training of the sequence model, and the adversarial adaptation me
 ADAST~\cite{eldele2023adast}.
 
 Two further analyses ask whether the error can be recognised and reduced without target labels. The
-amplitude-guided rule of A3 relabels as N3 every epoch predicted N2 whose band-pass standard deviation
-reaches the Sleep-EDF threshold (16.5\,$\mu$V); nothing is fitted on target data. In a gated variant,
+amplitude-guided rule of A3 relabels as N3 every epoch that is predicted as N2 and whose band-pass standard deviation reaches the Sleep-EDF threshold (16.5\,$\mu$V); nothing is fitted on target data. In a gated variant,
 developed after the A3 results on the same cohorts, the rule is applied only to recordings whose
 \emph{amplitude disagreement}, the share of high-amplitude epochs predicted N2 or N3 that the model
 calls N2, exceeds the 95th percentile of the Sleep-EDF recordings; an analogous gate based on the mean
@@ -510,14 +508,14 @@ at all five seeds. The 50 runs were locked before training and their Sleep-EDF t
 
 The reimplemented baseline E0 reached a pooled \mf\ of 0.7754 and an accuracy of 0.8262, against
 0.7826 and 0.8409 published for ZleepAnlystNet (Table~\ref{tab:sleepedf-performance}). The band-pass
-ResNet-1D-TCN pipelines E3 and E4 scored highest on every metric, with \mf\ of 0.7904 and 0.7891,
-which lies within the range of published single-channel results; because evaluation protocols differ
-between studies, these values position the pipelines and do not rank them. E3 exceeded E0 by 0.0150
+ResNet-1D-TCN pipelines E3 and E4 scored highest on every metric, with \mf\ of 0.7904 and 0.7891. These values
+lie within the range of published single-channel results; because evaluation protocols differ between studies,
+they place the pipelines in context but do not rank them. E3 exceeded E0 by 0.0150
 (\ci\ [0.0057, 0.0259]) in pooled \mf, improving in 49 of 78 subjects. Of the pre-specified stepwise
 contrasts, replacing the BiLSTM by the TCN (E1$-$E0, 0.0048) and replacing the encoder (E2$-$E1,
-0.0033) had intervals including zero, and band-pass filtering added 0.0070 (E3$-$E2) with an
-interval just above zero, improvement in only 37 of 78 subjects and Holm $p=0.90$, so it would not
-have met the decision rule used for the holdout sample. E3 exceeded record-wise $z$-scoring by 0.0213
+0.0033) had intervals including zero, whereas band-pass filtering added 0.0070 (E3$-$E2). The interval of this last
+contrast lay just above zero, but only 37 of 78 subjects improved and Holm $p$ was 0.90, so it would not have
+met the decision rule used for the holdout sample. E3 exceeded record-wise $z$-scoring by 0.0213
 (\ci\ [0.0122, 0.0307]; Holm $p=0.0012$). All four contrasts kept their sign at seed 123, but E3$-$E6
 was then no longer significant (0.0102, Holm $p=0.13$), so on Sleep-EDF only E3$-$E6 at seed 42 met
 both criteria (Supplementary Tables~\ref{SM-tab:sup_edf_perclass}--\ref{SM-tab:sup_edf_seed_contrasts}).
@@ -602,7 +600,7 @@ Table~\ref{SM-tab:sup_holdout_s5s7}). E3 improved on E0 in 380 of 500 participan
 age, sex and apnoea--hypopnoea index (AHI) E3$-$E0 at seed 42 ranged from 0.033 to 0.054 with every interval above
 zero, although absolute scores fell with age and AHI (Supplementary Section S13). Scored one fold model at a
 time, E3 exceeded the matching E0 fold model in 8 of 10 folds at each seed (mean difference 0.034 and 0.030),
-and every ensemble exceeded the mean of its single models by 0.012--0.033 (Supplementary
+and each ensemble exceeded the mean of its single models by 0.012--0.033 (Supplementary
 Table~\ref{SM-tab:sup_a2_single}). The unfiltered ResNet-1D-TCN
 E2 scored close to E0 (0.5122 versus 0.5170 at seed 42, 0.5321 versus 0.5216 at seed 123), so most of
 the advantage over the baseline coincided with the change of input filtering rather than with the
@@ -681,7 +679,7 @@ Section S6).
     Sleep-EDF. (b) Subject-mean \mf\ of the ten-model ensemble on the holdout SHHS1 sample; E1 was
     scored post hoc. Each marker
     is one complete ten-fold training run; E2 and E4 have five seeds. Grey bars span the lowest
-    to the highest seed. Both horizontal axes span 0.09. Scores of E2RS, E4HP and E4LP are given in
+    to the highest seed. Both horizontal axes span 0.12. Subject-mean scores of E2RS, E4HP and E4LP are given in
     Table~\ref{tab:edges}.}
     \label{fig:seeds}
 \end{figure}
@@ -696,15 +694,15 @@ detectable gain over the unfiltered ResNet-1D-TCN (E4$-$E2: 0.003 and 0.015; E3$
 all intervals including zero), although it raised N3 recall by 0.03--0.06. N3 was not under-detected:
 recall was 0.80--0.87 and 12--19\% of N3 epochs were classified as N2. With 22 subjects, the intervals
 are about four times wider than on the holdout sample (Supplementary Section S10). Because half of the
-nights were recorded under temazepam, which alters slow-wave and fast activity, placebo and temazepam
-nights were also analysed separately (post hoc): E4$-$E0 was $-0.049$ and $-0.031$ on placebo nights
+nights were recorded under temazepam, which alters slow-wave and fast activity, we also analysed placebo and
+temazepam nights separately (post hoc): E4$-$E0 was $-0.049$ and $-0.031$ on placebo nights
 and $-0.036$ and $-0.033$ on temazepam nights, each with an interval below zero, so the result did not
 depend on the drug condition (Supplementary Section S13).
 We also scored archived E1 checkpoints on telemetry (post hoc). E1 shares the 15-CNN encoder of E0
 and the TCN architecture of E2. E1$-$E0 was $+0.001$ at both seeds, with both intervals including zero.
 E2 scored below E1 at both seeds (E2$-$E1 was $-0.046$, \ci\ [$-0.073$, $-0.023$], and $-0.049$,
 \ci\ [$-0.078$, $-0.024$]). The largest F1 differences were in REM,
-wake and N1. REM F1 fell by 0.117 and 0.118, and REM recall was 0.62--0.69 for
+wake and N1: from E1 to E2, REM F1 fell by 0.117 and 0.118, and REM recall was 0.62--0.69 for
 E2 and E4 against 0.81--0.84 for E0 and E1, with the missed REM epochs scored mostly as N2, wake or N1
 (Supplementary Section S13). On the SHHS1 holdout sample this REM deficit was not consistent: E2$-$E1 in REM F1 was
 $-0.057$ (\ci\ [$-0.068$, $-0.046$]) at seed 42 and $+0.021$ ([0.010, 0.033]) at seed 123.
@@ -750,7 +748,7 @@ the filter removes the ranges in which SHHS1 and Sleep-EDF differ most. The SHHS
 35\,Hz, below the transition band of its resampling filter; removing the filter response leaves a deficit of
 at least 7.6, 10.9 and 13.6\,dB at 42.8, 46.3 and 50\,Hz (Supplementary Section S7). Telemetry differs from
 Sleep-EDF at the other end of the spectrum, although it shares the recording derivation: its median spectrum was
-11.6--24.1\,dB higher between 0.1 and 0.2\,Hz, but only 2.3--3.0\,dB lower above 40\,Hz. Below 0.5\,Hz lay 68\% of
+11.6--24.1\,dB higher between 0.1 and 0.2\,Hz, but only 2.3--3.0\,dB lower above 40\,Hz. Frequencies below 0.5\,Hz held 68\% of
 the power of the unfiltered telemetry signal, against 26\% in Sleep-EDF and 21\% in SHHS1 (medians over recordings).
 
 \begin{figure}[t]
@@ -768,10 +766,10 @@ the power of the unfiltered telemetry signal, against 26\% in Sleep-EDF and 21\%
 
 The two filter edges acted differently in the two target cohorts (Table~\ref{tab:edges}). On the
 holdout sample, low-pass filtering alone reproduced most of the band-pass gain: E4LP exceeded E2 by
-0.057 (\ci\ [0.052, 0.063]) and 0.029 ([0.025, 0.034]) at seeds 42 and 123, that is 87\% and 81\% of
-E4$-$E2, yet E4 still exceeded E4LP by 0.008 ([0.004, 0.013]) and 0.007 ([0.002, 0.012]). High-pass
+0.057 (\ci\ [0.052, 0.063]) and 0.029 ([0.025, 0.034]) at seeds 42 and 123, or 87\% and 81\% of
+E4$-$E2, although E4 still exceeded E4LP by 0.008 ([0.004, 0.013]) and 0.007 ([0.002, 0.012]). High-pass
 filtering alone scored below the unfiltered model, by 0.032 and 0.024 with intervals below zero. Under
-the pre-specified rule neither edge therefore carried the gain alone: the low-pass edge accounted for
+the pre-specified rule, therefore, neither edge carried the gain alone: the low-pass edge accounted for
 most of it, and the high-pass edge added to it only together with the low-pass edge. Neither edge
 changed the N3 error, with 71--74\% of N3 epochs classified as N2 by every configuration. On
 telemetry the pattern reversed. E4HP exceeded E2 by 0.034 ([0.013, 0.058]) and 0.039 ([0.017, 0.064])
@@ -785,7 +783,7 @@ as the unfiltered model in every cohort (Supplementary Section~S12).
 Training the unfiltered model through the SHHS1 resampling chain did not reproduce the low-pass gain
 (Table~\ref{tab:edges}). On the holdout sample E2RS$-$E2 was $-0.008$ (\ci\ [$-0.011$, $-0.006$]) and $-0.004$
 ([$-0.007$, $-0.002$]) at seeds 42 and 123, with lower N3 recall, whereas E4LP exceeded E2RS by 0.065 ([0.060,
-0.071]) and 0.034 ([0.029, 0.038]). Under the pre-specified rule the low-pass gain is therefore not explained by
+0.071]) and 0.034 ([0.029, 0.038]). Under the pre-specified rule, the low-pass gain is therefore not explained by
 the resampling mismatch. On Sleep-EDF and telemetry E2RS differed from E2 by less than 0.01 (Supplementary
 Section~S14).
 
@@ -823,8 +821,7 @@ The largest error after transfer to SHHS1 concerned N3 (Fig.~\ref{fig:confusion}
 from 0.808 on Sleep-EDF to 0.395 on the holdout sample, with precision 0.881 but recall 0.255, and
 72.7\% of reference N3 epochs were classified as N2, against 18.2\% on Sleep-EDF. On the first SHHS1
 sample, an oracle correction of this cell alone, using the reference labels, would recover 74.5\% of the
-cross-cohort drop in pooled \mf; this ranks the error by its weight and is not an achievable
-improvement. The N3$\rightarrow$N2 rate on the holdout sample was 72.3\% for E0, 71.1\% for E4 and
+cross-cohort drop in pooled \mf; this figure shows the weight of the error, not an achievable improvement. The N3$\rightarrow$N2 rate on the holdout sample was 72.3\% for E0, 71.1\% for E4 and
 77.1\% for E6, so the error was shared by every pipeline, and it occurred in stable N3 as well as near stage changes
 (Supplementary Tables~\ref{SM-tab:sup_perclass_transfer}--\ref{SM-tab:sup_boundary}).
 
@@ -852,9 +849,8 @@ The amplitude contrast on which N3 scoring relies was still present in SHHS1. Wi
 epochs had 1.43 times the band-pass standard deviation of N2 epochs, against 1.62 in Sleep-EDF; this
 standard deviation separated N3 from N2 with an AUC of 0.892 on the holdout against 0.940 on Sleep-EDF, and
 the threshold that best separated N3 from N2 on Sleep-EDF (16.5\,$\mu$V) placed 84.0\% of holdout N3
-epochs above it and 82.2\% of N2 epochs below it (Supplementary Section S8). The models, which
-recognised about a quarter of these N3 epochs, therefore did not use the amplitude cue as a fixed
-threshold would. Their decision nevertheless depended on amplitude: multiplying the input of E4 by
+epochs above it and 82.2\% of N2 epochs below it (Supplementary Section S8). The models recognised only about a
+quarter of these N3 epochs and therefore did not use the amplitude cue as a fixed threshold would. Their decision nevertheless depended on amplitude: multiplying the input of E4 by
 0.5--2 moved the N3$\rightarrow$N2 rate monotonically from 93.3\% to 48.6\%, but N3 recall peaked at
 0.356 and larger gains shifted N3 epochs to wake, so no global rescaling removed the error
 (Supplementary Section S5).
@@ -916,16 +912,15 @@ validation.
 The reproduction succeeded within a margin compatible with the stricter model selection used here, and
 the band-pass ResNet-1D-TCN matched or exceeded the baseline on Sleep-EDF at about a tenth of the
 baseline's training time and a third of its inference time. Because every preprocessing variant, seed
-and fold has to be retrained, this reduction in cost relative to the reproduced baseline is a practical
-advantage, and it does not depend on the target cohort; it was not compared with other compact models.
+and fold has to be retrained, this lower cost is a practical advantage over the reproduced baseline and does
+not depend on the target cohort. Other compact models were not compared.
 On SHHS1, the advantage of the band-pass pipeline was confirmed on 500 participants who played no part
 in development. The contrasts of E4 with the baseline and the unfiltered model exceeded the
 variation between its five training seeds, and E4 exceeded the unfiltered model at each of five matched seeds. Most of this advantage
 coincided with band-pass filtering rather than with the architecture, consistent with the
 observation that the filter removes the frequency ranges in which SHHS1 and Sleep-EDF differ most.
 Separating the two edges showed that, in SHHS1, the low-pass edge accounted for most of the filtering
-gain, matching the large spectral difference above 40\,Hz, but that the full band-pass was still
-required for all of it. Training the unfiltered model through the SHHS1 resampling chain did not reproduce
+gain, matching the large spectral difference above 40\,Hz, but that the full gain still required both edges. Training the unfiltered model through the SHHS1 resampling chain did not reproduce
 this gain, so it is not explained by the mismatch of the anti-aliasing filter, which leaves the band below
 42\,Hz unchanged; whether the remaining difference reflects muscle activity, the recording hardware or the
 derivation cannot be separated here. The NSRR equipment notes also quote a circuit simulation made in 2013 by the manufacturer, with $-3$\,dB low-pass
@@ -955,18 +950,20 @@ differences caused the gains. Because each edge
 alone lowered the score in one of the two targets, the full band-pass is the safer default when the
 target cohort is not known in advance; the physical origin of these low- and high-frequency differences was not
 identified.
+
 The largest stage-specific difference between E2 and E1 on telemetry was in REM. E1 and E2 share a
 TCN with a 253-epoch receptive field, but differ in encoder architecture, input context and encoder
 training. E1's 15-CNN encoder uses the preceding and following epochs as well as the current one, but these
 neighbours do not explain the difference: with current-epoch features only, E1 kept its REM F1 (0.860 against
 0.863) and stayed far above E2 (0.746). This does not show that context is unnecessary, because the TCN still reads
-neighbouring epochs, and it rests on one seed and 22 subjects. What remains is the encoder itself, its architecture, training and form
-of features, which this comparison cannot separate; nor does it establish how the lights-off to lights-on recording window (9.9\% wake versus
+neighbouring epochs, and it rests on one seed and 22 subjects. What remains is the encoder itself: its architecture, its training and the form
+of its features, which this comparison cannot separate. Nor does the comparison establish how the lights-off to lights-on recording window (9.9\% wake versus
 33.7\% on the cassette cohort) affects either pipeline.
+
 Telemetry is small, and half of its nights were recorded under temazepam, so it does not establish
 that the baseline transfers better in general; it does show that the SHHS1 advantage is not
-universal. For practice, the recommendation is not a single pipeline but confirmation on held-out
-data from each intended target, together with the variation between training runs.
+universal. In practice, we therefore recommend no single pipeline, but confirmation on held-out
+data from each intended target, reported together with the variation between training runs.
 
 \subsection{N3 under-detection}
 
@@ -979,8 +976,8 @@ so the information that scoring rules use was available; yet the models did not 
 confident in their errors. Spectral and spatial differences between slow waves recorded at C4-A1 and
 Fpz-Cz, and differences between scorers, remain plausible contributors that the present design cannot
 separate. Methods that adapt to unlabelled target data failed or traded the error against other
-stages, and corrections must be applied selectively: the amplitude rule helped where N3 was
-under-detected and harmed where it was not. The gated rule suggests that a label-free statistic
+stages. Corrections must also be applied selectively: the amplitude rule raised the score where N3 was
+under-detected and lowered it where it was not. The gated rule suggests that a label-free statistic
 grounded in the scoring criterion can recognise this failure where model uncertainty cannot, but it
 was developed on the same cohorts and requires independent validation. Its threshold is fixed in
 microvolts, so it also presupposes calibrated amplitudes; as with ISRUC-Sleep, where the problem was
@@ -988,29 +985,35 @@ found before any prediction was computed, calibration has to be checked before s
 
 \subsection{Limitations}
 
-The study uses one source cohort and two target cohorts. The SHHS1 holdout sample confirms the
+The study used one source cohort and two target cohorts. The SHHS1 holdout sample confirms the
 findings within SHHS1, and telemetry is small and shares the database, derivation and scoring of the
 source, so the evidence for transfer across derivation and population rests on a single pair of
 cohorts, Sleep-EDF to SHHS1. An evaluation on ISRUC-Sleep was planned but abandoned before any
 prediction was computed, because its raw recordings proved unsuitable for amplitude-dependent
-analyses. The amendments after the confirmatory analysis are descriptive, and the gated rule is
+analyses.
+
+The amendments after the confirmatory analysis are descriptive, and the gated rule is
 exploratory: it was developed on the cohorts on which it is reported, and its fixed 16.5\,$\mu$V
 threshold presupposes calibrated microvolt amplitudes, the property whose absence made ISRUC-Sleep
 unusable, so it would not transfer to recordings without a reliable amplitude scale. Bootstrap intervals describe participant sampling
-for fixed models, whereas training variability was characterised with five seeds for E2 and E4 but two for
-the other comparators. The five E2 seeds spanned 0.0279 on the holdout sample, more than the five E4 seeds
+for fixed models, whereas training variability was characterised with five seeds for E2 and E4 but only two for
+the other configurations. The five E2 seeds spanned 0.0279 on the holdout sample, more than the five E4 seeds
 (0.0189), so the E4 range is not a common uncertainty bound for the baselines, and five seeds do not
-establish the tails of either distribution. Adversarial adaptation
-was not tested on the ResNet-1D-TCN backbone: ADAST raised N3 recall of its own backbone from 0.24 to
+establish the tails of either distribution.
+
+Adversarial adaptation was not tested on the ResNet-1D-TCN backbone: ADAST raised N3 recall of its own backbone from 0.24 to
 0.62 and improved on its control by 0.043, whereas on the ResNet-1D-TCN backbone only AdaBN (with E4) and EM prior correction (with E3) were evaluated, so whether
 adversarial or self-training adaptation would reduce the N3 error on the stronger backbone remains
 open; ADAST's gain cannot be added to the score of E4, because the representations, objectives and
 budgets differ. No other published architecture, such as a compact sequence model or a model
 pre-trained on many cohorts, was retrained within the same folds, so the cost and transfer comparisons
 are relative to the reproduced baseline only, and the speed-up reflects the sixteen networks per fold
-of that baseline rather than an absolute efficiency. The resampling control (E2RS) applied the SHHS1 anti-aliasing filter, more strongly than SHHS1 itself, at two seeds only, and it addresses
-that filter, not other differences between the recording systems above 30\,Hz. Only one low-pass corner, 30\,Hz, was
-tested; cut-offs of 35 or 40\,Hz, which would show which part of the 30--42\,Hz band matters, were not. Sleep-EDF is scored with out-of-fold predictions and the targets with ten-model ensembles,
+of that baseline rather than an absolute efficiency. The resampling control (E2RS) was run at two seeds only and filtered the training data more
+strongly than SHHS1 was filtered; it addresses the anti-aliasing filter, not other differences between the
+recording systems above 30\,Hz. Only one low-pass corner, 30\,Hz, was
+tested; cut-offs of 35 or 40\,Hz, which would show which part of the 30--42\,Hz band matters, were not.
+
+Sleep-EDF is scored with out-of-fold predictions and the targets with ten-model ensembles,
 which understates the apparent cross-cohort drop of a single model by about 0.02. All models use future
 context, the evaluation window depends on reference labels, and the subgroup, drug-condition and
 sleep-parameter analyses were added post hoc.
@@ -1022,10 +1025,9 @@ A reproduced ZleepAnlystNet baseline and a ResNet-1D-TCN pipeline were compared 
 The band-pass ResNet-1D-TCN matched or exceeded the baseline on Sleep-EDF with about a tenth of the
 baseline's training time, and its advantage on SHHS1, which coincided mainly with band-pass filtering
 rather than with the architecture, was confirmed on 500 held-out participants. On telemetry, the
-baseline outscored the band-pass pipelines, and REM showed the largest F1 deficit in the
-E2 versus E1 comparison. The beneficial filter edge differed between targets. Of the filters tested,
-only the full band-pass did not score
-below unfiltered input in either. Under transfer to SHHS1,
+baseline outscored the band-pass pipelines, and REM showed the largest F1 deficit of E2 relative to E1. The
+beneficial filter edge differed between targets; of the filters tested, only the full band-pass never scored
+below unfiltered input on either target. Under transfer to SHHS1,
 every pipeline classified most N3 epochs as N2 although the amplitude cue remained available, and
 model uncertainty did not reveal the affected recordings. Pipeline comparisons for sleep staging should
 therefore report computational cost, stage-specific errors and training variability, and be confirmed
