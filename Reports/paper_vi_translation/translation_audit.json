@@ -279,6 +279,6 @@
   "revision_20261229": {
     "scope": "Four claim limits of 2026-12-20 applied to the English text; English abstract shortened to fewer than 250 words and English copy-edited without changing claims or values; E2RS, E4HP and E4LP added to the per-seed figure in both languages; Vietnamese text changed in that caption only",
     "english_sha256": "a0788afb620b5d043e62daa8648499ec97d1c9221f60ca0012e3bbf2bea89e20",
-    "vietnamese_sha256": "c39ff342d36b3ea8d966cc12da76f0afdef86e5961f266d21a2a1086833a21c6"
+    "vietnamese_sha256": "4f051ca76268a5d5a65741fdd8c50cae25d014530ed11c79f718adb6fd263a0c"
   }
 }
